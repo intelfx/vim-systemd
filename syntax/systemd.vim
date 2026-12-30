@@ -151,19 +151,24 @@ let s:end = '\%(\S\@!\|\\\n\)\@='
 let s:char = '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\|"\%([^"\\]\|\\.\)*"\|' .. "'\\%([^'\\\\]\\|\\\\.\\)*'" .. '\)'
 let s:rest = s:char .. '*'
 
-" --- Filenames and paths ---
-" sdFilename: relative file name or path (e.g. RuntimeDirectory=foodaemon)
-syn match sdFilename       contained /\S\+/ contains=@sdFormat
-" sdFilepath: absolute file path, optionally starting with a %-specifier that
-"   resolves to an absolute path (e.g. PIDFile=%t/foo.pid)
-"   Specifiers producing absolute paths: %c %C %d %D %E %f %h %L %r %R %S %s %t %T %V %y %Y
-syn match sdFilepath       contained /\%(%[cCdDEfhLrRSstTVyY]\|\/\)\S*/ contains=@sdFormat
 " --- File names and paths ---
+" Source: src/shared/conf-parser.c — config_parse_path()
+"         src/shared/parse-helpers.c — path_simplify_and_warn()
+" The following specifiers may expand to an absolute path:
+"   %c %C %d %D %E %f %h %I %J %L %P %r %R %s %S %t %T %V %y %Y
+syn match   sdDotDotErr     contained /[/:=[:space:]]\@1<=\.\.\%([/:]\|\_s\)\@=/
+" sdFilepath: absolute path, this may contain whitespace
+syn region  sdFilepath      contained start=/\ze\// skip=/\\$/ end=/$/ contains=sdDotDotErr,@sdCont
+" sdFilepathFmt: as above, but specifiers are expanded
+syn region  sdFilepathFmt   contained start=/\ze\%(\/\|%[cCdDEfhIJLPrRsStTVyY]\)/ skip=/\\$/ end=/$/ contains=@sdFormat,sdDotDotErr,@sdCont
+" sdFilename: a single file name
+syn match   sdFilename      contained /[^/[:space:]]\%([^/]*[^/[:space:]]\)\=\S\@!/
 " sdFileList: whitespace-separated list of absolute paths, which can be quoted
 let s:abs = '\%(\/\|%[cCdDEfhIJLPrRsStTVyY]\)'
 let s:pathword = '\%(' .. s:abs .. s:rest .. '\|"' .. s:abs .. '\%([^"\\]\|\\.\)*"' .. s:rest .. '\|' .. "'" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'" .. s:rest .. '\)'
-exe 'syn match sdFileItem   contained /' .. s:pathword .. s:end .. '/ contains=@sdFormat'
+exe 'syn match sdFileItem   contained /' .. s:pathword .. s:end .. '/ contains=@sdFormat,sdDotDotErr'
 syn region  sdFileList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFileItem,@sdList
+" --- Filenames and paths ---
 " sdColonPath{List,Sep,Err}: colon-separated list of absolute paths (e.g. ExecSearchPath=)
 syn match sdColonPathErr  contained /\%(:\+\|[^:]\+\)/ keepend contains=sdErr nextgroup=sdColonPathSep,sdColonPathList,sdColonPathErr
 syn match sdColonPathSep  contained /:/ nextgroup=sdColonPathList,sdColonPathErr
@@ -283,8 +288,8 @@ syn match   sdZeroErr       contained /+\=0\+[KMGTPEB]\=\S\@!/
 syn match sdExecKey contained /^\s*Exec\%(Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Pre\|Post\)\=\|Condition\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
 " --- Paths ---
 syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepath
-syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepath
-syn match sdExecKey contained /^\s*\%(UserNamespace\|NetworkNamespace\|IPCNamespace\)Path\s*=\s*/ nextgroup=sdFilepath
+syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepathFmt
+syn match sdExecKey contained /^\s*\%(UserNamespace\|NetworkNamespace\|IPCNamespace\)Path\s*=\s*/ nextgroup=sdFilepathFmt
 " --- Directories ---
 syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\)Directory\s*=\s*/ nextgroup=sdExecDirList
 syn match sdExecKey contained /^\s*ConfigurationDirectory\s*=\s*/ nextgroup=sdExecConfDirList
@@ -375,7 +380,7 @@ syn match sdExecKey contained /^\s*LogRateLimitBurst\s*=\s*/ nextgroup=sdUInt
 syn match sdExecKey contained /^\s*\%(LogExtraFields\|LogFilterPatterns\)\s*=\s*/ nextgroup=sdString
 " --- Environment ---
 syn match sdExecKey contained /^\s*Environment\s*=\s*/ nextgroup=sdEnvDefs
-syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepath
+syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt
 syn match sdExecKey contained /^\s*\%(PassEnvironment\|UnsetEnvironment\)\s*=\s*/ nextgroup=sdFormatted
 " --- Credentials ---
 syn match sdExecKey contained /^\s*\%(SetCredential\|SetCredentialEncrypted\|LoadCredential\|LoadCredentialEncrypted\|ImportCredential\)\s*=\s*/ nextgroup=sdFormatted
@@ -401,17 +406,17 @@ syn match   sdEnvDef        contained /\i\+=/he=e-1
 
 " SOURCE[:SYMLINK[:FLAGS]]
 let s:dir = '\%([^[:space:]:/"' .. "'" .. '\\]\|\\\S\)\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
-exe 'syn match sdExecDir     contained /' .. s:dir .. '\%(:\%(' .. s:dir .. '\)\=\%(:\%(ro\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag'
-exe 'syn match sdExecConfDir contained /' .. s:dir .. '\%(::\%(ro\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag'
-syn match   sdExecDir       contained /"[^":/][^":]*"\S\@!/ contains=@sdFormat
-syn match   sdExecDir       contained /'[^':/][^':]*'\S\@!/ contains=@sdFormat
+exe 'syn match sdExecDir     contained /' .. s:dir .. '\%(:\%(' .. s:dir .. '\)\=\%(:\%(ro\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdDotDotErr'
+exe 'syn match sdExecConfDir contained /' .. s:dir .. '\%(::\%(ro\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdDotDotErr'
+syn match   sdExecDir       contained /"[^":/][^":]*"\S\@!/ contains=@sdFormat,sdDotDotErr
+syn match   sdExecDir       contained /'[^':/][^':]*'\S\@!/ contains=@sdFormat,sdDotDotErr
 syn match   sdExecDirFlag   contained /:[^:]*:\zsro\S\@!/
 syn region  sdExecDirList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecDir,@sdList
 syn region  sdExecConfDirList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecConfDir,@sdList
 
 " absolute paths with optional '-' and '+' prefixes
 let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. '-\=+\=' .. s:abs .. '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\)*\)'
-exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag'
+exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdDotDotErr'
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
 syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
 syn keyword sdStdin         contained null tty tty-force tty-fail socket data
@@ -513,13 +518,13 @@ syn match sdResCtlKey contained /^\s*DeviceAllow\s*=\s*/ nextgroup=sdDevAllow
 syn match sdResCtlKey contained /^\s*DevicePolicy\s*=\s*/ nextgroup=sdDevPolicy
 " --- Delegate ---
 syn match sdResCtlKey contained /^\s*Delegate\s*=\s*/ nextgroup=sdControllerList,sdBool
-syn match sdResCtlKey contained /^\s*DelegateSubgroup\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*DelegateSubgroup\s*=\s*/ nextgroup=sdFilename
 syn match sdResCtlKey contained /^\s*DisableControllers\s*=\s*/ nextgroup=sdControllerList
 " --- Accounting (bool) ---
 syn match sdResCtlKey contained /^\s*\%(MemoryAccounting\|IOAccounting\|TasksAccounting\|IPAccounting\|CoredumpReceive\)\s*=\s*/ nextgroup=sdBool
 " --- IP filtering ---
 syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/ nextgroup=sdString
-syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\)\s*=\s*/ nextgroup=sdFilepath
+syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\)\s*=\s*/ nextgroup=sdFilepathFmt
 " --- Managed OOM ---
 syn match sdResCtlKey contained /^\s*\%(ManagedOOMSwap\|ManagedOOMMemoryPressure\)\s*=\s*/ nextgroup=sdManagedOOMMode
 syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureLimit\s*=\s*/ nextgroup=sdPermyriad
@@ -572,7 +577,7 @@ syn match   sdIOLimit         contained /\/\S\+\s\+/ nextgroup=sdDatasize,sdInfi
 syn region sdUnitBlock matchgroup=sdHeader start=/^\s*\[Unit\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdUnitKey,@sdLine
 syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
 syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUri
-syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepath
+syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
 syn match sdUnitKey contained /^\s*\%(OnFailureIsolate\|IgnoreOnIsolate\|IgnoreOnSnapshot\|StopWhenUnneeded\|RefuseManualStart\|RefuseManualStop\|AllowIsolate\|DefaultDependencies\|SurviveFinalKillSignal\)\s*=\s*/ nextgroup=sdBool
 syn match sdUnitKey contained /^\s*\%(OnSuccess\|OnFailure\)JobMode\s*=\s*/ nextgroup=sdJobMode
@@ -587,7 +592,7 @@ syn match sdUnitKey contained /^\s*CollectMode\s*=\s*/ nextgroup=sdCollectMode
 " ConditionXXX/AssertXXX.
 " Flags: '|' (trigger) and '!' (negate) appear between '=' and the value.
 " condition_path types take a path value:
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(PathExists\|PathExistsGlob\|PathIsDirectory\|PathIsMountPoint\|PathIsReadWrite\|PathIsSymbolicLink\|PathIsEncrypted\|PathIsSocket\|DirectoryNotEmpty\|FileNotEmpty\|FileIsExecutable\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFilepath
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(PathExists\|PathExistsGlob\|PathIsDirectory\|PathIsMountPoint\|PathIsReadWrite\|PathIsSymbolicLink\|PathIsEncrypted\|PathIsSocket\|DirectoryNotEmpty\|FileNotEmpty\|FileIsExecutable\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFilepathFmt
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)NeedsUpdate\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondUpdateDir,sdSpecifiers
 " condition_string types with specific value groups:
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdSpecifiers
@@ -642,7 +647,7 @@ syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
 syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdString
 syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignal
 syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReload,sdBool
-syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepath
+syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepathFmt
 " Legacy compat keys (these moved to [Unit] but are still accepted in [Service])
 syn match sdServiceKey contained /^\s*StartLimitInterval\s*=\s*/ nextgroup=sdDuration
 syn match sdServiceKey contained /^\s*StartLimitAction\s*=\s*/ nextgroup=sdEmergencyAction
@@ -668,8 +673,8 @@ syn keyword sdRefreshOnReload contained extensions credentials
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
-syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\|FIFO\|Special\|Netlink\|MessageQueue\|USBFunction\)\s*=\s*/ nextgroup=sdFormatted
-syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\)\s*=\s*/ nextgroup=sdFilepath
+syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\|Netlink\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\|MessageQueue\|USBFunction\)\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdSocketKey contained /^\s*\%(SocketMode\|DirectoryMode\)\s*=\s*/ nextgroup=sdOctal
 syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|KeepAliveProbes\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdUInt
 syn match sdSocketKey contained /^\s*\%(Priority\|IPTTL\|Mark\|MessageQueueMaxMessages\)\s*=\s*/ nextgroup=sdInt
@@ -712,7 +717,8 @@ syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
 
 " --- [Automount] ---
 syn region sdAutoMountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey,@sdLine
-syn match sdAutomountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepath
+
+syn match sdAutomountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdAutomountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdAutomountKey contained /^\s*ExtraOptions\s*=\s*/ nextgroup=sdFormatted
 syn match sdAutomountKey contained /^\s*TimeoutIdleSec\s*=\s*/ nextgroup=sdDuration
@@ -722,7 +728,7 @@ syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\
 syn match sdMountKey contained /^\s*\%(SloppyOptions\|LazyUnmount\|ForceUnmount\|ReadWriteOnly\)\s*=\s*/ nextgroup=sdBool
 syn match sdMountKey contained /^\s*What\s*=\s*/ nextgroup=sdFilepath
 syn match sdMountKey contained /^\s*\%(Type\|Options\)\s*=\s*/ nextgroup=sdFormatted
-syn match sdMountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepath
+syn match sdMountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdMountKey contained /^\s*TimeoutSec\s*=\s*/ nextgroup=sdDuration
 syn match sdMountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 
@@ -738,7 +744,7 @@ syn match sdSwapPriority contained /\%(-1\|+\=0*\%(3276[0-7]\|327[0-5]\d\|32[0-6
 
 " --- [Path] ---
 syn region sdPathBlock matchgroup=sdHeader start=/^\s*\[Path\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdPathKey,@sdLine
-syn match sdPathKey contained /^\s*\%(PathExists\|PathExistsGlob\|PathChanged\|PathModified\|DirectoryNotEmpty\)\s*=\s*/ nextgroup=sdFilepath
+syn match sdPathKey contained /^\s*\%(PathExists\|PathExistsGlob\|PathChanged\|PathModified\|DirectoryNotEmpty\)\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdPathKey contained /^\s*MakeDirectory\s*=\s*/ nextgroup=sdBool
 syn match sdPathKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdPathKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
@@ -766,6 +772,7 @@ hi def link sdEnvArg        PreProc
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
+hi def link sdDotDotErr       Error
 hi def link sdErr           Error
 hi def link sdKeyErr          Error
 hi def link sdKeyExt          PreProc
