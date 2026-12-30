@@ -442,6 +442,37 @@ syn match   sdPREF64Prefix       contained /[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\/\%(96
 syn region sdNetworkLLDPBlock matchgroup=sdHeader start=/^\s*\[LLDP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkLLDPKey,@sdLine
 syn match sdNetworkLLDPKey contained /^\s*MUDURL\s*=\s*/ nextgroup=sdURL
 
+" === 6. Bridges ===
+
+syn region sdNetworkBridgeBlock matchgroup=sdHeader start=/^\s*\[Bridge\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkBridgeKey,@sdLine
+syn match sdNetworkBridgeKey contained /^\s*\%(UnicastFlood\|MulticastFlood\|MulticastToUnicast\|NeighborSuppression\|Learning\|HairPin\|Isolated\|UseBPDU\|FastLeave\|AllowPortToBeRoot\|ProxyARP\|ProxyARPWiFi\|Locked\|MACAuthenticationBypass\|VLANTunnel\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkBridgeKey contained /^\s*MulticastRouter\s*=\s*/ nextgroup=sdBoolNo,sdMulticastRouter
+syn match sdNetworkBridgeKey contained /^\s*Cost\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkBridgeKey contained /^\s*Priority\s*=\s*/ nextgroup=sdPortPriority
+" Source: src/network/netdev/bridge.c — multicast_router_table[]
+syn keyword sdMulticastRouter    contained query permanent temporary
+syn match   sdPortPriority       contained /+\=0*\%(6[0-3]\|[1-5]\=\d\)\S\@!/
+
+syn region sdNetworkFDBBlock matchgroup=sdHeader start=/^\s*\[BridgeFDB\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkFDBKey,@sdLine
+syn match sdNetworkFDBKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr
+syn match sdNetworkFDBKey contained /^\s*Destination\s*=\s*/ nextgroup=@sdIPAddress
+syn match sdNetworkFDBKey contained /^\s*VLANId\s*=\s*/ nextgroup=sdVLANId
+syn match sdNetworkFDBKey contained /^\s*VNI\s*=\s*/ nextgroup=sdVNI
+syn match sdNetworkFDBKey contained /^\s*AssociatedWith\s*=\s*/ nextgroup=sdFDBFlags
+syn match sdNetworkFDBKey contained /^\s*OutgoingInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdIfindex
+" 24 bits
+syn match   sdVNI                contained /+\=0*\d\{1,8}\S\@!/
+" Source: src/network/networkd-bridge-fdb.c — ntf_flags_table[]
+syn keyword sdFDBFlags           contained use self master router
+
+syn region sdNetworkMDBBlock matchgroup=sdHeader start=/^\s*\[BridgeMDB\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkMDBKey,@sdLine
+syn match sdNetworkMDBKey contained /^\s*MulticastGroupAddress\s*=\s*/ nextgroup=@sdIPAddress,sdEtherAddr
+syn match sdNetworkMDBKey contained /^\s*VLANId\s*=\s*/ nextgroup=sdVLANId
+
+syn region sdNetworkBridgeVLANBlock matchgroup=sdHeader start=/^\s*\[BridgeVLAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkBridgeVLANKey,@sdLine
+syn match sdNetworkBridgeVLANKey contained /^\s*PVID\s*=\s*/ nextgroup=sdVLANId,sdBoolNo
+syn match sdNetworkBridgeVLANKey contained /^\s*\%(VLAN\|EgressUntagged\)\s*=\s*/ nextgroup=sdVLANRange
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
@@ -467,6 +498,10 @@ hi def link sdNetworkPrefixKey       sdKey
 hi def link sdNetworkRoutePrefixKey  sdKey
 hi def link sdNetworkPREF64Key       sdKey
 hi def link sdNetworkLLDPKey         sdKey
+hi def link sdNetworkBridgeKey       sdKey
+hi def link sdNetworkFDBKey          sdKey
+hi def link sdNetworkMDBKey          sdKey
+hi def link sdNetworkBridgeVLANKey   sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -526,6 +561,10 @@ hi def link sdTimezone           sdValue
 hi def link sdRouterDNS          sdValue
 hi def link sdPreferenceName     sdValue
 hi def link sdPREF64Prefix       sdValue
+hi def link sdMulticastRouter    sdValue
+hi def link sdPortPriority       sdValue
+hi def link sdVNI                sdValue
+hi def link sdFDBFlags           sdValue
 
 " --- Symbol links ---
 hi def link sdIPv6TokenType sdSymbol

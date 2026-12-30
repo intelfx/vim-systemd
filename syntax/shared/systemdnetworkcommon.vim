@@ -67,6 +67,7 @@ syn match   sdIPv6MTUErr     contained /+\=0*\%(127\d\|12[0-6]\d\|1[01]\d\d\|\d\
 " Source: src/shared/vlan-util.c — parse_vlanid(), parse_vid_range()
 let s:vlan = '+\=\%(0[xX]0*\x\{1,3}\|0*\%(409[0-4]\|40[0-8]\d\|[1-3]\d\{3}\|\d\{1,3}\)\)'
 exe 'syn match sdVLANId      contained /' .. s:vlan .. '\S\@!/'
+exe 'syn match sdVLANRange   contained /' .. s:vlan .. '\%(-' .. s:vlan .. '\)\=\S\@!/'
 
 " lists of interface names
 syn region  sdIfnameList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfname,@sdList
@@ -130,6 +131,7 @@ hi def link sdRouteTableErr   Error
 
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
+hi def link sdVLANRange      sdValue
 hi def link sdIPProtocol     sdValue
 hi def link sdIPProtocolNum  sdValue
 hi def link sdDUIDType       sdValue
