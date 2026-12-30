@@ -290,6 +290,9 @@ syn region  sdSyscallArchList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " Source: src/basic/cgroup-util.c — cgroup_controller_table[]
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
 syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,@sdList
+" --- Conditions: see systemd.unit(5) ---
+" Source: src/shared/creds-util.c — credential_name_valid(), credential_glob_valid()
+syn match   sdCredentialName contained /[^/:[:space:]]\%([^/:]*[^/:[:space:]]\)\=\S\@!/ contains=@sdFormat
 
 " --- Values with specifiers ---
 " If a value contains a specifier, it is not possible to tell whether it is
@@ -411,7 +414,10 @@ syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFla
 syn match sdExecKey contained /^\s*PassEnvironment\s*=\s*/ nextgroup=sdEnvNameList
 syn match sdExecKey contained /^\s*UnsetEnvironment\s*=\s*/ nextgroup=sdEnvUnsetList
 " --- Credentials ---
-syn match sdExecKey contained /^\s*\%(SetCredential\|SetCredentialEncrypted\|LoadCredential\|LoadCredentialEncrypted\|ImportCredential\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*SetCredential\s*=\s*/ nextgroup=sdSetCredentialID
+syn match sdExecKey contained /^\s*SetCredentialEncrypted\s*=\s*/ nextgroup=sdSetCredentialEncID
+syn match sdExecKey contained /^\s*\%(LoadCredential\|LoadCredentialEncrypted\)\s*=\s*/ nextgroup=sdLoadCredentialID,sdCredentialName
+syn match sdExecKey contained /^\s*ImportCredential\s*=\s*/ nextgroup=sdImportCredential
 " --- Root image / mount / extension (complex compound syntax, free-form) ---
 syn match sdExecKey contained /^\s*\%(RootImageOptions\|RootHash\|RootHashSignature\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=sdString
@@ -478,6 +484,14 @@ syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
 exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
 syn region  sdColonPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdColonPathErr,sdColonPath,sdColon,@sdCont
+
+" credentials, see also sdCredentialName
+syn match   sdSetCredentialID    contained /[^:/]\+:/ contains=@sdFormat,sdColon nextgroup=sdCredentialText
+syn match   sdSetCredentialEncID contained /[^:/]\+:/ contains=@sdFormat,sdColon nextgroup=sdCredentialData
+syn region  sdCredentialText contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdEscape,sdEscapeErr,@sdCont
+syn region  sdCredentialData contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBase64,@sdList
+syn match   sdLoadCredentialID   contained /[^:/]\+:/ contains=@sdFormat,sdColon nextgroup=sdFilepathFmt,sdCredentialName
+syn match   sdImportCredential   contained /\%([^:/*?[\]]\+\*\=\|\*\)\%(:[^:/]*\)\=\S\@!/ contains=@sdFormat,sdColon
 
 " Source: src/basic/syslog-util.c — log_namespace_name_valid()
 syn match   sdLogNamespace  contained /\%([A-Za-z0-9@:_.-]\|%\a\)\+\S\@!/ contains=@sdFormat
@@ -711,8 +725,9 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)User\s*=\s*|\=\s*/ cont
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdUser
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)ControlGroupController\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdCgroupVer,sdControllerList
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdBool
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Credential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Credential\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
