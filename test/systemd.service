@@ -8,7 +8,13 @@ After=foo.service \
 	bar.service
 # error
 After=foo
+# error
+Desciption=typo
+# error
+no assignment
 X-Foo=bar
+# error
+ConditionFraction=foo:50%
 
 [X-Foo]
 foo bar
@@ -32,6 +38,8 @@ User=foo
 # error
 User=foo bar
 LimitNOFILE=1024:infinity
+# error
+LimitNOFILE=1K
 SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
 DeviceAllow=char-tty rw
@@ -57,6 +65,8 @@ ListenStream=vsock::1234
 SocketMode=0666
 Service=foo.service
 SocketMode=0666
+# error
+XAttrEntryPoint=foo
 ExecStartPre=/bin/foo
 
 [Mount]

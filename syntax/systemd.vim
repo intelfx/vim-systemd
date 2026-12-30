@@ -17,8 +17,11 @@ syn iskeyword @,48-57,_,192-255,-,@-@
 
 " === 1. Common syntactical elements ===
 
-" hilight errors with this
-syn match sdErr contained /\s*\S\+/ nextgroup=sdErr
+" anything that is not matched by a value type
+syn match   sdErr           contained /\%([^[:space:]\\]\|\\\n\@!\)\+/
+
+" unknown directives and lines without '='
+syn match   sdKeyErr        /^\s*\zs[^[:space:]#;[][^=]*=\=/ nextgroup=sdString skipwhite
 " this doesn't set nextgroup - useful for list items
 syn match sdErrItem contained /\S\+/ contains=sdErr
 
@@ -45,9 +48,9 @@ syn cluster sdCont          contains=sdContinue,sdContComment
 syn region  sdContinued     contained matchgroup=sdContinue start=/\\\n/ matchgroup=NONE skip=/\\$/ end=/$/ contains=@sdCont
 
 " everything that may appear in a section, in addition to its own directives
-syn cluster sdLine          contains=sdKeyExt,sdComment,sdContinued
+syn cluster sdLine          contains=sdErr,sdKeyErr,sdKeyExt,sdComment,sdContinued
 " everything that may appear in a list, in addition to its own items
-syn cluster sdList          contains=sdErrItem,@sdCont
+syn cluster sdList          contains=sdErr,@sdCont
 
 " === 2. Common value types ===
 
@@ -103,7 +106,7 @@ syn case match
 syn match sdCalNum  contained /\d\+\%(\.\d\+\)\=\|\*/
 syn match sdCalSym  contained /\.\.\|[-~,:/]/
 " weekday list → date / time / timezone (date and time may both be omitted)
-syn match sdCalWeekdays contained /\s*\a[[:alpha:],.-]*/ contains=sdCalWeekday,sdErr nextgroup=sdCalDate,sdCalTime,sdCalTZ,sdErr
+syn match sdCalWeekdays contained /\s*\a[[:alpha:],.-]*/ contains=sdCalWeekday,sdErr nextgroup=sdCalDate,sdCalTime,sdCalTZ
 syn match sdCalWeekSep  contained /\.\.\|[-,]/ nextgroup=sdCalWeekday,sdErrItem
 " date → time / timezone
 syn match sdCalDate contained /\s*[0-9*][0-9*,./]*\%([-~][0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTime,sdCalTZ,sdErr
@@ -128,7 +131,7 @@ syn match sdColonPathList contained /\%(%[cCdDEfhLrRSstTVyY]\|\/\)[^:]*/ contain
 
 " --- Unit names ---
 syn match sdUnitName       contained /\S\+\.\(automount\|mount\|swap\|socket\|service\|target\|path\|timer\|device\|slice\|scope\)\S\@!/ contains=@sdFormat
-syn match sdUnit           contained /\S\+/ contains=sdUnitName,sdErr nextgroup=sdErr
+syn match sdUnit           contained /\S\+/ contains=sdUnitName,sdErr
 syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
@@ -156,7 +159,7 @@ syn match sdInvertFlag     contained /\~/
 "   - generated with `command kill -L`
 "   - e.g. `command kill -L | awk '{ print "SIG" $2 }' | tr '\n' ' '`
 syn keyword sdSignalName contained SIGHUP SIGINT SIGQUIT SIGILL SIGTRAP SIGABRT SIGIOT SIGBUS SIGFPE SIGKILL SIGUSR1 SIGSEGV SIGUSR2 SIGPIPE SIGALRM SIGTERM SIGSTKFLT SIGCHLD SIGCLD SIGCONT SIGSTOP SIGTSTP SIGTTIN SIGTTOU SIGURG SIGXCPU SIGXFSZ SIGVTALRM SIGPROF SIGWINCH SIGIO SIGPOLL SIGPWR SIGSYS SIGRTMIN SIGRTMAX
-syn match sdSignal     /SIG\w\+/ contained contains=sdSignalName,sdErr nextgroup=sdErr
+syn match sdSignal     /SIG\w\+/ contained contains=sdSignalName,sdErr
 syn region sdSignalList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSignalName,sdByteVal,@sdList
 
 " see systemd.exec(5), "PROCESS EXIT CODES"
@@ -682,6 +685,7 @@ hi def link sdEnvArg        PreProc
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
 hi def link sdErr           Error
+hi def link sdKeyErr          Error
 hi def link sdKeyExt          PreProc
 hi def link sdEnvDef        Identifier
 hi def link sdUnitName      PreProc
