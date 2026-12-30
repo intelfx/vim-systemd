@@ -74,6 +74,28 @@ syn match   udevrulesNonEmptyErr contained /[ei]\{,2}"\%(?\*\||*\)"/
 " must be specified as 'subsystem'
 syn match   udevrulesSubsystemErr contained /[ei]\{,2}"\%(bus\|class\)"/
 
+" --- Substitutions ---
+" Source: src/udev/udev-format.c — map[], get_subst_type(), udev_check_format()
+
+syn cluster udevrulesStrSubst   contains=udevrulesStrSubstErr,udevrulesStrVars,udevrulesStrEscapes
+syn match   udevrulesStrSubstErr contained /[$%]/
+syn match   udevrulesStrVars    contained /\$\$/
+syn match   udevrulesStrVars    contained /\$\%(devnode\|tempnode\|kernel\|number\|driver\|devpath\|id\|major\|minor\|parent\|name\|links\|root\|sys\)\%({[^}"]\+}\|{\@!\)/
+syn match   udevrulesStrVars    contained /\$result\%({\d\++\=}\|{\@!\)/ contains=udevrulesStrNumber
+syn match   udevrulesStrVars    contained /\$\%(attr\|sysfs\){[^}"]\+}/ contains=udevrulesPath
+syn match   udevrulesStrVars    contained /\$env{[^}"]\+}/ contains=udevrulesVariable
+syn match   udevrulesStrEscapes contained /%%/
+syn match   udevrulesStrEscapes contained /%[NkndpbMmPDLrS]\%({[^}"]\+}\|{\@!\)/
+syn match   udevrulesStrEscapes contained /%c\%({\d\++\=}\|{\@!\)/ contains=udevrulesStrNumber
+syn match   udevrulesStrEscapes contained /%s{[^}"]\+}/ contains=udevrulesPath
+syn match   udevrulesStrEscapes contained /%E{[^}"]\+}/ contains=udevrulesVariable
+syn match   udevrulesStrNumber  contained /{\@1<=\d\++\=/
+
+syn region  udevrulesEString    contained start=/"\%(\%(\\"\|\\\n\%(\s*#.*\n\)*\|[^"]\)*"\)\@=/rs=e+1 skip=/\\"/ end=/"/ contains=udevrulesStrQuote,udevrulesStrContinue,@udevrulesStrSubst
+syn region  udevrulesEString    contained start=/e"\%(\%(\\\n\%(\s*#.*\n\)*\|\\.\|[^\\"]\)*"\)\@=/rs=e+1 skip=/\\./ end=/"/ contains=udevrulesStrEscErr,udevrulesStrEsc,udevrulesStrContinue,@udevrulesStrSubst
+
+syn match   udevrulesEmptyErr   contained /e\=""/
+
 " === 3. Operators ===
 " The value may be placed on the next line after a line continuation.
 " Source: src/udev/udev-rules.c — parse_operator(), parse_token()
@@ -84,6 +106,45 @@ syn match   udevrulesDevpathTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=
 syn match   udevrulesKernelTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesRelPathErr,udevrulesNonEmptyErr
 syn match   udevrulesSubsystemTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesFilenameErr,udevrulesNonEmptyErr,udevrulesSubsystemErr
 syn match   udevrulesDriverTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesFilenameErr
+syn match   udevrulesEStringTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString,udevrulesEmptyErr
+
+syn match   udevrulesAttrEq     contained /==\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString
+syn match   udevrulesEnvEq      contained /+\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString
+
+" === 4. Attributes ===
+" An attribute directly follows the key, and ends at the first '}'.
+
+syn match   udevrulesPath       contained /[^][{}$%"]\+/
+syn match   udevrulesVariable   contained /[^{}$%"]\+/
+
+" KEY{path}
+syn cluster udevrulesPathItems  contains=udevrulesPath,udevrulesStrSubstErr,udevrulesPathVars,udevrulesSubsysPath
+syn match   udevrulesPathVars   contained /\$\%(\$\|devnode\|tempnode\|kernel\|number\|driver\|devpath\|id\|major\|minor\|result\|parent\|name\|links\|root\|sys\%(fs\)\@!\)\|%[%NkndpbMmcPDLrS]/
+" [SUBSYSTEM/KERNEL]ATTRIBUTE
+syn match   udevrulesSubsysPath contained /{\@1<=\[[^]/]\+\/[^]]\+\]/
+syn region  udevrulesAttrPath   contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%([^}]\+}\)\@=/ end=/}/
+	\ contains=@udevrulesPathItems nextgroup=udevrulesRuleTest,udevrulesAttrEq skipwhite
+syn region  udevrulesAttrsPath  contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%([^}]\+}\)\@=/ end=/}/
+	\ contains=@udevrulesPathItems,udevrulesAttrsPathErr nextgroup=udevrulesRuleTest skipwhite
+" these links may not be available in future kernels
+syn match   udevrulesAttrsPathErr contained /{\@1<=device\/\|\.\.\//
+
+" ENV{name}
+" Source: src/libsystemd/sd-device/sd-device.c — device_property_name_is_valid()
+syn region  udevrulesEnvVar     contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%([A-Za-z0-9_.]\+}\)\@=/ end=/}/
+	\ contains=udevrulesVariable nextgroup=udevrulesRuleTest,udevrulesEnvEq skipwhite
+" properties which cannot be set
+" Source: src/libsystemd/sd-device/device-util.c — device_property_can_set()
+syn match   udevrulesEnvErr     contained /{\%(ACTION\|SEQNUM\|SYNTH_UUID\|DEVPATH\|DEVPATH_OLD\|SUBSYSTEM\|DEVTYPE\|DRIVER\|MODALIAS\|DEVNAME\|DEVMODE\|DEVUID\|DEVGID\|MAJOR\|MINOR\|DISKSEQ\|PARTN\|IFINDEX\|INTERFACE\|INTERFACE_OLD\|DEVLINKS\|TAGS\|CURRENT_TAGS\|USEC_INITIALIZED\|UDEV_DATABASE_VERSION\|SYNTH_ARG_[A-Za-z0-9_.]*\)}\%(\s*+\===\@!\)\@=/
+	\ nextgroup=udevrulesEnvEq skipwhite
+
+syn region  udevrulesConst      contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%(\%(arch\|virt\|cvm\)}\)\@=/ end=/}/
+	\ contains=udevrulesConstType nextgroup=udevrulesRuleTest skipwhite
+syn keyword udevrulesConstType  contained arch virt cvm
+
+syn region  udevrulesTestMode   contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%(0*[0-7]\{,4}}\)\@=/ end=/}/
+	\ contains=udevrulesTestModeNum nextgroup=udevrulesEStringTest skipwhite
+syn match   udevrulesTestModeNum contained /\o\+/
 
 " === 5. Keys ===
 " The keys are listed in the same order as in the manual page.
@@ -96,7 +157,15 @@ syn keyword udevrulesRuleKey    DEVPATH nextgroup=udevrulesDevpathTest skipwhite
 syn keyword udevrulesRuleKey    KERNEL KERNELS nextgroup=udevrulesKernelTest skipwhite
 syn keyword udevrulesRuleKey    SUBSYSTEM nextgroup=udevrulesSubsystemTest skipwhite
 syn keyword udevrulesRuleKey    SUBSYSTEMS DRIVER DRIVERS nextgroup=udevrulesDriverTest skipwhite
+syn keyword udevrulesRuleKey    ATTRS nextgroup=udevrulesAttrsPath
+syn keyword udevrulesRuleKey    CONST nextgroup=udevrulesConst
 syn keyword udevrulesRuleKey    TAGS RESULT nextgroup=udevrulesRuleTest skipwhite
+syn keyword udevrulesRuleKey    TEST nextgroup=udevrulesTestMode,udevrulesEStringTest skipwhite
+
+" --- Match and assignment keys ---
+
+syn keyword udevrulesAssignKey  ATTR SYSCTL nextgroup=udevrulesAttrPath
+syn keyword udevrulesAssignKey  ENV nextgroup=udevrulesEnvVar,udevrulesEnvErr
 
 " === 6. Highlight definitions ===
 
@@ -105,6 +174,14 @@ hi def link udevrulesComment    Comment
 hi def link udevrulesContinue   Special
 hi def link udevrulesStrContinue udevrulesContinue
 hi def link udevrulesRuleKey    Keyword
+hi def link udevrulesDelimiter  Delimiter
+hi def link udevrulesAssignKey  Identifier
+hi def link udevrulesPath       Identifier
+hi def link udevrulesPathVars   udevrulesStrVars
+hi def link udevrulesSubsysPath SpecialChar
+hi def link udevrulesVariable   Identifier
+hi def link udevrulesConstType  Type
+hi def link udevrulesTestModeNum Number
 " XXX: setting this to Operator makes for extremely intense highlighting.
 hi def link udevrulesEq         Normal
 hi def link udevrulesRuleTest   udevrulesEq
@@ -113,20 +190,31 @@ hi def link udevrulesDevpathTest udevrulesEq
 hi def link udevrulesKernelTest udevrulesEq
 hi def link udevrulesSubsystemTest udevrulesEq
 hi def link udevrulesDriverTest udevrulesEq
+hi def link udevrulesEStringTest udevrulesEq
+hi def link udevrulesAttrEq     udevrulesEq
+hi def link udevrulesEnvEq      udevrulesEq
 hi def link udevrulesString     String
+hi def link udevrulesEString    udevrulesString
 hi def link udevrulesStrQuote   SpecialChar
 hi def link udevrulesStrEsc     SpecialChar
+hi def link udevrulesStrEscapes SpecialChar
+hi def link udevrulesStrNumber  Number
+hi def link udevrulesStrVars    Identifier
 hi def link udevrulesPattern    SpecialChar
 hi def link udevrulesPatRange   SpecialChar
 hi def link udevrulesPatternSep Delimiter
 hi def link udevrulesErr        Error
 hi def link udevrulesStrEscErr  udevrulesErr
+hi def link udevrulesStrSubstErr udevrulesErr
+hi def link udevrulesEmptyErr   udevrulesErr
 hi def link udevrulesActionErr  udevrulesErr
 hi def link udevrulesAbsPathErr udevrulesErr
 hi def link udevrulesRelPathErr udevrulesErr
 hi def link udevrulesFilenameErr udevrulesErr
 hi def link udevrulesNonEmptyErr udevrulesErr
 hi def link udevrulesSubsystemErr udevrulesErr
+hi def link udevrulesAttrsPathErr udevrulesErr
+hi def link udevrulesEnvErr     udevrulesErr
 
 unlet s:name s:item
 

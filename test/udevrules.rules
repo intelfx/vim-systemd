@@ -35,6 +35,26 @@ KERNELS==""
 # error
 KERNELS!="?*"
 # error
+ENV=="b"
+# error
+ENV{a}-="b"
+# error
+ENV{a}:="b"
+# error
+ENV{ACTION}="b"
+# error
+ENV{a}=i"b"
+# error
+ENV{a}+=i"b"
+# error
+ENV{a?b}=="x"
+# error
+CONST=="b"
+# error
+CONST{a}=="b"
+# error
+CONST{arch}="b"
+# error
 TAGS{a}=="b"
 # error
 TAGS:="a"
@@ -58,6 +78,34 @@ DRIVER:="b"
 DRIVERS{a}=="b"
 # error
 DRIVERS:="b"
+# error
+ATTR="b"
+# error
+ATTR{%}="b"
+# error
+ATTR{a}-="b"
+# error
+ATTR{a}+="b"
+# error
+ATTR{a}="%?"
+# error
+SYSCTL=""
+# error
+SYSCTL{%}="b"
+# error
+SYSCTL{a}-="b"
+# error
+SYSCTL{a}+="b"
+# error
+SYSCTL{a}="%?"
+# error
+ATTRS=""
+# error
+ATTRS{a}-="b"
+# error
+TEST{a}=="b"
+# error
+TEST{0644}="b"
 # error
 RESULT{a}=="b"
 # error
