@@ -1,12 +1,38 @@
 # vim-systemd-syntax
 
-syntax highlighting and filetype detection for systemd unit files!
+Syntax highlighting and filetype detection for the configuration files of systemd and udev.
 
 ## Features
 
-* Highlights known unit file directives and recognizeable values!
-* Marks errors due to invalid or misspelled options/values!
-* Over 80 hours of playtime!
+* Knows all sections and directives of systemd v263.
+* Values are validated in the same way as in the parsers of systemd as far as that is possible
+  with regular expressions. Everything that systemd would reject is highlighted as an error.
+* Press `K` on a directive to open its description in the manual page.
+
+The following files are supported, including their drop-ins:
+
+* units: `*.service`, `*.socket`, `*.timer`, etc.
+* network configuration:
+  * `*.network`
+  * `*.netdev`
+  * `*.link`
+  * `*.dnssd`
+  * `*.dns-delegate`
+* other per-object configuration:
+  * `*.nspawn`
+  * `*.oomrule`
+  * `repart.d/*.conf`
+  * `sysupdate.d/*.{transfer,feature}` and `sysupdate.*.component`
+* global configuration: `/etc/systemd/*.conf`. Each of these files has its own filetype,
+  such as `systemdjournaldconf` for `journald.conf`.
+* udev:
+  * `rules.d/*.rules`
+  * `hwdb.d/*.hwdb`
+  * `udev.conf`
+  * `iocost.conf`
+* `install.conf` and `uki.conf` in `/etc/kernel/`
+
+Podman quadlets are highlighted as units, but their own sections are not validated.
 
 ## Installation
 
