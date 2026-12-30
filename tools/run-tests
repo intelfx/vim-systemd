@@ -1,0 +1,34 @@
+#!/bin/sh
+# run-tests - check the sample files in test/
+#
+# The name of a sample file starts with its filetype. A line must be highlighted
+# as an error if it follows a line that consists of "# error", and it must not be
+# highlighted as an error otherwise.
+#
+# Usage:
+#     tools/run-tests [FILE...]
+#
+# Exits with 1 if there are any differences.
+
+set -eu
+
+cd "$(dirname "$0")/.."
+[ $# -gt 0 ] || set -- test/*
+
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT INT TERM
+
+ret=0
+for file; do
+	ft=${file##*/}
+	ft=${ft%%.*}
+
+	awk '/^# error$/ { print NR + 1 }' "$file" >"$dir/expected"
+	tools/syntax-errors -f "$ft" "$file" >"$dir/errors" || [ $? -eq 1 ]
+	sed -nr 's|^.*:([0-9]+): [A-Za-z]+\[.*|\1|p' "$dir/errors" | uniq >"$dir/actual"
+
+	diff "$dir/expected" "$dir/actual" >"$dir/diff" || ret=1
+	sed -nr -e "s|^< ([0-9]+)|$file:\1: error expected|p" -e "s|^> ([0-9]+)|$file:\1: unexpected error|p" "$dir/diff"
+done
+
+exit $ret

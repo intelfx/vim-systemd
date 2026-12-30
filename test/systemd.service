@@ -1,0 +1,71 @@
+# vim: ft=systemd
+[Unit]
+  Description = whitespace
+	# indented comment
+  ; indented comment
+# error
+After=foo
+X-Foo=bar
+
+[X-Foo]
+foo bar
+
+
+[Service]
+Type=notify
+# error
+RemainAfterExit=maybe
+ExecStart=/bin/foo --bar
+# error
+UMask=0999
+MemoryMax=infinity
+# error
+MemoryMax=1X
+CPUQuota=150%
+# error
+RestartSec=5 parsecs
+KillMode=control-group
+User=foo
+# error
+User=foo bar
+LimitNOFILE=1024:infinity
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
+DeviceAllow=char-tty rw
+StandardInput=fd:foo
+# error
+StandardOutput=tty-graceful
+StandardOutput=append:/var/log/foo
+RuntimeDirectoryPreserve=restart
+RootHash=/foo/bar.roothash
+IPAddressAllow=10.0.0.0/8 localhost ::1
+AllowedCPUs=0-3,5
+SocketBindAllow=ipv4:tcp:1000-2000
+NFTSet=cgroup:inet:filter:foo
+RootImagePolicy=root=verity:usr=absent
+RestrictNetworkInterfaces=~eth0
+BPFDelegateCommands=BPFMapCreate
+ManagedOOMMemoryPressureDurationSec=2s
+
+[Socket]
+ListenStream=/run/foo.sock
+ListenStream=[::1]:80
+ListenStream=vsock::1234
+SocketMode=0666
+Service=foo.service
+
+[Mount]
+Where=/foo
+
+[Slice]
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 10:00 Europe/Berlin
+# error
+OnCalendar=Foo *-*-*
+OnBootSec=5min
+
+[Install]
+WantedBy=multi-user.target
+# error
+WantedBy=multi-user
