@@ -747,7 +747,7 @@ syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ co
 syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdSpecifiers
 syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNFTSetList
 " --- Legacy (deprecated, accepted for compat) ---
-syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdUInt
+syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdString
 
 " --- Resource control value types ---
 exe 'syn match sdSliceName  contained /\%([A-Za-z0-9:_.\\-]\|%\a\)\+\.slice' .. s:end .. '/ contains=@sdFormat'
@@ -800,7 +800,7 @@ syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
 syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUriList
 syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
-syn match sdUnitKey contained /^\s*\%(OnFailureIsolate\|IgnoreOnIsolate\|IgnoreOnSnapshot\|StopWhenUnneeded\|RefuseManualStart\|RefuseManualStop\|AllowIsolate\|DefaultDependencies\|SurviveFinalKillSignal\)\s*=\s*/ nextgroup=sdBool
+syn match sdUnitKey contained /^\s*\%(OnFailureIsolate\|IgnoreOnIsolate\|StopWhenUnneeded\|RefuseManualStart\|RefuseManualStop\|AllowIsolate\|DefaultDependencies\|SurviveFinalKillSignal\)\s*=\s*/ nextgroup=sdBool
 syn match sdUnitKey contained /^\s*\%(OnSuccess\|OnFailure\)JobMode\s*=\s*/ nextgroup=sdJobMode
 syn match sdUnitKey contained /^\s*\%(StartLimitInterval\|StartLimitIntervalSec\|JobTimeoutSec\|JobRunningTimeoutSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdUnitKey contained /^\s*\%(StartLimitAction\|JobTimeoutAction\)\s*=\s*/ nextgroup=sdEmergencyAction
@@ -810,6 +810,8 @@ syn match sdUnitKey contained /^\s*\%(FailureAction\|SuccessAction\)ExitStatus\s
 syn match sdUnitKey contained /^\s*\%(RebootArgument\|JobTimeoutRebootArgument\)\s*=\s*/ nextgroup=sdFormatted
 syn match sdUnitKey contained /^\s*\%(Requires\|Wants\)MountsFor\s*=\s*/ nextgroup=sdFileList
 syn match sdUnitKey contained /^\s*CollectMode\s*=\s*/ nextgroup=sdCollectMode
+" Legacy (deprecated, accepted for compat)
+syn match sdUnitKey contained /^\s*IgnoreOnSnapshot\s*=\s*/ nextgroup=sdString
 " ConditionXXX/AssertXXX.
 " Flags: '|' (trigger) and '!' (negate) appear between '=' and the value.
 " condition_path types take a path value:
