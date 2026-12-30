@@ -294,6 +294,18 @@ syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " Source: src/shared/creds-util.c — credential_name_valid(), credential_glob_valid()
 syn match   sdCredentialName contained /[^/:[:space:]]\%([^/:]*[^/:[:space:]]\)\=\S\@!/ contains=@sdFormat
 
+" --- Image policies: see systemd.image-policy(7) ---
+" Source: src/shared/gpt.c — partition_designator_table[]
+let s:designator = '\%(\%(root\|usr\)\%(-verity\%(-sig\)\=\|-vty\|-vsig\)\=\|home\|srv\|esp\|xbootldr\|swap\|tmp\|var\)'
+" Source: src/shared/image-policy.c — image_policy_from_string()
+syn match   sdImagePolicyAll   contained /[-*~]\S\@!/
+exe 'syn match sdImagePolicyPart  contained /\%(' .. s:designator .. '\)\=\s*=\s*/ contains=sdImagePolicyOp nextgroup=sdImagePolicyFlag'
+syn match   sdImagePolicyFlag  contained /\%(verity\|signed\|encrypted\%(withintegrity\)\=\|unprotected\|unused\|absent\|open\|ignore\|read-only-o\%(n\|ff\)\|growfs-o\%(n\|ff\)\|btrfs\|erofs\|ext4\|f2fs\|squashfs\|vfat\|xfs\)\%([+:]\|\_s\)\@=/ nextgroup=sdImagePolicyPlus,sdImagePolicySep skipwhite
+syn match   sdImagePolicyPlus  contained /+\s*/ nextgroup=sdImagePolicyFlag
+syn match   sdImagePolicySep   contained /:\s*/ nextgroup=sdImagePolicyPart
+syn match   sdImagePolicyOp    contained /=/
+syn cluster sdImagePolicy      contains=sdImagePolicyAll,sdImagePolicyPart
+
 " --- Values with specifiers ---
 " If a value contains a specifier, it is not possible to tell whether it is
 " valid. This takes precedence over all value types defined above, so it can
@@ -422,10 +434,10 @@ syn match sdExecKey contained /^\s*ImportCredential\s*=\s*/ nextgroup=sdImportCr
 syn match sdExecKey contained /^\s*RootHash\s*=\s*/ nextgroup=sdRootHash,sdFilepath
 syn match sdExecKey contained /^\s*RootHashSignature\s*=\s*/ nextgroup=sdRootHashSig,sdFilepath
 syn match sdExecKey contained /^\s*RootImageOptions\s*=\s*/ nextgroup=sdImageOptList
-" --- Root image / mount / extension (complex compound syntax, free-form) ---
-syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=@sdImagePolicy
 syn match sdExecKey contained /^\s*MountImages\s*=\s*/ nextgroup=sdMountImageList
 syn match sdExecKey contained /^\s*ExtensionImages\s*=\s*/ nextgroup=sdExtensionImageList
+" --- Root image / mount / extension (complex compound syntax, free-form) ---
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
 syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdBindPathList
 syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdTmpfsList
@@ -1060,6 +1072,9 @@ hi def link sdSyscallArch     sdValue
 hi def link sdAddressFamily     sdValue
 hi def link sdAddressFamilyNone sdValue
 hi def link sdOOMScoreAdj     sdValue
+hi def link sdImagePolicyAll  sdValue
+hi def link sdImagePolicyPart Identifier
+hi def link sdImagePolicyFlag sdValue
 hi def link sdRefreshOnReload   sdValue
 hi def link sdSocketProtocol    sdValue
 hi def link sdSocketTimestamping sdValue
@@ -1082,6 +1097,7 @@ hi def link sdExecSep           sdSymbol
 hi def link sdExecSepEsc        sdSymbol
 hi def link sdPathFlag          sdSymbol
 hi def link sdConditionFlag     sdSymbol
+hi def link sdImagePolicyOp   sdSymbol
 hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
 hi def link sdDashFlag          sdSymbol
@@ -1091,6 +1107,8 @@ hi def link sdDevAllowErr       Error
 hi def link sdColon           sdSymbol
 hi def link sdComma           sdSymbol
 hi def link sdSyscallAction   sdSymbol
+hi def link sdImagePolicyPlus sdSymbol
+hi def link sdImagePolicySep  sdSymbol
 
 let b:current_syntax = "systemd"
 
