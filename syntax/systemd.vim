@@ -718,10 +718,10 @@ syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUSha
 " --- Resource control value types ---
 exe 'syn match sdSliceName  contained /\%([A-Za-z0-9:_.\\-]\|%\a\)\+\.slice' .. s:end .. '/ contains=@sdFormat'
 syn match   sdSliceName     contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
+" Source: src/core/load-fragment.c — config_parse_device_allow()
+syn match   sdDevAllow      contained /\%(\/dev\/\|\/run\/systemd\/inaccessible\/\|%\a\|char-\|block-\)\S*/ contains=@sdFormat nextgroup=sdDevAllowPerm skipwhite
+syn match   sdDevAllowPerm  contained /[rwm]\+\S\@!/
 
-syn match   sdDevAllow      contained /\%(\/dev\/\|char-\|block-\)\S\+\s\+/ nextgroup=sdDevAllowPerm
-syn match   sdDevAllowPerm  contained /\S\+/ contains=sdDevAllowErr
-syn match   sdDevAllowErr   contained /[^rwm]\+/
 syn keyword sdDevPolicy     contained strict closed auto
 " Source: src/shared/cgroup-setup.c — cg_weight_parse(), cg_cpu_weight_parse()
 syn match   sdWeight        contained /+\=0*\%(10000\|[1-9]\d\{,3}\)\S\@!/
@@ -737,10 +737,10 @@ syn keyword sdPressureWatch   contained auto skip
 " --- Resource control compound types ---
 " Source: src/core/load-fragment.c — config_parse_io_device_weight()
 syn match   sdDeviceWeight    contained /[/%]\S*\s\+/ contains=@sdFormat nextgroup=sdWeight
-" Source: src/core/load-fragment.c — config_parse_io_device_latency
-syn match   sdDeviceLatency   contained /\/\S\+\s\+/ nextgroup=sdDuration
-" Source: src/core/load-fragment.c — config_parse_io_limit
-syn match   sdIOLimit         contained /\/\S\+\s\+/ nextgroup=sdDatasize,sdInfinity
+" Source: src/core/load-fragment.c — config_parse_io_device_latency()
+syn match   sdDeviceLatency   contained /[/%]\S*\s\+/ contains=@sdFormat nextgroup=sdDuration
+" Source: src/core/load-fragment.c — config_parse_io_limit()
+syn match   sdIOLimit         contained /[/%]\S*\s\+/ contains=@sdFormat nextgroup=sdDatasize,sdInfinity
 
 " === 8. Section blocks and section-specific keys ===
 
@@ -1118,8 +1118,6 @@ hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
 hi def link sdDashFlag          sdSymbol
 hi def link sdInvertFlag        sdSymbol
-
-hi def link sdDevAllowErr       Error
 hi def link sdColon           sdSymbol
 hi def link sdComma           sdSymbol
 hi def link sdSyscallAction   sdSymbol
