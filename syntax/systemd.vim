@@ -339,8 +339,7 @@ syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryQuota\s*=\s*/
 " --- User/group ---
 syn match sdExecKey contained /^\s*\%(User\|Group\)\s*=\s*/ nextgroup=sdUser
 syn match sdExecKey contained /^\s*SupplementaryGroups\s*=\s*/ nextgroup=sdUserList
-syn match sdExecKey contained /^\s*PAMName\s*=\s*/ nextgroup=sdFormatted
-syn match sdExecKey contained /^\s*UtmpIdentifier\s*=\s*/ nextgroup=sdUtmpIdentifier
+syn match sdExecKey contained /^\s*\%(PAMName\|UtmpIdentifier\)\s*=\s*/ nextgroup=sdFormatted
 syn match sdExecKey contained /^\s*UtmpMode\s*=\s*/ nextgroup=sdUtmpMode
 syn match sdExecKey contained /^\s*SetLoginEnvironment\s*=\s*/ nextgroup=sdBool
 " --- Scheduling ---
@@ -579,7 +578,6 @@ syn region  sdCoredumpFilterList contained start=/\ze\S/ skip=/\\$/ end=/$/ cont
 
 " Source: src/shared/securebits-util.c — secure_bits_from_string()
 syn keyword sdSecureBits    contained keep-caps keep-caps-locked noroot noroot-locked no-setuid-fixup no-setuid-fixup-locked no-cap-ambient-raise no-cap-ambient-raise-locked exec-restrict-file exec-restrict-file-locked exec-deny-interactive exec-deny-interactive-locked
-syn match   sdUtmpIdentifier contained /\S\{1,4}/ contains=@sdFormat
 syn region  sdSecureBitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSecureBits,@sdList
 
 " Source: src/core/execute.h — ExecUtmpMode
@@ -1106,7 +1104,6 @@ hi def link sdSystemCallName    sdValue
 hi def link sdSyscallErrnoNum sdValue
 hi def link sdSyscallKill     sdValue
 hi def link sdErrno             sdValue
-hi def link sdUtmpIdentifier    sdValue
 hi def link sdFilesystemGroup   sdValue
 "hi def link sdFilesystemName    sdValue " free-form, do not highlight
 
