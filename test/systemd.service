@@ -33,6 +33,7 @@ UMask=0999
 OOMScoreAdjust=+100
 MemoryMax=1.5G
 MemoryMax=1G 500M
+MemoryMax=12.5%
 MemoryMax=infinity
 # error
 MemoryMax=1X
@@ -54,6 +55,8 @@ StandardInput=fd:foo
 StandardOutput=tty-graceful
 StandardOutput=append:/var/log/foo
 RuntimeDirectoryPreserve=restart
+StateDirectoryQuota=10%
+TasksMax=50%
 CoredumpFilter=0x33
 RootHash=/foo/bar.roothash
 IPAddressAllow=10.0.0.0/8 localhost ::1

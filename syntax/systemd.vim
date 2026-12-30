@@ -82,13 +82,17 @@ syn match   sdByteVal       contained /+\=0[xX]0*\x\{1,2}\S\@!/
 " parse_mode()
 syn match   sdOctal         contained /0*\o\{1,4}\S\@!/
 
-syn case match
-syn match sdPercent  contained /\d\+%/
+" parse_percent(), parse_permille(), parse_permyriad(); up to 100% and unbounded
+syn match   sdPermyriad     contained /\%(100\%(\.0\{1,2}\)\=\|\d\{1,2}\%(\.\d\{1,2}\)\=\)%\S\@!/
+syn match   sdPermyriad     contained /\%(1000\%(\.0\)\=\|\d\{1,3}\%(\.\d\)\=\)‰\S\@!/
+syn match   sdPermyriad     contained /\%(10000\|\d\{1,4}\)‱\S\@!/
+syn match   sdPermyriadAny  contained /\d\+\%(\.\d\{1,2}\)\=%\S\@!/
+syn match   sdPermyriadAny  contained /\d\+\%(\.\d\)\=‰\S\@!/
+syn match   sdPermyriadAny  contained /\d\+‱\S\@!/
 
 " parse_size()
 let s:num = '\d\+\%(\.\d\+\)\=[0-9.]\@!'
 let s:size = s:num .. '\%(\s*[EPTGMKB]\%(\s*' .. s:num .. '\s*[EPTGMKB]\)*\%(\s*' .. s:num .. '\)\=\)\='
-syn case ignore
 exe 'syn match sdDatasize   contained /+\=' .. s:size .. '\S\@!/'
 
 syn case match
@@ -257,7 +261,7 @@ syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\|Configuration
 syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\|Configuration\)DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdExecKey contained /^\s*RuntimeDirectoryPreserve\s*=\s*/ nextgroup=sdPreserveMode,sdBool
 syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryAccounting\s*=\s*/ nextgroup=sdBool
-syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryQuota\s*=\s*/ nextgroup=sdDatasize
+syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryQuota\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdQuotaOff
 " --- User/group ---
 syn match sdExecKey contained /^\s*User\s*=\s*/ nextgroup=sdUser
 syn match sdExecKey contained /^\s*Group\s*=\s*/ nextgroup=sdUser
@@ -376,6 +380,7 @@ syn match   sdUtmpIdentifier contained /\S\{1,4}/ contains=@sdFormat
 
 " Source: src/core/execute.h — ExecUtmpMode
 syn keyword sdUtmpMode      contained init login user
+syn keyword sdQuotaOff      contained off
 " Source: src/shared/numa-util.c — mpol_table[]
 syn keyword sdNUMAPolicy    contained default preferred bind interleave local
 " Syscall filter list: contains @group names and individual syscall names
@@ -435,13 +440,12 @@ syn keyword sdKillMode contained control-group cgroup process mixed none
 syn match sdResCtlKey contained /^\s*Slice\s*=\s*/ nextgroup=sdSliceName
 " --- CPU ---
 syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ nextgroup=sdCPUWeight,sdUInt
-syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPercent
+syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPermyriadAny
 syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDuration
 syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdFormatted
 " --- Memory ---
-syn match sdResCtlKey contained /^\s*\%(MemoryMin\|MemoryLow\|StartupMemoryLow\)\s*=\s*/ nextgroup=sdDatasize,sdPercent
-syn match sdResCtlKey contained /^\s*\%(MemoryHigh\|StartupMemoryHigh\|MemoryMax\|StartupMemoryMax\)\s*=\s*/ nextgroup=sdDatasize,sdPercent,sdInfinity
-syn match sdResCtlKey contained /^\s*\%(MemorySwapMax\|StartupMemorySwapMax\|MemoryZSwapMax\|StartupMemoryZSwapMax\)\s*=\s*/ nextgroup=sdDatasize,sdPercent,sdInfinity
+syn match sdResCtlKey contained /^\s*\%(MemoryMin\|\%(Startup\)\=Memory\%(Low\|SwapMax\|ZSwapMax\)\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
+syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
 syn match sdResCtlKey contained /^\s*MemoryZSwapWriteback\s*=\s*/ nextgroup=sdBool
 " --- IO ---
 syn match sdResCtlKey contained /^\s*\%(IOWeight\|StartupIOWeight\)\s*=\s*/ nextgroup=sdUInt
@@ -449,7 +453,7 @@ syn match sdResCtlKey contained /^\s*IODeviceWeight\s*=\s*/ nextgroup=sdDeviceWe
 syn match sdResCtlKey contained /^\s*\%(IOReadBandwidthMax\|IOWriteBandwidthMax\|IOReadIOPSMax\|IOWriteIOPSMax\)\s*=\s*/ nextgroup=sdIOLimit
 syn match sdResCtlKey contained /^\s*IODeviceLatencyTargetSec\s*=\s*/ nextgroup=sdDeviceLatency
 " --- Tasks ---
-syn match sdResCtlKey contained /^\s*TasksMax\s*=\s*/ nextgroup=sdUInt,sdInfinity
+syn match sdResCtlKey contained /^\s*TasksMax\s*=\s*/ nextgroup=sdUInt,sdPermyriad,sdInfinity
 " --- Device ---
 syn match sdResCtlKey contained /^\s*DeviceAllow\s*=\s*/ nextgroup=sdDevAllow
 syn match sdResCtlKey contained /^\s*DevicePolicy\s*=\s*/ nextgroup=sdDevPolicy
@@ -464,7 +468,7 @@ syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/ 
 syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\)\s*=\s*/ nextgroup=sdFilepath
 " --- Managed OOM ---
 syn match sdResCtlKey contained /^\s*\%(ManagedOOMSwap\|ManagedOOMMemoryPressure\)\s*=\s*/ nextgroup=sdManagedOOMMode
-syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureLimit\s*=\s*/ nextgroup=sdPercent
+syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureLimit\s*=\s*/ nextgroup=sdPermyriad
 syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureDurationSec\s*=\s*/ nextgroup=sdDuration
 syn match sdResCtlKey contained /^\s*ManagedOOMPreference\s*=\s*/ nextgroup=sdManagedOOMPref
 " --- Memory pressure ---
@@ -730,9 +734,10 @@ hi def link sdInt               sdValue
 hi def link sdUInt              sdValue
 hi def link sdBool              sdValue
 hi def link sdOctal             sdValue
+hi def link sdPermyriad       sdValue
+hi def link sdPermyriadAny    sdValue
 hi def link sdByteVal           sdValue
 hi def link sdDuration          sdValue
-hi def link sdPercent           sdValue
 hi def link sdInfinity          sdValue
 hi def link sdDocUri            sdValue
 hi def link sdCalWeekday        sdValue
@@ -790,6 +795,7 @@ hi def link sdControllerName    sdValue
 hi def link sdCgroupVer         sdValue
 hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
+hi def link sdQuotaOff          sdValue
 hi def link sdNUMAPolicy        sdValue
 hi def link sdAddressFamily     sdValue
 hi def link sdRefreshOnReload   sdValue
