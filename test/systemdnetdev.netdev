@@ -1,0 +1,5 @@
+[NetDev]
+Name=foo
+Kind=vlan
+# error
+Kind=foo
