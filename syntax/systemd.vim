@@ -962,23 +962,23 @@ syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket
 syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\|MessageQueue\|USBFunction\)\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdSocketKey contained /^\s*ListenNetlink\s*=\s*/ nextgroup=sdListenNetlink,sdSpecifiers
 syn match sdSocketKey contained /^\s*\%(SocketMode\|DirectoryMode\)\s*=\s*/ nextgroup=sdOctal
-syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|KeepAliveProbes\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdUInt
+syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|KeepAliveProbes\)\s*=\s*/ nextgroup=sdUInt
 syn match sdSocketKey contained /^\s*\%(Priority\|IPTTL\|Mark\|MessageQueueMaxMessages\)\s*=\s*/ nextgroup=sdInt
-syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\)\s*=\s*/ nextgroup=sdDatasize
+syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdDatasize
 syn match sdSocketKey contained /^\s*\%(Accept\|FlushPending\|KeepAlive\|FreeBind\|Transparent\|Broadcast\|Writable\|NoDelay\|PassCredentials\|PassPIDFD\|PassSecurity\|PassPacketInfo\|AcceptFileDescriptors\|ReusePort\|RemoveOnStop\|SELinuxContextFromNet\|PassFileDescriptorsToExec\)\s*=\s*/ nextgroup=sdBool
 syn match sdSocketKey contained /^\s*\%(KeepAliveTimeSec\|KeepAliveIntervalSec\|DeferAcceptSec\|TimeoutSec\|TriggerLimitIntervalSec\|PollLimitIntervalSec\|DeferTriggerMaxSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdSocketKey contained /^\s*\%(TriggerLimitBurst\|PollLimitBurst\)\s*=\s*/ nextgroup=sdUInt
 syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/ nextgroup=sdIfname,sdBindToAny,sdSpecifiers
 syn match sdSocketKey contained /^\s*Service\s*=\s*/ nextgroup=sdServiceUnit
-syn match sdSocketKey contained /^\s*BindIPv6Only\s*=\s*/ nextgroup=sdBindIPv6
+syn match sdSocketKey contained /^\s*BindIPv6Only\s*=\s*/ nextgroup=sdBindIPv6,sdBool
 syn match sdSocketKey contained /^\s*IPTOS\s*=\s*/ nextgroup=sdIPTOS,sdByteVal
 syn match sdSocketKey contained /^\s*TCPCongestion\s*=\s*/ nextgroup=sdTCPCongest
-syn match sdSocketKey contained /^\s*Timestamping\s*=\s*/ nextgroup=sdSocketTimestamping
+syn match sdSocketKey contained /^\s*Timestamping\s*=\s*/ nextgroup=sdSocketTimestamping,sdBool
 syn match sdSocketKey contained /^\s*DeferTrigger\s*=\s*/ nextgroup=sdDeferTrigger,sdBool
 syn match sdSocketKey contained /^\s*SocketProtocol\s*=\s*/ nextgroup=sdSocketProtocol
 syn match sdSocketKey contained /^\s*\%(SocketUser\|SocketGroup\)\s*=\s*/ nextgroup=sdUser
 syn match sdSocketKey contained /^\s*Symlinks\s*=\s*/ nextgroup=sdFileList
-syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdFormatted
+syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdFDName
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
 
 " --- [Socket] value types ---
@@ -988,13 +988,16 @@ syn match   sdListenNetlink  contained nextgroup=sdUInt skipwhite /+\=\d\+\S\@!/
 syn match   sdBindToAny      contained /\*\S\@!/
 exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.service' .. s:end .. '/ contains=@sdFormat'
 syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
+" Source: src/basic/fd-util.c — fdname_is_valid()
+syn match   sdFDName         contained /[ -9;-~]\+$/ contains=@sdFormat
 
 syn keyword sdBindIPv6   contained default both ipv6-only
 syn keyword sdIPTOS      contained low-delay throughput reliability low-cost
 " see tcp_congestion_control in tcp(7), the available values are dependent on the kernel
 syn match   sdTCPCongest contained /[a-z0-9_-]\+\S\@!/
-" Source: src/core/socket.h — SocketTimestamping
-syn keyword sdSocketTimestamping contained off us ns
+" Source: src/core/socket.c — socket_timestamping_table[]
+syn keyword sdSocketTimestamping contained off us usec ns nsec
+syn match   sdSocketTimestamping contained /[µμ]s\S\@!/
 " Source: src/core/socket.h — SocketDeferTrigger
 syn keyword sdDeferTrigger contained patient
 " Source: src/core/load-fragment.c — config_parse_socket_protocol()

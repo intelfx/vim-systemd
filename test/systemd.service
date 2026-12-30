@@ -124,7 +124,10 @@ ListenStream=70000
 SocketMode=0666
 Service=foo.service
 SocketMode=0666
+MessageQueueMessageSize=8K
 SocketProtocol=mptcp-auto
+Timestamping=nsec
+BindIPv6Only=yes
 # error
 XAttrEntryPoint=foo
 ExecStartPre=/bin/foo
