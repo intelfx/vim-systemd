@@ -142,6 +142,7 @@ Where=/foo
 ExecStart=/bin/foo
 
 [Slice]
+ConcurrencyHardMax=infinity
 
 [Timer]
 OnCalendar=Mon..Fri *-*-* 10:00 Europe/Berlin

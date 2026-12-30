@@ -1048,7 +1048,8 @@ syn match sdPathKey contained /^\s*TriggerLimitBurst\s*=\s*/ nextgroup=sdUInt
 
 " --- [Slice] ---
 syn region sdSliceBlock matchgroup=sdHeader start=/^\s*\[Slice\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSliceKey,sdResCtlKey,sdKillKey,@sdLine
-syn match sdSliceKey contained /^\s*\%(ConcurrencySoftMax\|ConcurrencyHardMax\)\s*=\s*/ nextgroup=sdUInt
+
+syn match sdSliceKey contained /^\s*\%(ConcurrencySoftMax\|ConcurrencyHardMax\)\s*=\s*/ nextgroup=sdUInt,sdInfinity
 
 " --- [Scope] ---
 syn region sdScopeBlock matchgroup=sdHeader start=/^\s*\[Scope\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdScopeKey,sdResCtlKey,sdKillKey,@sdLine
