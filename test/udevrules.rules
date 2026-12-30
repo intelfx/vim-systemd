@@ -1,0 +1,72 @@
+# vim: ft=udevrules
+# comment
+# error
+=
+# error
+ACTION{a}=="b"
+# error
+ACTION:="b"
+# error
+ACTION==""
+# error
+ACTION!="?*"
+# error
+DEVPATH{a}=="b"
+# error
+DEVPATH:="b"
+# error
+DEVPATH==""
+# error
+DEVPATH!="?*"
+# error
+KERNEL{a}=="b"
+# error
+KERNEL:="b"
+# error
+KERNEL==""
+# error
+KERNEL!="?*"
+# error
+KERNELS{a}=="b"
+# error
+KERNELS:="b"
+# error
+KERNELS==""
+# error
+KERNELS!="?*"
+# error
+TAGS{a}=="b"
+# error
+TAGS:="a"
+# error
+SUBSYSTEM{a}=="b"
+# error
+SUBSYSTEM:="b"
+# error
+SUBSYSTEM==""
+# error
+SUBSYSTEM!="?*"
+# error
+SUBSYSTEMS{a}=="b"
+# error
+SUBSYSTEMS:="b"
+# error
+DRIVER{a}=="b"
+# error
+DRIVER:="b"
+# error
+DRIVERS{a}=="b"
+# error
+DRIVERS:="b"
+# error
+RESULT{a}=="b"
+# error
+RESULT:="b"
+# error
+a="b"
+# these can only be continued after the operator
+# error
+KERNEL=="sd*" # comment
+# error
+KERNEL==ee"foo"
+KERNEL==ei"foo"
