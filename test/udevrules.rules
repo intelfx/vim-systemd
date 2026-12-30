@@ -1,5 +1,7 @@
 # vim: ft=udevrules
 # comment
+ACTION!="add|change", GOTO="end"
+LABEL="end"
 # error
 =
 # error
@@ -9,6 +11,10 @@ ACTION:="b"
 # error
 ACTION==""
 # error
+ACTION=="?*", NAME="a"
+# error
+ACTION!="", NAME="a"
+# error
 ACTION!="?*"
 # error
 DEVPATH{a}=="b"
@@ -16,6 +22,10 @@ DEVPATH{a}=="b"
 DEVPATH:="b"
 # error
 DEVPATH==""
+# error
+DEVPATH=="?*", NAME="a"
+# error
+DEVPATH!="", NAME="a"
 # error
 DEVPATH!="?*"
 # error
@@ -25,6 +35,10 @@ KERNEL:="b"
 # error
 KERNEL==""
 # error
+KERNEL=="?*", NAME="a"
+# error
+KERNEL!="", NAME="a"
+# error
 KERNEL!="?*"
 # error
 KERNELS{a}=="b"
@@ -33,7 +47,25 @@ KERNELS:="b"
 # error
 KERNELS==""
 # error
+KERNELS=="?*", NAME="a"
+# error
+KERNELS!="", NAME="a"
+# error
 KERNELS!="?*"
+# error
+SYMLINK{a}=="b"
+# error
+SYMLINK:="%?"
+# error
+NAME{a}=="b"
+# error
+NAME-="b"
+# error
+NAME+="a"
+# error
+NAME:=""
+# error
+NAME="%k"
 # error
 ENV=="b"
 # error
@@ -55,6 +87,12 @@ CONST{a}=="b"
 # error
 CONST{arch}="b"
 # error
+TAG{a}=="b"
+# error
+TAG:="a"
+# error
+TAG="%?"
+# error
 TAGS{a}=="b"
 # error
 TAGS:="a"
@@ -63,7 +101,13 @@ SUBSYSTEM{a}=="b"
 # error
 SUBSYSTEM:="b"
 # error
+SUBSYSTEM=="bus", NAME="b"
+# error
 SUBSYSTEM==""
+# error
+SUBSYSTEM=="?*", NAME="a"
+# error
+SUBSYSTEM!="", NAME="a"
 # error
 SUBSYSTEM!="?*"
 # error
@@ -101,15 +145,71 @@ SYSCTL{a}="%?"
 # error
 ATTRS=""
 # error
+ATTRS{%}=="b", NAME="b"
+# error
 ATTRS{a}-="b"
 # error
+ATTRS{device/}!="a", NAME="b"
+# error
+ATTRS{../}!="a", NAME="b"
+# error
 TEST{a}=="b"
+# error
+TEST{0}=="%", NAME="b"
 # error
 TEST{0644}="b"
 # error
 RESULT{a}=="b"
 # error
 RESULT:="b"
+# error
+OWNER{a}="b"
+# error
+OWNER-="b"
+# error
+OWNER!="b"
+# error
+OWNER+="0"
+# error
+OWNER=":nosuchuser:"
+# error
+GROUP{a}="b"
+# error
+GROUP-="b"
+# error
+GROUP!="b"
+# error
+GROUP+="0"
+# error
+GROUP=":nosuchgroup:"
+# error
+MODE{a}="b"
+# error
+MODE-="b"
+# error
+MODE!="b"
+# error
+MODE+="0"
+# error
+MODE="%"
+# error
+SECLABEL="b"
+# error
+SECLABEL{a}="%"
+# error
+SECLABEL{a}!="b"
+# error
+SECLABEL{a}-="b"
+# error
+SECLABEL{a}:="b"
+# error
+GOTO{a}="b"
+# error
+GOTO=="b"
+# error
+LABEL{a}="b"
+# error
+LABEL=="b"
 # error
 a="b"
 # these can only be continued after the operator

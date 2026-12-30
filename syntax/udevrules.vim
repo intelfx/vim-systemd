@@ -62,6 +62,7 @@ for [s:name, s:item] in items({
 	\ 'AbsPath': '\%([^|"]*\/\/\|\/\%([^|"/]*\/\)*\.\{1,2}[/|"]\)\@!\/[^|"]*',
 	\ 'RelPath': '\%([^|"]*\/\/\|\%([^|"/]*\/\)*\.\{1,2}[/|"]\)\@!\/\@!\%([^|"]\)\+',
 	\ 'Filename': '\%(\.\{1,2}[|"]\)\@!\%([^|"/]\)\{1,255}',
+	\ 'Ifname': '\%(\%(\d\+\|\.\{1,2}\|all\|default\)[|"]\)\@!\%([^|"/:%[:space:]]\)\{1,15}',
 	\ })
   execute 'syn match udevrules' .. s:name .. 'Err contained'
 	\ (s:name ==# 'Action' ? '/e\=' : '/[ei]\{,2}') .. '"\%(\%([^"*?[\\]\|\\"\@!\)*"\)\@=\%(\%(\%(' .. s:item .. '\)\=|\)*\%(' .. s:item .. '\)\="\)\@!' .. '[^"]*"/'
@@ -95,6 +96,15 @@ syn region  udevrulesEString    contained start=/"\%(\%(\\"\|\\\n\%(\s*#.*\n\)*\
 syn region  udevrulesEString    contained start=/e"\%(\%(\\\n\%(\s*#.*\n\)*\|\\.\|[^\\"]\)*"\)\@=/rs=e+1 skip=/\\./ end=/"/ contains=udevrulesStrEscErr,udevrulesStrEsc,udevrulesStrContinue,@udevrulesStrSubst
 
 syn match   udevrulesEmptyErr   contained /e\=""/
+" Source: src/udev/udev-rules.c — parse_token()
+syn match   udevrulesNameErr    contained /e\="\%(%k\)\="/
+
+" --- Other types ---
+
+" a number, or a string with substitutions
+syn match   udevrulesMode       contained /e\="\%(0*[0-7]\{1,4}\|[^"$%]*[$%][^"]*\)"/ contains=@udevrulesStrSubst
+syn match   udevrulesUser       contained /e\="\%([a-zA-Z0-9_][a-zA-Z0-9_.-]*\$\=\|[^"$%]*[$%][^"]*\)"/ contains=@udevrulesStrSubst
+syn match   udevrulesLabel      contained /"\%(\\"\|[^"]\)*"\|e"\%(\\.\|[^\\"]\)*"/ contains=udevrulesStrQuote
 
 " === 3. Operators ===
 " The value may be placed on the next line after a line continuation.
@@ -104,12 +114,21 @@ syn match   udevrulesRuleTest   contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/
 syn match   udevrulesActionTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesActionErr,udevrulesNonEmptyErr
 syn match   udevrulesDevpathTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesAbsPathErr,udevrulesNonEmptyErr
 syn match   udevrulesKernelTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesRelPathErr,udevrulesNonEmptyErr
+syn match   udevrulesSymlinkTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesRelPathErr
+syn match   udevrulesNameTest   contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesIfnameErr
 syn match   udevrulesSubsystemTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesFilenameErr,udevrulesNonEmptyErr,udevrulesSubsystemErr
 syn match   udevrulesDriverTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesString,udevrulesFilenameErr
 syn match   udevrulesEStringTest contained /[=!]=\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString,udevrulesEmptyErr
 
 syn match   udevrulesAttrEq     contained /==\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString
 syn match   udevrulesEnvEq      contained /+\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString
+syn match   udevrulesNameEq     contained /:\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString,udevrulesNameErr
+syn match   udevrulesSymlinkEq  contained /[-+:]\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString
+syn match   udevrulesTagEq      contained /[-+]\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString,udevrulesEmptyErr
+syn match   udevrulesSecLabelEq contained /+\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesEString,udevrulesEmptyErr
+syn match   udevrulesUserEq     contained /:\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesUser
+syn match   udevrulesModeEq     contained /:\===\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesMode
+syn match   udevrulesLabelEq    contained /==\@!\s*\%(\\\n\%(\s*#.*\n\)*\s*\)\=/ nextgroup=udevrulesLabel
 
 " === 4. Attributes ===
 " An attribute directly follows the key, and ends at the first '}'.
@@ -146,6 +165,9 @@ syn region  udevrulesTestMode   contained transparent matchgroup=udevrulesDelimi
 	\ contains=udevrulesTestModeNum nextgroup=udevrulesEStringTest skipwhite
 syn match   udevrulesTestModeNum contained /\o\+/
 
+syn region  udevrulesSecModule  contained transparent matchgroup=udevrulesDelimiter start=/\k\@1<={\%([^}]\+}\)\@=/ end=/}/
+	\ contains=udevrulesVariable nextgroup=udevrulesSecLabelEq skipwhite
+
 " === 5. Keys ===
 " The keys are listed in the same order as in the manual page.
 " Source: src/udev/udev-rules.c — parse_token()
@@ -164,8 +186,18 @@ syn keyword udevrulesRuleKey    TEST nextgroup=udevrulesTestMode,udevrulesEStrin
 
 " --- Match and assignment keys ---
 
+syn keyword udevrulesAssignKey  NAME nextgroup=udevrulesNameTest,udevrulesNameEq skipwhite
+syn keyword udevrulesAssignKey  SYMLINK nextgroup=udevrulesSymlinkTest,udevrulesSymlinkEq skipwhite
 syn keyword udevrulesAssignKey  ATTR SYSCTL nextgroup=udevrulesAttrPath
 syn keyword udevrulesAssignKey  ENV nextgroup=udevrulesEnvVar,udevrulesEnvErr
+syn keyword udevrulesAssignKey  TAG nextgroup=udevrulesRuleTest,udevrulesTagEq skipwhite
+
+" --- Assignment keys ---
+
+syn keyword udevrulesAssignKey  OWNER GROUP nextgroup=udevrulesUserEq skipwhite
+syn keyword udevrulesAssignKey  MODE nextgroup=udevrulesModeEq skipwhite
+syn keyword udevrulesAssignKey  SECLABEL nextgroup=udevrulesSecModule
+syn keyword udevrulesAssignKey  LABEL GOTO nextgroup=udevrulesLabelEq skipwhite
 
 " === 6. Highlight definitions ===
 
@@ -188,13 +220,25 @@ hi def link udevrulesRuleTest   udevrulesEq
 hi def link udevrulesActionTest udevrulesEq
 hi def link udevrulesDevpathTest udevrulesEq
 hi def link udevrulesKernelTest udevrulesEq
+hi def link udevrulesSymlinkTest udevrulesEq
+hi def link udevrulesNameTest   udevrulesEq
 hi def link udevrulesSubsystemTest udevrulesEq
 hi def link udevrulesDriverTest udevrulesEq
 hi def link udevrulesEStringTest udevrulesEq
 hi def link udevrulesAttrEq     udevrulesEq
 hi def link udevrulesEnvEq      udevrulesEq
+hi def link udevrulesNameEq     udevrulesEq
+hi def link udevrulesSymlinkEq  udevrulesEq
+hi def link udevrulesTagEq      udevrulesEq
+hi def link udevrulesSecLabelEq udevrulesEq
+hi def link udevrulesUserEq     udevrulesEq
+hi def link udevrulesModeEq     udevrulesEq
+hi def link udevrulesLabelEq    udevrulesEq
 hi def link udevrulesString     String
 hi def link udevrulesEString    udevrulesString
+hi def link udevrulesUser       udevrulesString
+hi def link udevrulesLabel      udevrulesString
+hi def link udevrulesMode       Number
 hi def link udevrulesStrQuote   SpecialChar
 hi def link udevrulesStrEsc     SpecialChar
 hi def link udevrulesStrEscapes SpecialChar
@@ -207,10 +251,12 @@ hi def link udevrulesErr        Error
 hi def link udevrulesStrEscErr  udevrulesErr
 hi def link udevrulesStrSubstErr udevrulesErr
 hi def link udevrulesEmptyErr   udevrulesErr
+hi def link udevrulesNameErr    udevrulesErr
 hi def link udevrulesActionErr  udevrulesErr
 hi def link udevrulesAbsPathErr udevrulesErr
 hi def link udevrulesRelPathErr udevrulesErr
 hi def link udevrulesFilenameErr udevrulesErr
+hi def link udevrulesIfnameErr  udevrulesErr
 hi def link udevrulesNonEmptyErr udevrulesErr
 hi def link udevrulesSubsystemErr udevrulesErr
 hi def link udevrulesAttrsPathErr udevrulesErr
