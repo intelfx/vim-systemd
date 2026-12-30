@@ -3,6 +3,8 @@
 " Notes:
 "   - drop-ins are always named *.conf, their type is determined by the directory
 "   - 'systemctl edit' uses temporary files named .#NAME<random>
+"   - 'set filetype' is used in place of 'setfiletype' to override the detection
+"     in $VIMRUNTIME/filetype.vim, which uses 'systemd' for all of these files
 
 " === Units: see systemd.unit(5) ===
 
@@ -13,6 +15,10 @@ au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* se
 
 " services which are activated via D-Bus use the same extension
 au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
+
+" === Global configuration ===
+
+au BufNewFile,BufRead */systemd/{system,user}.conf{,.d/*.conf} set filetype=systemdsystemconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with

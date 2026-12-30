@@ -86,9 +86,16 @@ syn match   sdFormatErr     contained /%[A-Za-z0-9]/
 syn match   sdFormatStr     contained /%[%aAbBcCdDEfgGhHiIjJlLmMnNoPpqrRsStTuUvVwWyY]/
 syn region  sdFormatted     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont
 
+" free-form values, but quotes and backslashes, or non-ASCII characters, are not allowed
+" Source: src/shared/conf-parser.c — config_parse_string(), CONFIG_PARSE_STRING_SAFE, CONFIG_PARSE_STRING_ASCII
+syn match   sdSafeString     contained /[^"'\\]\+$/
+
 " parse_boolean()
 syn case ignore
 syn keyword sdBool          contained 1 yes y true t on 0 no n false f off
+" for values which can also start with a digit, because keywords have priority over matches
+syn keyword sdBoolWord      contained yes y true t on no n false f off
+syn match   sdBoolWord      contained /[01]\S\@!/
 syn case match
 
 syn keyword sdInfinity      contained infinity
@@ -475,6 +482,7 @@ hi def link sdOSReleaseKey    Identifier
 
 " --- Value links ---
 hi def link sdBool            sdValue
+hi def link sdBoolWord        sdValue
 hi def link sdInfinity        sdValue
 hi def link sdUInt            sdValue
 hi def link sdInt             sdValue

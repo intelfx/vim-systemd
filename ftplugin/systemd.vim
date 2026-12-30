@@ -3,6 +3,9 @@
 " Previous Maintainer:  Will Woods <wwoods@redhat.com>
 " Last Change:          systemd v263
 
+" This file is also loaded by the filetype plugins of the other systemd
+" configuration files.
+
 if exists("b:did_ftplugin")
   finish
 endif
@@ -29,6 +32,7 @@ if !exists("*s:KeywordLookup")
   " Manual pages for the filetypes, and for the directives in unit files
   let s:pages = {
 	\ 'systemd': 'systemd.unit',
+	\ 'systemdsystemconf': 'systemd-system.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',
