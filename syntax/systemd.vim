@@ -400,8 +400,11 @@ syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ cont
 " --- Sandboxing: dash-flag keys (free-form string value) ---
 syn match sdExecKey contained /^\s*SELinuxContext\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdString
 syn match sdExecKey contained /^\s*\%(AppArmorProfile\|SmackProcessLabel\)\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFormatted
-" --- Sandboxing: BPF (free-form, values auto-generated from kernel headers) ---
-syn match sdExecKey contained /^\s*\%(BPFDelegateCommands\|BPFDelegateMaps\|BPFDelegatePrograms\|BPFDelegateAttachments\)\s*=\s*/ nextgroup=sdString
+" --- Sandboxing: BPF ---
+syn match sdExecKey contained /^\s*BPFDelegateCommands\s*=\s*/ nextgroup=sdBPFAny,sdBPFCommandList
+syn match sdExecKey contained /^\s*BPFDelegateMaps\s*=\s*/ nextgroup=sdBPFAny,sdBPFMapList
+syn match sdExecKey contained /^\s*BPFDelegatePrograms\s*=\s*/ nextgroup=sdBPFAny,sdBPFProgList
+syn match sdExecKey contained /^\s*BPFDelegateAttachments\s*=\s*/ nextgroup=sdBPFAny,sdBPFAttachList
 " --- Stdio ---
 syn match sdExecKey contained /^\s*StandardInput\s*=\s*/ nextgroup=sdStdin,sdStdioFile,sdStdioFD
 syn match sdExecKey contained /^\s*Standard\%(Output\|Error\)\s*=\s*/ nextgroup=sdStdout,sdStdioFile,sdStdoutFile,sdStdioFD
@@ -636,6 +639,18 @@ syn keyword sdNamespace       contained cgroup ipc net mnt pid uts time
 syn keyword sdUserNamespace   contained user
 syn region  sdNamespaceList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNamespace,sdUserNamespace,@sdList
 syn region  sdDelegateNamespaceList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNamespace,@sdList
+
+" --- BPF token delegation ---
+" The names are generated from the kernel headers, hence only the prefixes are validated
+" Source: src/core/generate-bpf-delegate-configs.py
+syn keyword sdBPFAny          contained any
+syn match   sdBPFName         contained /BPF[A-Z]\w*[^[:space:],]\@!/
+syn match   sdBPFMap          contained /BPFMapType\w\+[^[:space:],]\@!/
+syn match   sdBPFProg         contained /BPFProgType\w\+[^[:space:],]\@!/
+syn region  sdBPFCommandList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBPFName,sdComma,@sdList
+syn region  sdBPFMapList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBPFMap,sdComma,@sdList
+syn region  sdBPFProgList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBPFProg,sdComma,@sdList
+syn region  sdBPFAttachList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBPFName,sdComma,@sdList
 
 " === 6. Kill context keys and value types ===
 " (for [Service|Socket|Mount|Swap|Scope])
@@ -1057,6 +1072,10 @@ hi def link sdPrivateUsers      sdValue
 hi def link sdMemoryTHP         sdValue
 hi def link sdNamespace         sdValue
 hi def link sdUserNamespace     sdValue
+hi def link sdBPFAny            sdValue
+hi def link sdBPFName           sdValue
+hi def link sdBPFMap            sdValue
+hi def link sdBPFProg           sdValue
 hi def link sdManagedOOMMode    sdValue
 hi def link sdManagedOOMPref    sdValue
 hi def link sdPressureWatch     sdValue
