@@ -38,6 +38,9 @@ MemoryMax=infinity
 # error
 MemoryMax=1X
 CPUQuota=150%
+RestartSec=1.5min
+RestartSec=100µs
+TimerSlackNSec=50ns
 # error
 RestartSec=5 parsecs
 KillMode=control-group

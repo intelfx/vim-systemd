@@ -95,10 +95,13 @@ let s:num = '\d\+\%(\.\d\+\)\=[0-9.]\@!'
 let s:size = s:num .. '\%(\s*[EPTGMKB]\%(\s*' .. s:num .. '\s*[EPTGMKB]\)*\%(\s*' .. s:num .. '\)\=\)\='
 exe 'syn match sdDatasize   contained /+\=' .. s:size .. '\S\@!/'
 
-syn case match
+" --- Durations: see systemd.time(7) ---
+" Source: src/basic/time-util.c — parse_time(), parse_nsec()
+let s:units = '\%(seconds\=\|sec\|s\|minutes\=\|min\|months\=\|msec\|ms\|[mM]\|hours\=\|hr\|h\|days\=\|d\|weeks\=\|w\|years\=\|y\|usec\|[uµμ]s\)'
+let s:nunits = substitute(s:units, 'usec', 'usec\\|nsec\\|ns', '')
+exe 'syn match sdDuration     contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:units .. '\)\=\%(\s*' .. s:num .. '\%(\s*' .. s:units .. '\)\=\)*\)\S\@!/'
+exe 'syn match sdDurationNSec contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:nunits .. '\)\=\%(\s*' .. s:num .. '\%(\s*' .. s:nunits .. '\)\=\)*\)\S\@!/'
 " --- sdDuration, sdCalendar: see systemd.time(7) ---
-syn match sdDuration contained /\d\+/
-syn match sdDuration contained /\%(\d\+\s*\%(usec\|msec\|seconds\=\|minutes\=\|hours\=\|days\=\|weeks\=\|months\=\|years\=\|us\|ms\|sec\|min\|hr\|[smhdwMy]\)\s*\)\+/
 
 " A calendar event has the form:  [WEEKDAYS] [DATE] [TIME] [TIMEZONE]
 "   WEEKDAYS  comma/range list of English weekday names, abbreviated (Wed) or
@@ -114,7 +117,6 @@ syn match sdDuration contained /\%(\d\+\s*\%(usec\|msec\|seconds\=\|minutes\=\|h
 " Each field self-consumes the leading whitespace that separates it from the
 " previous one and chains to the fields that may follow via nextgroup; the
 " trailing sdErr catches anything that is not a valid continuation.
-syn case ignore
 " Matched (not a keyword) because `syn iskeyword` includes '-', which would
 " make Vim treat the backwards-compat range form 'Mon-Fri' as a single token.
 " The trailing \a\@! anchors the name so e.g. 'Mont' or 'Monday' are handled.
@@ -272,7 +274,8 @@ syn match sdExecKey contained /^\s*UtmpMode\s*=\s*/ nextgroup=sdUtmpMode
 syn match sdExecKey contained /^\s*SetLoginEnvironment\s*=\s*/ nextgroup=sdBool
 " --- Scheduling ---
 syn match sdExecKey contained /^\s*\%(Nice\|OOMScoreAdjust\)\s*=\s*/ nextgroup=sdInt
-syn match sdExecKey contained /^\s*\%(CPUSchedulingPriority\|TimerSlackNSec\|CoredumpFilter\)\s*=\s*/ nextgroup=sdUInt
+syn match sdExecKey contained /^\s*\%(CPUSchedulingPriority\|CoredumpFilter\)\s*=\s*/ nextgroup=sdUInt
+syn match sdExecKey contained /^\s*TimerSlackNSec\s*=\s*/ nextgroup=sdDurationNSec
 syn match sdExecKey contained /^\s*CPUSchedulingResetOnFork\s*=\s*/ nextgroup=sdBool
 syn match sdExecKey contained /^\s*CPUSchedulingPolicy\s*=\s*/ nextgroup=sdCPUSchedPol
 syn match sdExecKey contained /^\s*IOSchedulingClass\s*=\s*/ nextgroup=sdIOSchedClass
@@ -738,6 +741,7 @@ hi def link sdPermyriad       sdValue
 hi def link sdPermyriadAny    sdValue
 hi def link sdByteVal           sdValue
 hi def link sdDuration          sdValue
+hi def link sdDurationNSec    sdValue
 hi def link sdInfinity          sdValue
 hi def link sdDocUri            sdValue
 hi def link sdCalWeekday        sdValue
