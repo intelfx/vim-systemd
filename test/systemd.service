@@ -22,6 +22,8 @@ foo bar
 
 [Service]
 Type=notify
+RemainAfterExit=T
+RemainAfterExit=n
 # error
 RemainAfterExit=maybe
 ExecStart=/bin/foo --bar

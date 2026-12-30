@@ -66,13 +66,18 @@ syn match   sdFormatErr     contained /%[A-Za-z0-9]/
 syn match   sdFormatStr     contained /%[%aAbBcCdDEfgGhHiIjJlLmMnNoPpqrRsStTuUvVwWyY]/
 syn region  sdFormatted     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont
 
+" parse_boolean()
+syn case ignore
+syn keyword sdBool          contained 1 yes y true t on 0 no n false f off
+
+syn keyword sdInfinity contained infinity
+
+syn case match
 syn match sdUInt     contained /\d\+/
 syn match sdInt      contained /-\=\d\+/
 syn match sdOctal    contained /0\=\o\{3,4}/
 syn match sdPercent  contained /\d\+%/
 syn match sdDatasize contained /\d\+[KMGT]/
-syn keyword sdBool   contained 1 yes true on 0 no false off
-syn keyword sdInfinity contained infinity
 syn match sdByteVal  contained /\<\%(\d\|\d\d\|1\d\d\|2[0-4]\d\|25[0-5]\)\>/
 
 " --- sdDuration, sdCalendar: see systemd.time(7) ---
