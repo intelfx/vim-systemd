@@ -21,6 +21,12 @@ ConditionVirtualization=yes
 ConditionSecurity=measured-os
 ConditionUser=!root
 ConditionControlGroupController=!cpu
+ConditionControlGroupController=%i
+ConditionControlGroupController=cpu %i
+# error
+ConditionControlGroupController=foo
+ConditionMemory=>=%i
+ConditionCPUs=!<%i
 ConditionACPower=!true
 ConditionFirstBoot=!no
 ConditionFraction=foo 50%

@@ -501,6 +501,9 @@ exe 'syn match sdCondMemoryOp contained /' .. s:op .. '\s*/ contains=sdCompareOp
 exe 'syn match sdCondCPUsOp  contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdUInt'
 " Source: src/shared/condition.c — condition_test_psi()
 syn match   sdCondPressure    contained /\%([A-Za-z0-9:_.\\-]\+\.slice:\)\=\%(100\|\d\{1,2}\)\%(\.\d\{1,2}\)\=%\%(\/\s*\%(10sec\|1min\|5min\)\)\=\S\@!/
+" Repeat the definition from systemdcommon.vim, so that it takes precedence over
+" the value types defined in this file up to here.
+syn region  sdSpecifiers      contained start=/\ze\S\=.*%\a/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont
 " Source: src/shared/condition.c — condition_test_fraction()
 " Source: src/basic/unit-def.c — job_mode_table[]
 syn keyword sdJobMode         contained fail lenient replace replace-irreversibly isolate flush ignore-dependencies ignore-requirements triggering restart-dependencies
