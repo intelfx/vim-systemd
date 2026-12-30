@@ -115,6 +115,7 @@ syn keyword sdUseDomains     contained route
 syn match   sdDHCPClientId   contained /\%(mac\|duid\)\S\@!/
 syn keyword sdIPv6Privacy    contained prefer-public kernel
 syn keyword sdIPoIBMode      contained datagram connected
+syn keyword sdDHCPPersist    contained runtime
 
 " === 4. Highlight definitions ===
 
@@ -139,6 +140,7 @@ hi def link sdUseDomains     sdValue
 hi def link sdDHCPClientId   sdValue
 hi def link sdIPv6Privacy    sdValue
 hi def link sdIPoIBMode      sdValue
+hi def link sdDHCPPersist    sdValue
 hi def link sdSRIOVProtocol  sdValue
 hi def link sdSRIOVLinkState sdValue
 hi def link sdRouteTable     sdValue

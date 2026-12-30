@@ -342,6 +342,7 @@ syn match sdNetworkDHCPPDKey contained /^\s*Token\s*=\s*/ nextgroup=sdIPv6Token
 syn match sdNetworkDHCPPDKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
 syn match   sdIfindex            contained /+\=0*[1-9]\d*\S\@!/
 syn match   sdUplinkSelf         contained /:\%(auto\|self\)\S\@!/
+syn match   sdUplinkNone         contained /:\%(auto\|none\)\S\@!/
 syn match   sdSubnetId           contained /\%(auto\|+\=\%(0[xX]\)\=\x\{1,16}\)\S\@!/
 " static:ADDRESS | eui64 | prefixstable[:ADDRESS][,SECRET]
 " Source: src/network/networkd-address-generation.c — config_parse_address_generation_type()
@@ -369,6 +370,78 @@ exe 'syn match sdRAMetric       contained /' .. s:uint .. '\%(:' .. s:uint .. ':
 " Source: src/network/networkd-ndisc.c — ndisc_start_dhcp6_client_table[]
 syn keyword sdRADHCPv6           contained always
 
+" === 5. DHCP server and router advertisements ===
+
+syn region sdNetworkDHCPServerBlock matchgroup=sdHeader start=/^\s*\[DHCPServer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPServerKey,@sdLine
+syn match sdNetworkDHCPServerKey contained /^\s*ServerAddress\s*=\s*/ nextgroup=sdIPv4Address,sdIPv4Prefix
+syn match sdNetworkDHCPServerKey contained /^\s*\%(PoolOffset\|PoolSize\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkDHCPServerKey contained /^\s*\%(DefaultLeaseTimeSec\|MaxLeaseTimeSec\|IPv6OnlyPreferredSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkDHCPServerKey contained /^\s*UplinkInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdIfindex,sdUplinkNone
+syn match sdNetworkDHCPServerKey contained /^\s*\%(EmitDNS\|EmitNTP\|EmitSIP\|EmitPOP3\|EmitSMTP\|EmitLPR\|EmitRouter\|EmitTimezone\|EmitDomain\|RapidCommit\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPServerKey contained /^\s*\%(DNS\|NTP\|SIP\|POP3\|SMTP\|LPR\)\s*=\s*/ nextgroup=sdDHCPServerList
+syn match sdNetworkDHCPServerKey contained /^\s*\%(Router\|BootServerAddress\|RelayTarget\)\s*=\s*/ nextgroup=sdIPv4Address,sdNullAddressErr
+syn match sdNetworkDHCPServerKey contained /^\s*\%(Domain\|BootServerName\|LocalLeaseDomain\)\s*=\s*/ nextgroup=sdDomain
+syn match sdNetworkDHCPServerKey contained /^\s*Timezone\s*=\s*/ nextgroup=sdTimezone
+syn match sdNetworkDHCPServerKey contained /^\s*BootFilename\s*=\s*/ nextgroup=sdSafeAscii
+syn match sdNetworkDHCPServerKey contained /^\s*\%(SendOption\|SendVendorOption\)\s*=\s*/ nextgroup=sdDHCPOption
+syn match sdNetworkDHCPServerKey contained /^\s*\%(RelayAgentCircuitId\|RelayAgentRemoteId\)\s*=\s*/ nextgroup=sdDHCPOptionType
+syn match sdNetworkDHCPServerKey contained /^\s*PersistLeases\s*=\s*/ nextgroup=sdBool,sdDHCPPersist
+" Legacy (deprecated, accepted for compat)
+syn match sdNetworkDHCPServerKey contained /^\s*BindToInterface\s*=\s*/ nextgroup=sdString
+syn keyword sdServerAddress      contained _server_address
+syn region  sdDHCPServerList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdServerAddress,sdIPv4Address,sdNullAddressErr,@sdList
+syn match   sdTimezone           contained /\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*\S\@!/
+
+syn region sdNetworkStaticLeaseBlock matchgroup=sdHeader start=/^\s*\[DHCPServerStaticLease\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkStaticLeaseKey,@sdLine
+syn match sdNetworkStaticLeaseKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr
+syn match sdNetworkStaticLeaseKey contained /^\s*ClientIdentifier\s*=\s*/ nextgroup=sdDHCPClientId
+syn match sdNetworkStaticLeaseKey contained /^\s*DUIDType\s*=\s*/ nextgroup=sdDUIDType
+syn match sdNetworkStaticLeaseKey contained /^\s*DUIDRawData\s*=\s*/ nextgroup=sdDUIDRawData
+syn match sdNetworkStaticLeaseKey contained /^\s*IAID\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkStaticLeaseKey contained /^\s*Address\s*=\s*/ nextgroup=sdIPv4Address,sdNullAddressErr
+syn match sdNetworkStaticLeaseKey contained /^\s*Hostname\s*=\s*/ nextgroup=sdHostname
+
+syn region sdNetworkDHCPRelayBlock matchgroup=sdHeader start=/^\s*\[DHCPRelay\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPRelayKey,@sdLine
+syn match sdNetworkDHCPRelayKey contained /^\s*\%(AgentAddress\|GatewayAddress\)\s*=\s*/ nextgroup=sdIPv4Address
+syn match sdNetworkDHCPRelayKey contained /^\s*InterfacePriority\s*=\s*/ nextgroup=sdInt
+syn match sdNetworkDHCPRelayKey contained /^\s*\%(CircuitId\|VirtualSubnetSelection\)\s*=\s*/ nextgroup=sdDHCPOptionType
+syn match sdNetworkDHCPRelayKey contained /^\s*ExtraOption\s*=\s*/ nextgroup=sdDHCPOption
+
+syn region sdNetworkSendRABlock matchgroup=sdHeader start=/^\s*\[IPv6SendRA\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkSendRAKey,@sdLine
+syn match sdNetworkSendRAKey contained /^\s*\%(Managed\|OtherInformation\|EmitDNS\|EmitDomains\|HomeAgent\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkSendRAKey contained /^\s*\%(RouterLifetimeSec\|ReachableTimeSec\|RetransmitSec\|DNSLifetimeSec\|HomeAgentLifetimeSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkSendRAKey contained /^\s*RouterPreference\s*=\s*/ nextgroup=sdRouterPreference,sdPreferenceName
+syn match sdNetworkSendRAKey contained /^\s*HopLimit\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetworkSendRAKey contained /^\s*UplinkInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdIfindex,sdUplinkNone
+syn match sdNetworkSendRAKey contained /^\s*DNS\s*=\s*/ nextgroup=sdRouterDNSList
+syn match sdNetworkSendRAKey contained /^\s*Domains\s*=\s*/ nextgroup=sdDomainList
+syn match sdNetworkSendRAKey contained /^\s*HomeAgentPreference\s*=\s*/ nextgroup=sdUInt16
+" Source: src/network/networkd-radv.c — config_parse_router_preference()
+syn keyword sdPreferenceName     contained normal default
+syn keyword sdRouterDNS          contained _link_local
+syn region  sdRouterDNSList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdRouterDNS,sdIPv6Address,sdNullAddressErr,@sdList
+
+syn region sdNetworkPrefixBlock matchgroup=sdHeader start=/^\s*\[IPv6Prefix\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkPrefixKey,@sdLine
+syn match sdNetworkPrefixKey contained /^\s*\%(AddressAutoconfiguration\|OnLink\|Assign\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkPrefixKey contained /^\s*Prefix\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
+syn match sdNetworkPrefixKey contained /^\s*\%(PreferredLifetimeSec\|ValidLifetimeSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkPrefixKey contained /^\s*Token\s*=\s*/ nextgroup=sdIPv6Token
+syn match sdNetworkPrefixKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+
+syn region sdNetworkRoutePrefixBlock matchgroup=sdHeader start=/^\s*\[IPv6RoutePrefix\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkRoutePrefixKey,@sdLine
+syn match sdNetworkRoutePrefixKey contained /^\s*Route\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
+syn match sdNetworkRoutePrefixKey contained /^\s*LifetimeSec\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkRoutePrefixKey contained /^\s*Preference\s*=\s*/ nextgroup=sdRouterPreference,sdPreferenceName
+
+syn region sdNetworkPREF64Block matchgroup=sdHeader start=/^\s*\[IPv6PREF64Prefix\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkPREF64Key,@sdLine
+syn match sdNetworkPREF64Key contained /^\s*Prefix\s*=\s*/ nextgroup=sdPREF64Prefix
+syn match sdNetworkPREF64Key contained /^\s*LifetimeSec\s*=\s*/ nextgroup=sdDuration
+" Source: src/network/networkd-radv.c — config_parse_pref64_prefix()
+syn match   sdPREF64Prefix       contained /[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\/\%(96\|64\|56\|48\|40\|32\)\S\@!/
+
+syn region sdNetworkLLDPBlock matchgroup=sdHeader start=/^\s*\[LLDP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkLLDPKey,@sdLine
+syn match sdNetworkLLDPKey contained /^\s*MUDURL\s*=\s*/ nextgroup=sdURL
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
@@ -386,6 +459,14 @@ hi def link sdNetworkDHCPv6Key       sdKey
 hi def link sdNetworkDHCPPDUplinkKey sdKey
 hi def link sdNetworkDHCPPDKey       sdKey
 hi def link sdNetworkRAKey           sdKey
+hi def link sdNetworkDHCPServerKey   sdKey
+hi def link sdNetworkStaticLeaseKey  sdKey
+hi def link sdNetworkDHCPRelayKey    sdKey
+hi def link sdNetworkSendRAKey       sdKey
+hi def link sdNetworkPrefixKey       sdKey
+hi def link sdNetworkRoutePrefixKey  sdKey
+hi def link sdNetworkPREF64Key       sdKey
+hi def link sdNetworkLLDPKey         sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -435,10 +516,16 @@ hi def link sdDHCPv6Option       sdValue
 hi def link sdDHCPv6VendorOption sdValue
 hi def link sdIfindex            sdValue
 hi def link sdUplinkSelf         sdValue
+hi def link sdUplinkNone         sdValue
 hi def link sdSubnetId           sdValue
 hi def link sdIPv6Token          sdValue
 hi def link sdRAMetric           sdValue
 hi def link sdRADHCPv6           sdValue
+hi def link sdServerAddress      sdValue
+hi def link sdTimezone           sdValue
+hi def link sdRouterDNS          sdValue
+hi def link sdPreferenceName     sdValue
+hi def link sdPREF64Prefix       sdValue
 
 " --- Symbol links ---
 hi def link sdIPv6TokenType sdSymbol
