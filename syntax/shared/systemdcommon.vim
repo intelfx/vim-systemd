@@ -183,8 +183,11 @@ syn match   sdEscapeErr     contained /\\[^[:space:]]/
 syn match   sdEscape        contained /\\\%([abfnrtv\\"'s]\|x\x\x\|u\x\{4}\|U\x\{8}\|\o\{3}\)/
 " an item of a whitespace-separated list ends here
 let s:end = '\%(\S\@!\|\\\n\)\@='
+" the rest of a word, starting outside of quotes
 let s:char = '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\|"\%([^"\\]\|\\.\)*"\|' .. "'\\%([^'\\\\]\\|\\\\.\\)*'" .. '\)'
 let s:rest = s:char .. '*'
+exe 'syn match sdWord       contained /' .. s:char .. '\+' .. s:end .. '/ contains=@sdFormat'
+syn region  sdWordList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdWord,@sdList
 
 " --- File names and paths ---
 " Source: src/shared/conf-parser.c — config_parse_path()
