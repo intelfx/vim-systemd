@@ -1,0 +1,12 @@
+# vim: ft=systemddnsdelegate
+[Delegate]
+DNS=192.0.2.1 [2001:db8::1]:53
+# error
+DNS=foo
+Domains=~example.com example.org ~. *
+DefaultRoute=yes
+# error
+DefaultRoute=maybe
+FirewallMark=0x10
+# error
+FirewallMark=-1

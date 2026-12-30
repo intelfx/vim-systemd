@@ -25,6 +25,7 @@ au BufNewFile,BufRead *.link,*.link.d/*.conf,*/systemd/network/{.#*.link*,*.link
 
 " see systemd.dnssd(5), systemd.dns-delegate(5)
 au BufNewFile,BufRead *.dnssd,*.dnssd.d/*.conf set filetype=systemddnssd
+au BufNewFile,BufRead *.dns-delegate,*.dns-delegate.d/*.conf set filetype=systemddnsdelegate
 
 " === Other components ===
 
