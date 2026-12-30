@@ -37,3 +37,6 @@ UseDNS=no
 RouteMetric=10
 # error
 UseDNS=maybe
+
+# error
+[DHCPv5]

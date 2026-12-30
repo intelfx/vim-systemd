@@ -32,6 +32,7 @@ if !exists("*s:KeywordLookup")
   " Manual pages for the filetypes, and for the directives in unit files
   let s:pages = {
 	\ 'systemd': 'systemd.unit',
+	\ 'systemdnetwork': 'systemd.network',
 	\ 'systemdnetdev': 'systemd.netdev',
 	\ 'systemdlink': 'systemd.link',
 	\ 'systemdnspawn': 'systemd.nspawn',

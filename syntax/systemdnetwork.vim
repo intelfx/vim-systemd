@@ -623,6 +623,35 @@ syn match   sdQFQWeight          contained /+\=0*\%(102[0-3]\|10[01]\d\|[1-9]\d\
 syn region sdQDiscTEQLBlock matchgroup=sdHeader start=/^\s*\[TrivialLinkEqualizer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscTEQLKey,sdQDiscKey,@sdLine
 syn match sdQDiscTEQLKey contained /^\s*Id\s*=\s*/ nextgroup=sdUInt
 
+" === 9. Legacy sections (deprecated, accepted for compat) ===
+
+syn region sdNetworkLegacyDHCPBlock matchgroup=sdHeader start=/^\s*\[DHCP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkLegacyDHCPKey,@sdLine
+syn match sdNetworkLegacyDHCPKey contained /^\s*ClientIdentifier\s*=\s*/ nextgroup=sdDHCPClientId
+syn match sdNetworkLegacyDHCPKey contained /^\s*\%(UseDNS\|UseNTP\|UseMTU\|UseHostname\|UseRoutes\|Anonymize\|SendHostname\|RequestBroadcast\|CriticalConnection\|UseTimezone\|RapidCommit\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkLegacyDHCPKey contained /^\s*\%(UseDomains\|UseDomainName\)\s*=\s*/ nextgroup=sdBool,sdUseDomains
+syn match sdNetworkLegacyDHCPKey contained /^\s*Hostname\s*=\s*/ nextgroup=sdHostname
+syn match sdNetworkLegacyDHCPKey contained /^\s*VendorClassIdentifier\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkLegacyDHCPKey contained /^\s*UserClass\s*=\s*/ nextgroup=sdQuotedWordList
+syn match sdNetworkLegacyDHCPKey contained /^\s*DUIDType\s*=\s*/ nextgroup=sdDUIDType
+syn match sdNetworkLegacyDHCPKey contained /^\s*DUIDRawData\s*=\s*/ nextgroup=sdDUIDRawData
+syn match sdNetworkLegacyDHCPKey contained /^\s*\%(RouteMetric\|IAID\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkLegacyDHCPKey contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkLegacyDHCPKey contained /^\s*ListenPort\s*=\s*/ nextgroup=sdUInt16
+syn match sdNetworkLegacyDHCPKey contained /^\s*ForceDHCPv6PDOtherInformation\s*=\s*/ nextgroup=sdString
+
+syn region sdNetworkLegacyPDBlock matchgroup=sdHeader start=/^\s*\[IPv6PrefixDelegation\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkLegacyPDKey,@sdLine
+syn match sdNetworkLegacyPDKey contained /^\s*\%(Managed\|OtherInformation\|EmitDNS\|EmitDomains\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkLegacyPDKey contained /^\s*\%(RouterLifetimeSec\|DNSLifetimeSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkLegacyPDKey contained /^\s*RouterPreference\s*=\s*/ nextgroup=sdRouterPreference,sdPreferenceName
+syn match sdNetworkLegacyPDKey contained /^\s*DNS\s*=\s*/ nextgroup=sdRouterDNSList
+syn match sdNetworkLegacyPDKey contained /^\s*Domains\s*=\s*/ nextgroup=sdDomainList
+
+syn region sdNetworkLegacyTCBlock matchgroup=sdHeader start=/^\s*\[TrafficControlQueueingDiscipline\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkLegacyTCKey,@sdLine
+syn match sdNetworkLegacyTCKey contained /^\s*Parent\s*=\s*/ nextgroup=sdTCParent,sdTCRoot,sdTCSpecial
+syn match sdNetworkLegacyTCKey contained /^\s*\%(NetworkEmulatorDelaySec\|NetworkEmulatorDelayJitterSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkLegacyTCKey contained /^\s*\%(NetworkEmulatorLossRate\|NetworkEmulatorDuplicateRate\)\s*=\s*/ nextgroup=sdPermyriad
+syn match sdNetworkLegacyTCKey contained /^\s*NetworkEmulatorPacketLimit\s*=\s*/ nextgroup=sdUInt
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
@@ -674,6 +703,9 @@ hi def link sdQDiscHTBKey            sdKey
 hi def link sdTClassHTBKey           sdKey
 hi def link sdTClassQFQKey           sdKey
 hi def link sdQDiscTEQLKey           sdKey
+hi def link sdNetworkLegacyDHCPKey   sdKey
+hi def link sdNetworkLegacyPDKey     sdKey
+hi def link sdNetworkLegacyTCKey     sdKey
 
 " --- Value links ---
 hi def link sdQFQSizeErr     Error

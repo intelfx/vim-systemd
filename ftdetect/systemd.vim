@@ -17,8 +17,9 @@ au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* se
 au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
 
 " === Network configuration ===
-" see systemd.netdev(5), systemd.link(5)
+" see systemd.network(5), systemd.netdev(5), systemd.link(5)
 
+au BufNewFile,BufRead *.network,*.network.d/*.conf,*/systemd/network/{.#*.network*,*.network.d/.#*} set filetype=systemdnetwork
 au BufNewFile,BufRead *.netdev,*.netdev.d/*.conf,*/systemd/network/{.#*.netdev*,*.netdev.d/.#*} set filetype=systemdnetdev
 au BufNewFile,BufRead *.link,*.link.d/*.conf,*/systemd/network/{.#*.link*,*.link.d/.#*} set filetype=systemdlink
 
