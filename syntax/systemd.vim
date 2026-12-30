@@ -144,7 +144,11 @@ syn match sdCalTime contained /\s*[0-9*][0-9*,./]*\%(:[0-9*,./]\+\)\{1,2}/ conta
 syn match sdCalTZ   contained /\s*\<\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*/
 " seconds since the epoch
 syn match   sdCalTimestamp contained /@\d\+\%(\.\d\+\)\=/ nextgroup=sdCalTZ
+
 " --- Words and escape sequences ---
+" Source: src/basic/extract-word.c, src/basic/escape.c — cunescape_one()
+syn match   sdEscapeErr     contained /\\[^[:space:]]/
+syn match   sdEscape        contained /\\\%([abfnrtv\\"'s]\|x\x\x\|u\x\{4}\|U\x\{8}\|\o\{3}\)/
 " an item of a whitespace-separated list ends here
 let s:end = '\%(\S\@!\|\\\n\)\@='
 " the rest of a word, starting outside of quotes
@@ -384,7 +388,8 @@ syn match sdExecKey contained /^\s*\%(LogExtraFields\|LogFilterPatterns\)\s*=\s*
 " --- Environment ---
 syn match sdExecKey contained /^\s*Environment\s*=\s*/ nextgroup=sdEnvDefs
 syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt
-syn match sdExecKey contained /^\s*\%(PassEnvironment\|UnsetEnvironment\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*PassEnvironment\s*=\s*/ nextgroup=sdEnvNameList
+syn match sdExecKey contained /^\s*UnsetEnvironment\s*=\s*/ nextgroup=sdEnvUnsetList
 " --- Credentials ---
 syn match sdExecKey contained /^\s*\%(SetCredential\|SetCredentialEncrypted\|LoadCredential\|LoadCredentialEncrypted\|ImportCredential\)\s*=\s*/ nextgroup=sdFormatted
 " --- Root image / mount / extension (complex compound syntax, free-form) ---
@@ -405,9 +410,17 @@ syn match   sdExecFile      contained /\S\+/ nextgroup=sdExecArgs skipwhite cont
 syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvArg,@sdCont
 
 syn match   sdHomeDir       contained /\~\S\@!/
-syn region   sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvDef,@sdCont
-syn match   sdEnvDef        contained /\i\+=/he=e-1
+
 " --- Environment ---
+" Source: src/basic/env-util.c — env_name_is_valid(), env_assignment_is_valid()
+syn match   sdEnvName       contained /\%([A-Za-z_]\|%\a\)\%(\w\|%\a\)*\S\@!/ contains=@sdFormat
+syn region  sdEnvNameList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdEnvName,@sdList
+syn match   sdEnvDef        contained /\%([A-Za-z_]\|%\a\)\%(\w\|%\a\)*=/he=e-1 contains=@sdFormat nextgroup=sdEnvVal
+exe 'syn match sdEnvVal     contained /' .. s:rest .. '/ contains=@sdFormat,sdEscape,sdEscapeErr'
+syn region  sdEnvQuoted     contained start=/"\ze\%([A-Za-z_]\|%\a\)\%(\w\|%\a\)*=/ skip=/\\\\\|\\"/ end=/"/ contains=sdEnvQuotedDef,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdEnvQuoted     contained start=/'\ze\%([A-Za-z_]\|%\a\)\%(\w\|%\a\)*=/ skip=/\\\\\|\\'/ end=/'/ contains=sdEnvQuotedDef,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn match   sdEnvQuotedDef  contained /["']\@1<=\%(\w\|%\a\)\+=/he=e-1 contains=@sdFormat
+syn region  sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdEnvDef,sdEnvQuoted,@sdList
 
 " SOURCE[:SYMLINK[:FLAGS]]
 let s:dir = '\%([^[:space:]:/"' .. "'" .. '\\]\|\\\S\)\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
@@ -428,6 +441,8 @@ syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
 exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
 syn region  sdColonPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdColonPathErr,sdColonPath,sdColon,@sdCont
+" both names and assignments
+syn region  sdEnvUnsetList  contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdEnvName,sdEnvDef,sdEnvQuoted,@sdList
 syn keyword sdStdin         contained null tty tty-force tty-fail socket data
 syn match   sdStdin         contained /\%(fd\|file\):\S\+/
 syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=/
@@ -793,11 +808,14 @@ hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
+hi def link sdEscape          Special
+hi def link sdEscapeErr       Error
 hi def link sdDotDotErr       Error
 hi def link sdErr           Error
 hi def link sdKeyErr          Error
 hi def link sdKeyExt          PreProc
 hi def link sdEnvDef        Identifier
+hi def link sdEnvQuotedDef    Identifier
 hi def link sdUnitName      PreProc
 hi def link sdKey           Statement
 hi def link sdValue         Constant
