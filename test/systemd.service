@@ -14,6 +14,7 @@ Desciption=typo
 no assignment
 X-Foo=bar
 RequiresMountsFor=/foo "/foo bar"
+ConditionUser=!root
 # error
 ConditionFraction=foo:50%
 
@@ -46,6 +47,7 @@ TimerSlackNSec=50ns
 RestartSec=5 parsecs
 KillMode=control-group
 User=foo
+User=%i-foo
 # error
 User=foo bar
 ReadWritePaths=/foo "/foo bar" -+/bar

@@ -180,8 +180,9 @@ exe 'syn match sdUnitName   contained /\%(' .. s:unitchar .. '\|@\)*%[nNiIjJpP]\
 syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
-syn match sdUser           contained /\d\+\|[A-Za-z_][A-Za-z0-9_-]*/ contains=@sdFormat
-syn match sdUser           contained /%[A-Za-z%]\+/ contains=@sdFormat
+" Source: src/basic/user-util.c — valid_user_group_name()
+exe 'syn match sdUser       contained /\%(\%(-\d\+\|0\d\+\|65535\|4294967295\)\S\@!\)\@!\%([^[:space:]:\/%\\]\|\\\S\|%\a\)\+' .. s:end .. '/ contains=@sdFormat'
+
 syn region sdUserList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,@sdList
 syn keyword sdUserGroup    contained @system
 
@@ -299,8 +300,7 @@ syn match sdExecKey contained /^\s*RuntimeDirectoryPreserve\s*=\s*/ nextgroup=sd
 syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryAccounting\s*=\s*/ nextgroup=sdBool
 syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryQuota\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdQuotaOff
 " --- User/group ---
-syn match sdExecKey contained /^\s*User\s*=\s*/ nextgroup=sdUser
-syn match sdExecKey contained /^\s*Group\s*=\s*/ nextgroup=sdUser
+syn match sdExecKey contained /^\s*\%(User\|Group\)\s*=\s*/ nextgroup=sdUser
 syn match sdExecKey contained /^\s*SupplementaryGroups\s*=\s*/ nextgroup=sdUserList
 syn match sdExecKey contained /^\s*PAMName\s*=\s*/ nextgroup=sdFormatted
 syn match sdExecKey contained /^\s*UtmpIdentifier\s*=\s*/ nextgroup=sdUtmpIdentifier
@@ -703,8 +703,7 @@ syn match sdSocketKey contained /^\s*TCPCongestion\s*=\s*/ nextgroup=sdTCPConges
 syn match sdSocketKey contained /^\s*Timestamping\s*=\s*/ nextgroup=sdSocketTimestamping
 syn match sdSocketKey contained /^\s*DeferTrigger\s*=\s*/ nextgroup=sdDeferTrigger,sdBool
 syn match sdSocketKey contained /^\s*SocketProtocol\s*=\s*/ nextgroup=sdSocketProtocol
-syn match sdSocketKey contained /^\s*SocketUser\s*=\s*/ nextgroup=sdUser
-syn match sdSocketKey contained /^\s*SocketGroup\s*=\s*/ nextgroup=sdUser
+syn match sdSocketKey contained /^\s*\%(SocketUser\|SocketGroup\)\s*=\s*/ nextgroup=sdUser
 syn match sdSocketKey contained /^\s*Symlinks\s*=\s*/ nextgroup=sdFileList
 syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdFormatted
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
