@@ -42,6 +42,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdoomdconf': 'oomd.conf',
 	\ 'systemdpstoreconf': 'pstore.conf',
 	\ 'systemdreportgeoipconf': 'report-geoip.conf',
+	\ 'systemdresolvedconf': 'resolved.conf',
 	\ 'systemdsleepconf': 'systemd-sleep.conf',
 	\ 'systemdsysextconf': 'sysext.conf',
 	\ 'sdUnitKey': 'systemd.unit',
