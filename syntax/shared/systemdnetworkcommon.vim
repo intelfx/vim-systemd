@@ -73,6 +73,9 @@ syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn match   sdRouteTable     contained /\S\+/
 syn match   sdRouteTableErr  contained /0\+\S\@!/
 
+" --- Enums used by more than one format ---
+syn keyword sdIPoIBMode      contained datagram connected
+
 " === 4. Highlight definitions ===
 
 hi def link sdNetConditionKey sdKey
@@ -83,6 +86,7 @@ hi def link sdRouteTableErr   Error
 
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
+hi def link sdIPoIBMode      sdValue
 hi def link sdSRIOVProtocol  sdValue
 hi def link sdSRIOVLinkState sdValue
 hi def link sdRouteTable     sdValue

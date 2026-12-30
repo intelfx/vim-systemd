@@ -113,6 +113,75 @@ syn match sdNetdevBatadvKey contained /^\s*\%(GatewayBandwithDown\|GatewayBandwi
 syn keyword sdBatadvGateway     contained off client server
 syn keyword sdBatadvAlgorithm   contained batman-v batman-iv
 
+" === 3. Interfaces on top of other interfaces ===
+
+syn region sdNetdevMACVLANBlock matchgroup=sdHeader start=/^\s*\[MACVLAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACVLANKey,@sdLine
+syn match sdNetdevMACVLANKey contained /^\s*Mode\s*=\s*/ nextgroup=sdMACVLANMode
+syn match sdNetdevMACVLANKey contained /^\s*SourceMACAddress\s*=\s*/ nextgroup=sdEtherAddrList
+syn match sdNetdevMACVLANKey contained /^\s*BroadcastMulticastQueueLength\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevMACVLANKey contained /^\s*BroadcastQueueThreshold\s*=\s*/ nextgroup=sdUInt,sdNo
+syn region sdNetdevMACVTAPBlock matchgroup=sdHeader start=/^\s*\[MACVTAP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACVTAPKey,@sdLine
+syn match sdNetdevMACVTAPKey contained /^\s*Mode\s*=\s*/ nextgroup=sdMACVLANMode
+syn match sdNetdevMACVTAPKey contained /^\s*SourceMACAddress\s*=\s*/ nextgroup=sdEtherAddrList
+" Source: src/shared/macvlan-util.c — macvlan_mode_table[]
+syn keyword sdMACVLANMode       contained private vepa bridge passthru source
+syn keyword sdNo                contained no
+
+syn region sdNetdevIPVLANBlock matchgroup=sdHeader start=/^\s*\[\%(IPVLAN\|IPVTAP\)\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevIPVLANKey,@sdLine
+syn match sdNetdevIPVLANKey contained /^\s*Mode\s*=\s*/ nextgroup=sdIPVLANMode
+syn match sdNetdevIPVLANKey contained /^\s*Flags\s*=\s*/ nextgroup=sdIPVLANFlags
+" Source: src/shared/ipvlan-util.c — ipvlan_mode_table[], ipvlan_flags_table[]
+syn keyword sdIPVLANMode        contained L2 L3 L3S
+syn keyword sdIPVLANFlags       contained bridge private vepa
+
+syn region sdNetdevMACsecBlock matchgroup=sdHeader start=/^\s*\[MACsec\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACsecKey,@sdLine
+syn match sdNetdevMACsecKey contained /^\s*Port\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevMACsecKey contained /^\s*Encrypt\s*=\s*/ nextgroup=sdBool
+
+syn region sdNetdevMACsecRXBlock matchgroup=sdHeader start=/^\s*\[MACsecReceiveChannel\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACsecRXKey,@sdLine
+syn match sdNetdevMACsecRXKey contained /^\s*Port\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevMACsecRXKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr
+
+syn region sdNetdevMACsecTXSABlock matchgroup=sdHeader start=/^\s*\[MACsecTransmitAssociation\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACsecTXSAKey,@sdLine
+syn match sdNetdevMACsecTXSAKey contained /^\s*PacketNumber\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+syn match sdNetdevMACsecTXSAKey contained /^\s*KeyId\s*=\s*/ nextgroup=sdMACsecKeyId
+syn match sdNetdevMACsecTXSAKey contained /^\s*Key\s*=\s*/ nextgroup=sdMACsecKey
+syn match sdNetdevMACsecTXSAKey contained /^\s*KeyFile\s*=\s*/ nextgroup=sdFilepath
+syn match sdNetdevMACsecTXSAKey contained /^\s*\%(Activate\|UseForEncoding\)\s*=\s*/ nextgroup=sdBool
+
+syn region sdNetdevMACsecRXSABlock matchgroup=sdHeader start=/^\s*\[MACsecReceiveAssociation\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevMACsecRXSAKey,@sdLine
+syn match sdNetdevMACsecRXSAKey contained /^\s*Port\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevMACsecRXSAKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr
+syn match sdNetdevMACsecRXSAKey contained /^\s*PacketNumber\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevMACsecRXSAKey contained /^\s*KeyId\s*=\s*/ nextgroup=sdMACsecKeyId
+syn match sdNetdevMACsecRXSAKey contained /^\s*Key\s*=\s*/ nextgroup=sdMACsecKey
+syn match sdNetdevMACsecRXSAKey contained /^\s*KeyFile\s*=\s*/ nextgroup=sdFilepath
+syn match sdNetdevMACsecRXSAKey contained /^\s*Activate\s*=\s*/ nextgroup=sdBool
+
+" up to 16 bytes, and exactly 16 bytes
+" Source: src/network/netdev/macsec.c — config_parse_macsec_key_id(), config_parse_macsec_key()
+syn match   sdMACsecKeyId       contained /\%(\x\{2}\)\{1,16}\S\@!/
+syn match   sdMACsecKey         contained /\x\{32}\S\@!/
+
+syn region sdNetdevIPoIBBlock matchgroup=sdHeader start=/^\s*\[IPoIB\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevIPoIBKey,@sdLine
+syn match sdNetdevIPoIBKey contained /^\s*PartitionKey\s*=\s*/ nextgroup=sdIPoIBKey
+syn match sdNetdevIPoIBKey contained /^\s*Mode\s*=\s*/ nextgroup=sdIPoIBMode
+syn match sdNetdevIPoIBKey contained /^\s*IgnoreUserspaceMulticastGroups\s*=\s*/ nextgroup=sdBool
+" 16 bits, neither 0 nor 0x8000
+" Source: src/network/netdev/ipoib.c — config_parse_ipoib_pkey()
+syn match   sdIPoIBKey          contained /\%(0[xX]0*\%(\%(8\=0\+\)\S\@!\)\@!\x\{1,4}\|+\=0*\%(\%(0\|32768\)\S\@!\)\@!\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)\)\S\@!/
+
+syn region sdNetdevXfrmBlock matchgroup=sdHeader start=/^\s*\[Xfrm\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevXfrmKey,@sdLine
+syn match sdNetdevXfrmKey contained /^\s*InterfaceId\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevXfrmKey contained /^\s*Independent\s*=\s*/ nextgroup=sdBool
+
+syn region sdNetdevWLANBlock matchgroup=sdHeader start=/^\s*\[WLAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevWLANKey,@sdLine
+syn match sdNetdevWLANKey contained /^\s*PhysicalDevice\s*=\s*/ nextgroup=sdString
+syn match sdNetdevWLANKey contained /^\s*Type\s*=\s*/ nextgroup=sdWLANType
+syn match sdNetdevWLANKey contained /^\s*WDS\s*=\s*/ nextgroup=sdBool
+" Source: src/shared/wifi-util.c — nl80211_iftype_table[]
+syn keyword sdWLANType          contained ad-hoc station ap ap-vlan wds monitor mesh-point p2p-client p2p-go p2p-device ocb nan nan-data pd
+
 " === 6. Highlight definitions ===
 
 " --- Key links ---
@@ -123,6 +192,16 @@ hi def link sdNetdevBondKey          sdKey
 hi def link sdNetdevVRFKey           sdKey
 hi def link sdNetdevHSRKey           sdKey
 hi def link sdNetdevBatadvKey        sdKey
+hi def link sdNetdevMACVLANKey       sdKey
+hi def link sdNetdevMACVTAPKey       sdKey
+hi def link sdNetdevIPVLANKey        sdKey
+hi def link sdNetdevMACsecKey        sdKey
+hi def link sdNetdevMACsecRXKey      sdKey
+hi def link sdNetdevMACsecTXSAKey    sdKey
+hi def link sdNetdevMACsecRXSAKey    sdKey
+hi def link sdNetdevIPoIBKey         sdKey
+hi def link sdNetdevXfrmKey          sdKey
+hi def link sdNetdevWLANKey          sdKey
 
 " --- Value links ---
 hi def link sdNetdevKind        sdValue
@@ -142,6 +221,14 @@ hi def link sdBondPortKey       sdValue
 hi def link sdHSRProtocol       sdValue
 hi def link sdBatadvGateway     sdValue
 hi def link sdBatadvAlgorithm   sdValue
+hi def link sdMACVLANMode       sdValue
+hi def link sdNo                sdValue
+hi def link sdIPVLANMode        sdValue
+hi def link sdIPVLANFlags       sdValue
+hi def link sdMACsecKeyId       sdValue
+hi def link sdMACsecKey         sdValue
+hi def link sdIPoIBKey          sdValue
+hi def link sdWLANType          sdValue
 
 " --- Other links ---
 hi def link sdBondActorErr Error
