@@ -48,6 +48,7 @@ KillMode=control-group
 User=foo
 # error
 User=foo bar
+ReadWritePaths=/foo "/foo bar" -+/bar
 LimitNOFILE=1024:infinity
 LimitFSIZE=1K
 # error

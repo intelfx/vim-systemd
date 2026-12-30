@@ -396,8 +396,13 @@ syn match   sdExecFile      contained /\S\+/ nextgroup=sdExecArgs skipwhite cont
 syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvArg,@sdCont
 syn region   sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvDef,@sdCont
 syn match   sdEnvDef        contained /\i\+=/he=e-1
+" --- Environment ---
+
+" absolute paths with optional '-' and '+' prefixes
+let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. '-\=+\=' .. s:abs .. '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\)*\)'
+exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag'
+syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
 syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
-syn match   sdExecPath      contained /-\=+\=\/\S\+/ contains=@sdFormat
 syn keyword sdStdin         contained null tty tty-force tty-fail socket data
 syn match   sdStdin         contained /\%(fd\|file\):\S\+/
 syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=/
@@ -870,6 +875,7 @@ hi def link sdFilesystemGroup   sdValue
 
 " --- Symbol/flag links ---
 hi def link sdExecFlag          sdSymbol
+hi def link sdPathFlag          sdSymbol
 hi def link sdConditionFlag     sdSymbol
 hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
