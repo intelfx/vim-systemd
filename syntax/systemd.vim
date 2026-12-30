@@ -467,7 +467,7 @@ syn keyword sdKillMode contained control-group cgroup process mixed none
 
 syn match sdResCtlKey contained /^\s*Slice\s*=\s*/ nextgroup=sdSliceName
 " --- CPU ---
-syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ nextgroup=sdCPUWeight,sdUInt
+syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ nextgroup=sdWeight,sdCPUWeight
 syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPermyriadAny
 syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDuration
 syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdFormatted
@@ -476,7 +476,7 @@ syn match sdResCtlKey contained /^\s*\%(MemoryMin\|\%(Startup\)\=Memory\%(Low\|S
 syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity,sdZeroErr
 syn match sdResCtlKey contained /^\s*MemoryZSwapWriteback\s*=\s*/ nextgroup=sdBool
 " --- IO ---
-syn match sdResCtlKey contained /^\s*\%(IOWeight\|StartupIOWeight\)\s*=\s*/ nextgroup=sdUInt
+syn match sdResCtlKey contained /^\s*\%(IOWeight\|StartupIOWeight\)\s*=\s*/ nextgroup=sdWeight
 syn match sdResCtlKey contained /^\s*IODeviceWeight\s*=\s*/ nextgroup=sdDeviceWeight
 syn match sdResCtlKey contained /^\s*\%(IOReadBandwidthMax\|IOWriteBandwidthMax\|IOReadIOPSMax\|IOWriteIOPSMax\)\s*=\s*/ nextgroup=sdIOLimit
 syn match sdResCtlKey contained /^\s*IODeviceLatencyTargetSec\s*=\s*/ nextgroup=sdDeviceLatency
@@ -520,6 +520,9 @@ syn match   sdDevAllow      contained /\%(\/dev\/\|char-\|block-\)\S\+\s\+/ next
 syn match   sdDevAllowPerm  contained /\S\+/ contains=sdDevAllowErr
 syn match   sdDevAllowErr   contained /[^rwm]\+/
 syn keyword sdDevPolicy     contained strict closed auto
+" Source: src/shared/cgroup-setup.c — cg_weight_parse(), cg_cpu_weight_parse()
+syn match   sdWeight        contained /+\=0*\%(10000\|[1-9]\d\{,3}\)\S\@!/
+syn keyword sdCPUWeight     contained idle
 
 " --- Resource control enum types ---
 " Source: src/basic/cgroup-util.h — ManagedOOMMode
@@ -528,11 +531,9 @@ syn keyword sdManagedOOMMode  contained auto kill
 syn keyword sdManagedOOMPref  contained none avoid omit
 " Source: src/core/cgroup.h — CGroupPressureWatch
 syn keyword sdPressureWatch   contained auto skip
-" Source: src/shared/cgroup-setup.c — cg_cpu_weight_parse
-syn keyword sdCPUWeight       contained idle
 " --- Resource control compound types ---
-" Source: src/core/load-fragment.c — config_parse_io_device_weight
-syn match   sdDeviceWeight    contained /\/\S\+\s\+/ nextgroup=sdUInt
+" Source: src/core/load-fragment.c — config_parse_io_device_weight()
+syn match   sdDeviceWeight    contained /[/%]\S*\s\+/ contains=@sdFormat nextgroup=sdWeight
 " Source: src/core/load-fragment.c — config_parse_io_device_latency
 syn match   sdDeviceLatency   contained /\/\S\+\s\+/ nextgroup=sdDuration
 " Source: src/core/load-fragment.c — config_parse_io_limit
@@ -811,6 +812,7 @@ hi def link sdRlimitTime      sdValue
 hi def link sdRlimitNice      sdValue
 hi def link sdCapName           sdValue
 hi def link sdDevPolicy         sdValue
+hi def link sdWeight            sdValue
 hi def link sdDevAllowPerm      sdValue
 hi def link sdIOSchedPrio       sdValue
 hi def link sdCollectMode       sdValue
