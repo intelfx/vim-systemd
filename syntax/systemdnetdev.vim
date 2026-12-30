@@ -182,6 +182,26 @@ syn match sdNetdevWLANKey contained /^\s*WDS\s*=\s*/ nextgroup=sdBool
 " Source: src/shared/wifi-util.c — nl80211_iftype_table[]
 syn keyword sdWLANType          contained ad-hoc station ap ap-vlan wds monitor mesh-point p2p-client p2p-go p2p-device ocb nan nan-data pd
 
+" === 4. Virtual interfaces ===
+
+syn region sdNetdevTunBlock matchgroup=sdHeader start=/^\s*\[Tun\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevTunKey,@sdLine
+syn match sdNetdevTunKey contained /^\s*\%(MultiQueue\|PacketInfo\|VNetHeader\|KeepCarrier\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevTunKey contained /^\s*\%(User\|Group\)\s*=\s*/ nextgroup=sdSafeString
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevTunKey contained /^\s*OneQueue\s*=\s*/ nextgroup=sdString
+syn region sdNetdevTapBlock matchgroup=sdHeader start=/^\s*\[Tap\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevTapKey,@sdLine
+syn match sdNetdevTapKey contained /^\s*\%(MultiQueue\|PacketInfo\|VNetHeader\|KeepCarrier\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevTapKey contained /^\s*\%(User\|Group\)\s*=\s*/ nextgroup=sdSafeString
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevTapKey contained /^\s*OneQueue\s*=\s*/ nextgroup=sdString
+
+syn region sdNetdevPeerBlock matchgroup=sdHeader start=/^\s*\[Peer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevPeerKey,@sdLine
+syn match sdNetdevPeerKey contained /^\s*Name\s*=\s*/ nextgroup=sdIfname
+syn match sdNetdevPeerKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr,sdNone
+
+syn region sdNetdevVXCANBlock matchgroup=sdHeader start=/^\s*\[VXCAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevVXCANKey,@sdLine
+syn match sdNetdevVXCANKey contained /^\s*Peer\s*=\s*/ nextgroup=sdIfname
+
 " === 6. Highlight definitions ===
 
 " --- Key links ---
@@ -202,6 +222,10 @@ hi def link sdNetdevMACsecRXSAKey    sdKey
 hi def link sdNetdevIPoIBKey         sdKey
 hi def link sdNetdevXfrmKey          sdKey
 hi def link sdNetdevWLANKey          sdKey
+hi def link sdNetdevTunKey           sdKey
+hi def link sdNetdevTapKey           sdKey
+hi def link sdNetdevPeerKey          sdKey
+hi def link sdNetdevVXCANKey         sdKey
 
 " --- Value links ---
 hi def link sdNetdevKind        sdValue
