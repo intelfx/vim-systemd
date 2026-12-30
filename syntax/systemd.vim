@@ -542,8 +542,8 @@ syn keyword sdProtectProc     contained default noaccess invisible ptraceable
 syn keyword sdProcSubset      contained all pid
 " Source: src/core/execute.h — ExecKeyringMode
 syn keyword sdKeyringMode     contained inherit private shared
-" Source: src/core/execute.h — ExecPreserveMode
-syn keyword sdPreserveMode    contained restart
+" Source: src/core/execute.c — exec_preserve_mode_table[]
+syn keyword sdPreserveMode    contained restart on-success
 " Source: src/core/namespace.c — protect_hostname_table[] (with boolean);
 "   the value may be followed by an optional ':HOSTNAME' suffix
 syn keyword sdProtectHostname contained nextgroup=sdHostnameSuffix private
@@ -572,7 +572,8 @@ syn match sdKillKey  contained /^\s*KillMode\s*=\s*/ nextgroup=sdKillMode
 syn match sdKillKey  contained /^\s*\%(SendSIGKILL\|SendSIGHUP\)\s*=\s*/ nextgroup=sdBool
 
 " --- Kill context value types ---
-syn keyword sdKillMode contained control-group cgroup process mixed none
+" Source: src/core/kill.c — kill_mode_table[]
+syn keyword sdKillMode contained control-group process mixed none
 
 " === 7. Resource control (cgroup) context keys and value types ===
 " (for [Service|Socket|Mount|Swap|Slice|Scope])
@@ -790,13 +791,14 @@ syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 
 syn keyword sdBindIPv6   contained default both ipv6-only
 syn keyword sdIPTOS      contained low-delay throughput reliability low-cost
-syn keyword sdTCPCongest contained westwood veno cubic lp
+" see tcp_congestion_control in tcp(7), the available values are dependent on the kernel
+syn match   sdTCPCongest contained /[a-z0-9_-]\+\S\@!/
 " Source: src/core/socket.h — SocketTimestamping
 syn keyword sdSocketTimestamping contained off us ns
 " Source: src/core/socket.h — SocketDeferTrigger
 syn keyword sdDeferTrigger contained patient
-" Source: src/core/load-fragment.c — parse_socket_protocol()
-syn keyword sdSocketProtocol contained udplite sctp mptcp
+" Source: src/core/load-fragment.c — config_parse_socket_protocol()
+syn keyword sdSocketProtocol contained udplite sctp mptcp mptcp-auto
 
 " --- [Timer] ---
 syn region sdTimerBlock matchgroup=sdHeader start=/^\s*\[Timer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdTimerKey,@sdLine
@@ -932,6 +934,7 @@ hi def link sdSignalName        sdValue
 hi def link sdExitStatusName    sdValue
 hi def link sdBindIPv6          sdValue
 hi def link sdIPTOS             sdValue
+hi def link sdTCPCongest        sdValue
 hi def link sdStdin             sdValue
 hi def link sdStdout            sdValue
 hi def link sdNice              sdValue

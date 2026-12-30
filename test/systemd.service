@@ -53,6 +53,8 @@ KillSignal=SIGRTMIN+3
 # error
 KillSignal=SIGIOT
 KillMode=control-group
+# error
+KillMode=cgroup
 User=foo
 User=%i-foo
 # error
@@ -80,6 +82,7 @@ StandardInput=fd:foo
 StandardOutput=tty-graceful
 StandardOutput=append:/var/log/foo
 RuntimeDirectoryPreserve=restart
+FileDescriptorStorePreserve=on-success
 NUMAPolicy=weighted-interleave
 CPUSchedulingPolicy=ext
 StateDirectoryQuota=10%
@@ -106,6 +109,7 @@ ListenStream=vsock::1234
 SocketMode=0666
 Service=foo.service
 SocketMode=0666
+SocketProtocol=mptcp-auto
 # error
 XAttrEntryPoint=foo
 ExecStartPre=/bin/foo
