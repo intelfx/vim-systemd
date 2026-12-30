@@ -328,7 +328,7 @@ syn match sdExecKey contained /^\s*SetLoginEnvironment\s*=\s*/ nextgroup=sdBool
 " --- Scheduling ---
 syn match sdExecKey contained /^\s*Nice\s*=\s*/ nextgroup=sdNice
 syn match sdExecKey contained /^\s*OOMScoreAdjust\s*=\s*/ nextgroup=sdOOMScoreAdj
-syn match sdExecKey contained /^\s*CoredumpFilter\s*=\s*/ nextgroup=sdUInt
+syn match sdExecKey contained /^\s*CoredumpFilter\s*=\s*/ nextgroup=sdCoredumpFilterList
 syn match sdExecKey contained /^\s*TimerSlackNSec\s*=\s*/ nextgroup=sdDurationNSec
 syn match sdExecKey contained /^\s*CPUSchedulingPriority\s*=\s*/ nextgroup=sdCPUSchedPrio
 syn match sdExecKey contained /^\s*CPUSchedulingResetOnFork\s*=\s*/ nextgroup=sdBool
@@ -498,6 +498,10 @@ syn match   sdCPUSchedPrio  contained /+\=0*\%([1-9]\=\d\)\S\@!/
 syn match   sdNice          contained /+\=0*1\=\d\S\@!/
 syn match   sdNice          contained /-0*\%(1\=\d\|20\)\S\@!/
 syn keyword sdMountFlags    contained shared slave private
+" Source: src/shared/coredump-util.c — coredump_filter_table[], coredump_filter_mask_from_string()
+syn keyword sdCoredumpFilter contained default all private-anonymous shared-anonymous private-file-backed shared-file-backed elf-headers private-huge shared-huge private-dax shared-dax
+syn match   sdCoredumpFilter contained /+\=\%(0[xX]\)\=0*\x\{1,16}\S\@!/
+syn region  sdCoredumpFilterList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdCoredumpFilter,@sdList
 
 " Source: src/shared/securebits-util.c — secure_bits_from_string()
 syn keyword sdSecureBits    contained keep-caps keep-caps-locked noroot noroot-locked no-setuid-fixup no-setuid-fixup-locked no-cap-ambient-raise no-cap-ambient-raise-locked exec-restrict-file exec-restrict-file-locked exec-deny-interactive exec-deny-interactive-locked
@@ -919,6 +923,7 @@ hi def link sdNotifyType        sdValue
 hi def link sdSecurityType      sdValue
 hi def link sdSecureBits        sdValue
 hi def link sdMountFlags        sdValue
+hi def link sdCoredumpFilter    sdValue
 hi def link sdKillMode          sdValue
 hi def link sdJobMode           sdValue
 hi def link sdEmergencyAction   sdValue

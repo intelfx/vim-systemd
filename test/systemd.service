@@ -84,6 +84,7 @@ NUMAPolicy=weighted-interleave
 CPUSchedulingPolicy=ext
 StateDirectoryQuota=10%
 TasksMax=50%
+CoredumpFilter=private-anonymous elf-headers
 CoredumpFilter=0x33
 RootHash=/foo/bar.roothash
 WorkingDirectory=~
