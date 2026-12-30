@@ -946,8 +946,7 @@ syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\s*/ contains=sdIn
 syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepathFmt
 " Legacy compat keys (these moved to [Unit] but are still accepted in [Service])
 syn match sdServiceKey contained /^\s*StartLimitInterval\s*=\s*/ nextgroup=sdDuration
-syn match sdServiceKey contained /^\s*StartLimitAction\s*=\s*/ nextgroup=sdEmergencyAction
-syn match sdServiceKey contained /^\s*FailureAction\s*=\s*/ nextgroup=sdEmergencyAction
+syn match sdServiceKey contained /^\s*\%(StartLimitAction\|FailureAction\)\s*=\s*/ nextgroup=sdEmergencyAction
 syn match sdServiceKey contained /^\s*RebootArgument\s*=\s*/ nextgroup=sdFormatted
 " Legacy (deprecated, accepted for compat)
 syn match sdServiceKey contained /^\s*\%(SysVStartPriority\|BusPolicy\)\s*=\s*/ nextgroup=sdString
