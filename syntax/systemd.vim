@@ -259,14 +259,14 @@ syn keyword sdSecurityType contained selinux apparmor tomoyo smack ima audit uef
 
 " see systemd.unit(5), ConditionArchitecture=
 "   - generated with `systemd-analyze architectures`
-"   - `native` is a special value
-syn keyword sdArch         contained native alpha arc arc-be arm arm64 arm64-be arm-be cris ia64 loongarch64 m68k mips mips64 mips64-le mips-le nios2 parisc parisc64 ppc ppc64 ppc64-le ppc-le riscv32 riscv64 s390 s390x sh sh64 sparc sparc64 tilegx x86 x86-64
+" Source: src/basic/architecture.c — architecture_table[]
+syn keyword sdArch         contained alpha arc arc-be arm arm64 arm64-be arm-be cris ia64 loongarch64 m68k mips mips64 mips64-le mips-le nios2 parisc parisc64 ppc ppc64 ppc64-le ppc-le riscv32 riscv64 s390 s390x sh sh64 sparc sparc64 tilegx x86 x86-64
+syn keyword sdArchNative   contained native
 
 " see systemd.exec(5), SystemCallArchitectures=
-"   - additional values that are only valid in the SystemCallArchitectures= directive
-"   - sdArchList is only used for that directive, so it allows both classes of values
-syn keyword sdArchFilter   contained x32 mips64-n32 mips64-le-n32
-syn region   sdArchList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdArch,sdArchFilter,@sdList
+" Source: src/shared/seccomp-util.c — seccomp_arch_from_string()
+syn keyword sdSyscallArch     contained native x86 x86-64 x32 arm arm64 loongarch64 mips mips64 mips64-n32 mips-le mips64-le mips64-le-n32 parisc parisc64 ppc ppc64 ppc64-le riscv64 s390 s390x
+syn region  sdSyscallArchList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSyscallArch,@sdList
 
 " Source: src/basic/cgroup-util.c — cgroup_controller_table[]
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
@@ -355,7 +355,7 @@ syn match sdExecKey contained /^\s*\%(CapabilityBoundingSet\|AmbientCapabilities
 syn match sdExecKey contained /^\s*SecureBits\s*=\s*/ nextgroup=sdSecureBitList
 syn match sdExecKey contained /^\s*SystemCallFilter\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
 syn match sdExecKey contained /^\s*SystemCallLog\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
-syn match sdExecKey contained /^\s*SystemCallArchitectures\s*=\s*/ nextgroup=sdArchList
+syn match sdExecKey contained /^\s*SystemCallArchitectures\s*=\s*/ nextgroup=sdSyscallArchList
 syn match sdExecKey contained /^\s*SystemCallErrorNumber\s*=\s*/ nextgroup=sdErrno
 syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyList
 syn match sdExecKey contained /^\s*\%(RestrictNamespaces\|DelegateNamespaces\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdNamespace,sdBool
@@ -634,7 +634,7 @@ syn match sdUnitKey contained /^\s*CollectMode\s*=\s*/ nextgroup=sdCollectMode
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(PathExists\|PathExistsGlob\|PathIsDirectory\|PathIsMountPoint\|PathIsReadWrite\|PathIsSymbolicLink\|PathIsEncrypted\|PathIsSocket\|DirectoryNotEmpty\|FileNotEmpty\|FileIsExecutable\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFilepathFmt
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)NeedsUpdate\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondUpdateDir,sdSpecifiers
 " condition_string types with specific value groups:
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdArchNative,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Virtualization\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdVirtType
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Security\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdSecurityType,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Capability\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCapName,sdSpecifiers
@@ -930,6 +930,7 @@ hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
 hi def link sdQuotaOff          sdValue
 hi def link sdNUMAPolicy        sdValue
+hi def link sdSyscallArch     sdValue
 hi def link sdAddressFamily     sdValue
 hi def link sdOOMScoreAdj     sdValue
 hi def link sdRefreshOnReload   sdValue
@@ -937,6 +938,7 @@ hi def link sdSocketProtocol    sdValue
 hi def link sdSocketTimestamping sdValue
 hi def link sdDeferTrigger      sdValue
 hi def link sdArch              sdValue
+hi def link sdArchNative      sdValue
 hi def link sdUserGroup         sdValue
 hi def link sdSystemCallGroup   sdValue
 hi def link sdSystemCallName    sdValue
