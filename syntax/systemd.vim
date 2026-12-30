@@ -396,13 +396,15 @@ syn match sdExecKey contained /^\s*StandardInputData\s*=\s*/ nextgroup=sdStdinDa
 syn match sdExecKey contained /^\s*\%(TTYReset\|TTYVHangup\|TTYVTDisallocate\)\s*=\s*/ nextgroup=sdBool
 syn match sdExecKey contained /^\s*\%(TTYRows\|TTYColumns\)\s*=\s*/ nextgroup=sdUInt
 " --- Logging ---
-syn match sdExecKey contained /^\s*\%(SyslogIdentifier\|LogNamespace\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*SyslogIdentifier\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*LogNamespace\s*=\s*/ nextgroup=sdLogNamespace
 syn match sdExecKey contained /^\s*SyslogFacility\s*=\s*/ nextgroup=sdSyslogFacil
 syn match sdExecKey contained /^\s*\%(SyslogLevel\|LogLevelMax\)\s*=\s*/ nextgroup=sdSyslogLevel
 syn match sdExecKey contained /^\s*SyslogLevelPrefix\s*=\s*/ nextgroup=sdBool
 syn match sdExecKey contained /^\s*LogRateLimitIntervalSec\s*=\s*/ nextgroup=sdDuration
 syn match sdExecKey contained /^\s*LogRateLimitBurst\s*=\s*/ nextgroup=sdUInt
-syn match sdExecKey contained /^\s*\%(LogExtraFields\|LogFilterPatterns\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*LogExtraFields\s*=\s*/ nextgroup=sdLogFields
+syn match sdExecKey contained /^\s*LogFilterPatterns\s*=\s*\~\=/ contains=sdInvertFlag nextgroup=sdString
 " --- Environment ---
 syn match sdExecKey contained /^\s*Environment\s*=\s*/ nextgroup=sdEnvDefs
 syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt
@@ -476,6 +478,13 @@ syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
 exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
 syn region  sdColonPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdColonPathErr,sdColonPath,sdColon,@sdCont
+
+" Source: src/basic/syslog-util.c — log_namespace_name_valid()
+syn match   sdLogNamespace  contained /\%([A-Za-z0-9@:_.-]\|%\a\)\+\S\@!/ contains=@sdFormat
+syn match   sdLogField      contained /[A-Z][A-Z0-9_]*=/he=e-1 nextgroup=sdEnvVal
+syn region  sdLogFieldQuoted contained start=/"\ze[A-Z][A-Z0-9_]*=/ skip=/\\\\\|\\"/ end=/"/ contains=sdEnvQuotedDef,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdLogFieldQuoted contained start=/'\ze[A-Z][A-Z0-9_]*=/ skip=/\\\\\|\\'/ end=/'/ contains=sdEnvQuotedDef,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdLogFields     contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdLogField,sdLogFieldQuoted,@sdList
 " both names and assignments
 syn region  sdEnvUnsetList  contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdEnvName,sdEnvDef,sdEnvQuoted,@sdList
 
@@ -880,6 +889,7 @@ hi def link sdEnvArg        PreProc
 hi def link sdSliceName         sdUnitName
 hi def link sdServiceUnit       sdUnitName
 hi def link sdSocketUnit        sdUnitName
+hi def link sdLogField          sdEnvDef
 hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
