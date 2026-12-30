@@ -211,6 +211,12 @@ syn region   sdArchList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
 syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,sdErrItem,@sdCont
 
+" --- Values with specifiers ---
+" If a value contains a specifier, it is not possible to tell whether it is
+" valid. This takes precedence over all value types defined above, so it can
+" be added to nextgroup= of the directives which expand specifiers.
+syn region  sdSpecifiers     contained start=/\ze\S\=.*%\a/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont
+
 " === 5. Exec context keys and value types ===
 " (for [Service|Socket|Mount|Swap])
 " see systemd.exec(5)
@@ -496,11 +502,11 @@ syn match sdUnitKey contained /^\s*CollectMode\s*=\s*/ nextgroup=sdCollectMode,s
 " Flags: '|' (trigger) and '!' (negate) appear between '=' and the value.
 " condition_path types take a path value:
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(PathExists\|PathExistsGlob\|PathIsDirectory\|PathIsMountPoint\|PathIsReadWrite\|PathIsSymbolicLink\|PathIsEncrypted\|PathIsSocket\|DirectoryNotEmpty\|FileNotEmpty\|FileIsExecutable\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFilepath,sdErr
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)NeedsUpdate\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondUpdateDir,sdErr
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)NeedsUpdate\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondUpdateDir,sdSpecifiers
 " condition_string types with specific value groups:
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdErr
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Virtualization\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdVirtType,sdErr
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Security\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdSecurityType,sdErr
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Security\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdSecurityType,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Capability\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdAnyCapName,sdErr
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)User\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdUser,sdUserGroup,sdErr
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdUser,sdErr
@@ -609,7 +615,7 @@ syn keyword sdSocketProtocol contained nextgroup=sdErr udplite sctp mptcp
 
 " --- [Timer] ---
 syn region sdTimerBlock matchgroup=sdHeader start=/^\s*\[Timer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdTimerKey,@sdLine
-syn match sdTimerKey contained /^\s*On\%(Active\|Boot\|Startup\|UnitActive\|UnitInactive\)Sec\s*=\s*/ nextgroup=sdDuration,sdErr
+syn match sdTimerKey contained /^\s*On\%(Active\|Boot\|Startup\|UnitActive\|UnitInactive\)Sec\s*=\s*/ nextgroup=sdDuration,sdSpecifiers
 syn match sdTimerKey contained /^\s*\%(AccuracySec\|RandomizedDelaySec\|RandomizedOffsetSec\)\s*=\s*/ nextgroup=sdDuration,sdErr
 syn match sdTimerKey contained /^\s*\%(Persistent\|WakeSystem\|RemainAfterElapse\|FixedRandomDelay\|DeferReactivation\|OnClockChange\|OnTimezoneChange\)\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdTimerKey contained /^\s*OnCalendar\s*=\s*/ nextgroup=sdCalShorthand,sdCalWeekdays,sdCalDate,sdCalTime,sdErr skipwhite
