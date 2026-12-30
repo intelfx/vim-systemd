@@ -83,6 +83,8 @@ syn match   sdRouteTableErr  contained /0\+\S\@!/
 syn case ignore
 syn keyword sdIPProtocol     contained AGGFRAG AH BEETPH COMP DCCP DSTOPTS EGP ENCAP ESP ETHERNET FRAGMENT GRE HOPOPTS ICMP ICMPV6 IDP IGMP IP IPIP IPV6 L2TP MH MPLS MPTCP MTP NONE PIM PUP RAW ROUTING RSVP SCTP SMC TCP TP UDP UDPLITE
 syn case match
+" only the numbers of the protocols above are accepted
+syn match   sdIPProtocolNum  contained /+\=0*\%(0\|1\|2\|4\|6\|8\|12\|17\|22\|29\|33\|41\|43\|44\|46\|47\|50\|51\|58\|59\|60\|92\|94\|98\|103\|108\|115\|132\|135\|136\|137\|143\|144\|255\|256\|262\)\S\@!/
 
 " --- Enums used by more than one format ---
 syn keyword sdUseDomains     contained route
@@ -102,6 +104,7 @@ hi def link sdRouteTableErr   Error
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
 hi def link sdIPProtocol     sdValue
+hi def link sdIPProtocolNum  sdValue
 hi def link sdUseDomains     sdValue
 hi def link sdIPv6Privacy    sdValue
 hi def link sdIPoIBMode      sdValue

@@ -161,9 +161,85 @@ syn region sdNetworkAddressLabelBlock matchgroup=sdHeader start=/^\s*\[IPv6Addre
 syn match sdNetworkAddressLabelKey contained /^\s*Label\s*=\s*/ nextgroup=sdUInt
 syn match sdNetworkAddressLabelKey contained /^\s*Prefix\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
 
+syn region sdNetworkRuleBlock matchgroup=sdHeader start=/^\s*\[RoutingPolicyRule\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkRuleKey,@sdLine
+syn match sdNetworkRuleKey contained /^\s*TypeOfService\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetworkRuleKey contained /^\s*\%(From\|To\)\s*=\s*/ nextgroup=@sdIPAddress,@sdIPPrefix
+syn match sdNetworkRuleKey contained /^\s*FirewallMark\s*=\s*/ nextgroup=sdFirewallMark
+syn match sdNetworkRuleKey contained /^\s*Table\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkRuleKey contained /^\s*Priority\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkRuleKey contained /^\s*GoTo\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+syn match sdNetworkRuleKey contained /^\s*\%(IncomingInterface\|OutgoingInterface\)\s*=\s*/ nextgroup=sdIfname
+syn match sdNetworkRuleKey contained /^\s*\%(L3MasterDevice\|InvertRule\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkRuleKey contained /^\s*\%(SourcePort\|DestinationPort\)\s*=\s*/ nextgroup=sdPortRange
+syn match sdNetworkRuleKey contained /^\s*IPProtocol\s*=\s*/ nextgroup=sdIPProtocol,sdIPProtocolNum
+syn match sdNetworkRuleKey contained /^\s*Family\s*=\s*/ nextgroup=sdIPFamily,sdFamilyBoth
+syn match sdNetworkRuleKey contained /^\s*User\s*=\s*/ nextgroup=sdUser
+syn match sdNetworkRuleKey contained /^\s*SuppressPrefixLength\s*=\s*/ nextgroup=sdPrefixLength
+syn match sdNetworkRuleKey contained /^\s*SuppressInterfaceGroup\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkRuleKey contained /^\s*Type\s*=\s*/ nextgroup=sdRuleType
+
+" MARK[/MASK]
+let s:uint = '+\=\%(0[xX]\x\+\|0[bB][01]\+\|0[oO]\o\+\|\d\+\)'
+exe 'syn match sdFirewallMark contained /' .. s:uint .. '\%(\/' .. s:uint .. '\)\=\S\@!/'
+syn match   sdPrefixLength  contained /+\=0*\%(12[0-8]\|1[01]\d\|\d\{1,2}\)\S\@!/
+" Source: src/network/networkd-routing-policy-rule.c — fr_act_type_table[]
+syn keyword sdRuleType      contained table goto nop blackhole unreachable prohibit
+
+syn region sdNetworkNextHopBlock matchgroup=sdHeader start=/^\s*\[NextHop\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkNextHopKey,@sdLine
+syn match sdNetworkNextHopKey contained /^\s*Id\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkNextHopKey contained /^\s*Gateway\s*=\s*/ nextgroup=@sdIPAddress
+syn match sdNetworkNextHopKey contained /^\s*Family\s*=\s*/ nextgroup=sdIPFamily
+syn match sdNetworkNextHopKey contained /^\s*\%(OnLink\|Blackhole\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkNextHopKey contained /^\s*Group\s*=\s*/ nextgroup=sdNextHopGroupList
+" ID[:WEIGHT]
+syn match   sdNextHopGroup     contained /+\=0*[1-9]\d*\%(:+\=0*\%(25[0-6]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\)\)\=\S\@!/
+syn region  sdNextHopGroupList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNextHopGroup,@sdList
+
+syn region sdNetworkRouteBlock matchgroup=sdHeader start=/^\s*\[Route\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkRouteKey,@sdLine
+syn match sdNetworkRouteKey contained /^\s*Gateway\s*=\s*/ nextgroup=@sdIPAddress,sdGatewayFrom
+syn match sdNetworkRouteKey contained /^\s*GatewayOnLink\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkRouteKey contained /^\s*\%(Destination\|Source\)\s*=\s*/ nextgroup=@sdIPAddress,@sdIPPrefix
+syn match sdNetworkRouteKey contained /^\s*Metric\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkRouteKey contained /^\s*IPv6Preference\s*=\s*/ nextgroup=sdRouterPreference
+syn match sdNetworkRouteKey contained /^\s*Scope\s*=\s*/ nextgroup=sdRouteScope
+syn match sdNetworkRouteKey contained /^\s*PreferredSource\s*=\s*/ nextgroup=@sdIPAddress,sdBoolNo
+syn match sdNetworkRouteKey contained /^\s*Table\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkRouteKey contained /^\s*HopLimit\s*=\s*/ nextgroup=sdByteVal,sdZeroErr
+syn match sdNetworkRouteKey contained /^\s*Protocol\s*=\s*/ nextgroup=sdRouteProtocol
+syn match sdNetworkRouteKey contained /^\s*Type\s*=\s*/ nextgroup=sdRouteType
+syn match sdNetworkRouteKey contained /^\s*\%(InitialCongestionWindow\|InitialAdvertisedReceiveWindow\)\s*=\s*/ nextgroup=sdTCPWindow
+syn match sdNetworkRouteKey contained /^\s*\%(QuickAck\|FastOpenNoCookie\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkRouteKey contained /^\s*MTUBytes\s*=\s*/ nextgroup=@sdMTU
+syn match sdNetworkRouteKey contained /^\s*TCPAdvertisedMaximumSegmentSize\s*=\s*/ nextgroup=sdDatasize,sdZeroErr
+syn match sdNetworkRouteKey contained /^\s*TCPCongestionControlAlgorithm\s*=\s*/ nextgroup=sdString
+syn match sdNetworkRouteKey contained /^\s*TCPRetransmissionTimeoutSec\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkRouteKey contained /^\s*MultiPathRoute\s*=\s*/ nextgroup=sdMultiPathRoute,sdMultiPathDevice
+syn match sdNetworkRouteKey contained /^\s*NextHop\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+" Legacy (deprecated, accepted for compat)
+syn match sdNetworkRouteKey contained /^\s*GatewayOnlink\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkRouteKey contained /^\s*TTLPropagate\s*=\s*/ nextgroup=sdString
+
+syn case ignore
+syn keyword sdBoolNo           contained no n false f off
+syn case match
+syn match   sdBoolNo           contained /0\S\@!/
+" Source: src/network/networkd-route-nexthop.c — config_parse_gateway()
+syn keyword sdGatewayFrom      contained _dhcp4 _dhcp _ipv6ra
 " Source: src/network/networkd-route-util.c — route_scope_table[], route_protocol_table[], route_type_table[]
 syn keyword sdRouteScope       contained global site link host nowhere
 syn match   sdRouteScope       contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
+syn keyword sdRouteProtocol    contained kernel boot static
+syn match   sdRouteProtocol    contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
+syn keyword sdRouteType        contained unicast local broadcast anycast multicast blackhole unreachable prohibit throw nat xresolve
+" Source: src/libsystemd-network/sd-ndisc-router.c — ndisc_router_preference_table[]
+syn keyword sdRouterPreference contained low medium high
+" Source: src/network/networkd-util.c — config_parse_tcp_window()
+syn match   sdTCPWindow        contained /+\=0*\%(102[0-3]\|10[01]\d\|[1-9]\d\{,2}\)\S\@!/
+" [ADDRESS][@DEVICE] [WEIGHT]
+" Source: src/network/networkd-route-nexthop.c — config_parse_multipath_route()
+syn match   sdMultiPathRoute   contained /\%(\d\{1,3}\%(\.\d\{1,3}\)\{3}\|\x*:\x*:[0-9A-Fa-f:.]*\)\%(@\|\_s\)\@=/ nextgroup=sdMultiPathDevice,sdMultiPathWeight
+syn match   sdMultiPathDevice  contained /@[!-$&-.0-9;-~]\+/ nextgroup=sdMultiPathWeight
+syn match   sdMultiPathWeight  contained /\s\+0*\%(25[0-6]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\)\S\@!/
 
 " === 4. DHCP clients and router advertisements ===
 
@@ -185,6 +261,9 @@ hi def link sdNetworkKey             sdKey
 hi def link sdNetworkAddressKey      sdKey
 hi def link sdNetworkNeighborKey     sdKey
 hi def link sdNetworkAddressLabelKey sdKey
+hi def link sdNetworkRuleKey         sdKey
+hi def link sdNetworkNextHopKey      sdKey
+hi def link sdNetworkRouteKey        sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -208,7 +287,20 @@ hi def link sdIPv6PD             sdValue
 hi def link sdLifetime           sdValue
 hi def link sdDADFamily          sdValue
 hi def link sdNetNFTSet          sdValue
+hi def link sdFirewallMark       sdValue
+hi def link sdPrefixLength       sdValue
+hi def link sdRuleType           sdValue
+hi def link sdNextHopGroup       sdValue
+hi def link sdBoolNo             sdValue
+hi def link sdGatewayFrom        sdValue
 hi def link sdRouteScope         sdValue
+hi def link sdRouteProtocol      sdValue
+hi def link sdRouteType          sdValue
+hi def link sdRouterPreference   sdValue
+hi def link sdTCPWindow          sdValue
+hi def link sdMultiPathRoute     sdValue
+hi def link sdMultiPathDevice    sdValue
+hi def link sdMultiPathWeight    sdValue
 hi def link sdIPv6Token          sdValue
 
 " --- Symbol links ---
