@@ -84,8 +84,14 @@ syn match   sdOctal         contained /0*\o\{1,4}\S\@!/
 
 syn case match
 syn match sdPercent  contained /\d\+%/
-syn match sdDatasize contained /\d\+[KMGT]/
 
+" parse_size()
+let s:num = '\d\+\%(\.\d\+\)\=[0-9.]\@!'
+let s:size = s:num .. '\%(\s*[EPTGMKB]\%(\s*' .. s:num .. '\s*[EPTGMKB]\)*\%(\s*' .. s:num .. '\)\=\)\='
+syn case ignore
+exe 'syn match sdDatasize   contained /+\=' .. s:size .. '\S\@!/'
+
+syn case match
 " --- sdDuration, sdCalendar: see systemd.time(7) ---
 syn match sdDuration contained /\d\+/
 syn match sdDuration contained /\%(\d\+\s*\%(usec\|msec\|seconds\=\|minutes\=\|hours\=\|days\=\|weeks\=\|months\=\|years\=\|us\|ms\|sec\|min\|hr\|[smhdwMy]\)\s*\)\+/
@@ -605,7 +611,7 @@ syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket
 syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\)\s*=\s*/ nextgroup=sdFilepath
 syn match sdSocketKey contained /^\s*\%(SocketMode\|DirectoryMode\)\s*=\s*/ nextgroup=sdOctal
 syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|Priority\|IPTTL\|Mark\|KeepAliveProbes\|MessageQueueMaxMessages\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdUInt
-syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\)\s*=\s*/ nextgroup=sdDatasize,sdUInt
+syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\)\s*=\s*/ nextgroup=sdDatasize
 syn match sdSocketKey contained /^\s*\%(Accept\|FlushPending\|KeepAlive\|FreeBind\|Transparent\|Broadcast\|Writable\|NoDelay\|PassCredentials\|PassPIDFD\|PassSecurity\|PassPacketInfo\|AcceptFileDescriptors\|ReusePort\|RemoveOnStop\|SELinuxContextFromNet\|PassFileDescriptorsToExec\)\s*=\s*/ nextgroup=sdBool
 syn match sdSocketKey contained /^\s*\%(KeepAliveTimeSec\|KeepAliveIntervalSec\|DeferAcceptSec\|TimeoutSec\|TriggerLimitIntervalSec\|PollLimitIntervalSec\|DeferTriggerMaxSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdSocketKey contained /^\s*\%(TriggerLimitBurst\|PollLimitBurst\)\s*=\s*/ nextgroup=sdUInt

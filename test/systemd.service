@@ -31,6 +31,8 @@ UMask=22
 # error
 UMask=0999
 OOMScoreAdjust=+100
+MemoryMax=1.5G
+MemoryMax=1G 500M
 MemoryMax=infinity
 # error
 MemoryMax=1X
