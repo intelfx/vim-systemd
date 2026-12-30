@@ -35,6 +35,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdnetwork': 'systemd.network',
 	\ 'systemdnetdev': 'systemd.netdev',
 	\ 'systemdlink': 'systemd.link',
+	\ 'systemddnssd': 'systemd.dnssd',
 	\ 'systemdnspawn': 'systemd.nspawn',
 	\ 'systemdoomrule': 'oomd.conf',
 	\ 'systemdrepart': 'repart.d',

@@ -1,0 +1,30 @@
+# vim: ft=systemddnssd
+[Service]
+Name=%H foo bar
+# error
+Name=%h
+Type=_http._tcp
+Type=_a-1._udp
+# error
+Type=http._tcp
+# error
+Type=_123._tcp
+# error
+Type=_a--b._tcp
+# error
+Type=_a._sctp
+# error
+Type=_abcdefghijklmnop._tcp
+SubType=foo bar
+Port=80
+# error
+Port=0
+Priority=0
+# error
+Weight=65536
+TxtText=path=/ foo "a b=c d" 'x=y z' key= bar
+# error
+TxtText=a="b c" =x
+TxtData=foo=Zm9v bar foo= "foo=Zm9v"
+# error
+TxtData=foo=!

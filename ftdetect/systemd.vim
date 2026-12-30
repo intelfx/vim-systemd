@@ -23,6 +23,9 @@ au BufNewFile,BufRead *.network,*.network.d/*.conf,*/systemd/network/{.#*.networ
 au BufNewFile,BufRead *.netdev,*.netdev.d/*.conf,*/systemd/network/{.#*.netdev*,*.netdev.d/.#*} set filetype=systemdnetdev
 au BufNewFile,BufRead *.link,*.link.d/*.conf,*/systemd/network/{.#*.link*,*.link.d/.#*} set filetype=systemdlink
 
+" see systemd.dnssd(5), systemd.dns-delegate(5)
+au BufNewFile,BufRead *.dnssd,*.dnssd.d/*.conf set filetype=systemddnssd
+
 " === Other components ===
 
 " see systemd.nspawn(5)

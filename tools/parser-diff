@@ -645,6 +645,7 @@ DIRECTIVES = {
     'repart': ('systemdrepart', ['src/repart/repart.c']),
     'sysupdate': ('systemdsysupdate', ['src/sysupdate/sysupdate-transfer.c', 'src/sysupdate/sysupdate-feature.c',
                                        'src/sysupdate/sysupdate-component.c']),
+    'dnssd': ('systemddnssd', ['src/resolve/resolved-dnssd-gperf.gperf']),
     'oomrule': ('systemdoomrule', ['src/oom/oomd-conf.c:Rule']),
     'system.conf': ('systemdsystemconf', ['src/core/main.c']),
     'journald.conf': ('systemdjournaldconf', ['src/journal/journald-gperf.gperf']),
