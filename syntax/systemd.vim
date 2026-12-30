@@ -168,7 +168,12 @@ syn region sdUserList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 syn keyword sdUserGroup    contained @system
 
 " --- Resource limits ---
-syn match sdRlimit         contained /\<\%(\d\+\|infinity\)\>\%(:\%(\d\+\|infinity\)\)\=/
+" Source: src/basic/rlimit-util.c — rlimit_parse()
+exe 'syn match sdRlimit     contained /\%(infinity\|+\=' .. s:uint .. '\)\%(:\%(infinity\|+\=' .. s:uint .. '\)\)\=\S\@!/'
+exe 'syn match sdRlimitSize contained /\%(infinity\|+\=' .. s:size .. '\)\%(:\%(infinity\|+\=' .. s:size .. '\)\)\=\S\@!/'
+let s:time = '+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:units .. '\)\=\%(\s*' .. s:num .. '\%(\s*' .. s:units .. '\)\=\)*\)'
+exe 'syn match sdRlimitTime contained /' .. s:time .. '\%(:' .. s:time .. '\)\=\S\@!/'
+syn match   sdRlimitNice    contained /\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\%(:\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\)\=\S\@!/
 
 " --- Documentation URIs ---
 syn match sdDocUri         contained /\%(https\=:\/\/\|file:\|info:\|man:\)\S\+\s*/ nextgroup=sdDocUri
@@ -293,7 +298,10 @@ syn match sdExecKey contained /^\s*CPUAffinity\s*=\s*/ nextgroup=sdFormatted
 syn match sdExecKey contained /^\s*NUMAPolicy\s*=\s*/ nextgroup=sdNUMAPolicy
 syn match sdExecKey contained /^\s*NUMAMask\s*=\s*/ nextgroup=sdFormatted
 " --- Resource limits ---
-syn match sdExecKey contained /^\s*Limit\%(CPU\|FSIZE\|DATA\|STACK\|CORE\|RSS\|NOFILE\|AS\|NPROC\|MEMLOCK\|LOCKS\|SIGPENDING\|MSGQUEUE\|NICE\|RTPRIO\|RTTIME\)\s*=\s*/ nextgroup=sdRlimit
+syn match sdExecKey contained /^\s*Limit\%(NOFILE\|NPROC\|LOCKS\|SIGPENDING\|RTPRIO\)\s*=\s*/ nextgroup=sdRlimit
+syn match sdExecKey contained /^\s*Limit\%(FSIZE\|DATA\|STACK\|CORE\|RSS\|AS\|MEMLOCK\|MSGQUEUE\)\s*=\s*/ nextgroup=sdRlimitSize
+syn match sdExecKey contained /^\s*Limit\%(CPU\|RTTIME\)\s*=\s*/ nextgroup=sdRlimitTime
+syn match sdExecKey contained /^\s*LimitNICE\s*=\s*/ nextgroup=sdRlimitNice
 " --- Sandboxing: bool ---
 syn match sdExecKey contained /^\s*\%(DynamicUser\|RemoveIPC\|NoNewPrivileges\|RestrictRealtime\|RestrictSUIDSGID\|LockPersonality\|IgnoreSIGPIPE\|MemoryDenyWriteExecute\|RootEphemeral\|PrivateNetwork\|PrivateDevices\|PrivateIPC\|ProtectKernelTunables\|ProtectKernelModules\|ProtectKernelLogs\|ProtectClock\)\s*=\s*/ nextgroup=sdBool
 " --- Sandboxing: tristate (accepts bool values) ---
@@ -784,6 +792,9 @@ hi def link sdSyslogLevel       sdValue
 hi def link sdIOSchedClass      sdValue
 hi def link sdCPUSchedPol       sdValue
 hi def link sdRlimit            sdValue
+hi def link sdRlimitSize      sdValue
+hi def link sdRlimitTime      sdValue
+hi def link sdRlimitNice      sdValue
 hi def link sdCapName           sdValue
 hi def link sdDevPolicy         sdValue
 hi def link sdDevAllowPerm      sdValue

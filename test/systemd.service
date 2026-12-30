@@ -48,8 +48,11 @@ User=foo
 # error
 User=foo bar
 LimitNOFILE=1024:infinity
+LimitFSIZE=1K
 # error
 LimitNOFILE=1K
+LimitCPU=1h
+LimitNICE=+5
 SystemCallErrorNumber=EPERM
 CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
 DeviceAllow=char-tty rw
