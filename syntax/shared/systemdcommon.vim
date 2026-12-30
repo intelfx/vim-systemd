@@ -387,6 +387,8 @@ exe 'syn match sdPort        contained /+\=0*' .. s:port .. '\S\@!/'
 "   a name must not be a number, or one of the names used by the kernel in sysctls
 exe 'syn match sdIfname      contained /' .. s:notifname .. s:ifname .. s:end .. '/'
 exe 'syn match sdIfnameAlt   contained /' .. s:notifname .. '[!-$&-.0-9;-~]\+' .. s:end .. '/'
+" Source: src/basic/hostname-util.c — hostname_is_valid()
+syn match   sdHostname       contained /[A-Za-z0-9]\%([A-Za-z0-9-]*[A-Za-z0-9]\)\=\%(\.[A-Za-z0-9]\%([A-Za-z0-9-]*[A-Za-z0-9]\)\=\)*\S\@!/
 " Source: src/shared/dns-domain.c — dns_name_is_valid()
 syn match   sdDomain         contained /\%(\.\S\@!\|\%([^.[:space:]\\]\|\\\S\)\{1,63}\%(\.\%([^.[:space:]\\]\|\\\S\)\{1,63}\)*\.\=\)\S\@!/
 syn region  sdDomainList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDomain,@sdList
