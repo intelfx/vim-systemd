@@ -43,17 +43,20 @@ Use your favorite Vim plugin manager, or clone this repository into a package di
 If you copy the files manually, `syntax/shared/` is required as well, because it contains the
 definitions which are shared by all filetypes.
 
-## TODO
+## Development
 
-* Add missing directives?
-  (I haven't updated this since 2011. Pull requests welcome!)
-* Generate syntax from `/usr/lib/systemd/systemd --dump-config`
-  so it's always up-to-date
-    * Heck why doesn't [systemd] do that as part of its build?
-* Contribute script to [systemd] that generates `syntax/systemd.vim` for us
-* Retire to a life of leisure
-
-[systemd]: https://github.com/systemd/systemd/
+* `tools/syntax-errors` lists everything that is highlighted as an error in the given files.
+* `tools/syntax-dump` prints the names of the syntax groups in a file.
+* `tools/run-tests` checks the samples in `test/`. A line must be highlighted as an error if it
+  follows a `# error` comment, and must not be highlighted as an error otherwise.
+* `tools/parser-diff` compares the syntax definitions with the actual parsers. This requires a
+  systemd source tree with a build directory:
+  * `tools/parser-diff --directives ~/systemd all` compares the lists of directives. Start with
+    this when updating to a new version of systemd.
+  * `tools/parser-diff ~/systemd all` tries many different values with each directive.
+  * `tools/parser-diff --by-parser --strict --words '.*' ~/systemd unit` does the same with all
+    words from the source and the manual pages, to find values which were added. This takes
+    several minutes.
 
 ## License
 
