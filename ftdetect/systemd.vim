@@ -13,3 +13,9 @@ au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* se
 
 " services which are activated via D-Bus use the same extension
 au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
+
+" === Podman quadlets: see podman-systemd.unit(5) ===
+" These are unit files with additional sections. Their extensions overlap with
+" the ones above, so this needs to be the last item.
+
+au BufNewFile,BufRead */containers/systemd/*.{artifact,build,container,image,kube,network,pod,volume}{,.d/*.conf} set filetype=systemd
