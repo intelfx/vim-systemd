@@ -846,8 +846,11 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)
 syn match sdUnitKey contained /^\s*\%(\%(Condition\|Assert\)\%(KernelVersion\|Version\)\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=@sdVersion
 syn match sdUnitKey contained /^\s*ConditionFirmware\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFirmware,sdFirmwareArg,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Credential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Memory\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondMemoryOp,sdDatasize,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)CPUs\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondCPUsOp,sdUInt,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(MemoryPressure\|CPUPressure\|IOPressure\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondPressure,sdSpecifiers
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\|CPUFeature\|Environment\|OSRelease\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
@@ -855,6 +858,11 @@ syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " Source: src/shared/condition.c — condition_test_control_group_controller()
 syn keyword sdCgroupVer       contained v1 v2
 syn match   sdCondUpdateDir   contained /\/\%(etc\|var\)\/\=\S\@!/
+let s:op = '\%(<>\|[<>]=\=\|==\=\|!=\)'
+exe 'syn match sdCondMemoryOp contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdDatasize'
+exe 'syn match sdCondCPUsOp  contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdUInt'
+" Source: src/shared/condition.c — condition_test_psi()
+syn match   sdCondPressure    contained /\%([A-Za-z0-9:_.\\-]\+\.slice:\)\=\%(100\|\d\{1,2}\)\%(\.\d\{1,2}\)\=%\%(\/\s*\%(10sec\|1min\|5min\)\)\=\S\@!/
 syn keyword sdJobMode         contained fail lenient replace replace-irreversibly isolate flush ignore-dependencies ignore-requirements triggering restart-dependencies
 syn keyword sdEmergencyAction contained none exit exit-force reboot reboot-force reboot-immediate poweroff poweroff-force poweroff-immediate soft-reboot soft-reboot-force kexec kexec-force halt halt-force halt-immediate
 " Source: src/core/unit.h — CollectMode
@@ -1184,6 +1192,7 @@ hi def link sdDeferTrigger      sdValue
 hi def link sdArch              sdValue
 hi def link sdArchNative      sdValue
 hi def link sdUserGroup         sdValue
+hi def link sdCondPressure      sdValue
 hi def link sdSystemCallGroup   sdValue
 hi def link sdSystemCallName    sdValue
 hi def link sdSyscallErrnoNum sdValue
