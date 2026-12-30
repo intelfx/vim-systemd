@@ -1,8 +1,8 @@
 " Filename:     systemd.vim
 " Purpose:      Vim syntax file
-" Language:     systemd unit files
+" Language:     systemd unit files, see systemd.syntax(7)
 " Maintainer:   Will Woods <wwoods@redhat.com>
-" Last Change:  Sep 15, 2011
+" Last Change:  systemd v263
 
 if exists("b:current_syntax") && !exists("g:syntax_debug")
   finish
