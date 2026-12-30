@@ -418,10 +418,14 @@ syn match sdExecKey contained /^\s*SetCredential\s*=\s*/ nextgroup=sdSetCredenti
 syn match sdExecKey contained /^\s*SetCredentialEncrypted\s*=\s*/ nextgroup=sdSetCredentialEncID
 syn match sdExecKey contained /^\s*\%(LoadCredential\|LoadCredentialEncrypted\)\s*=\s*/ nextgroup=sdLoadCredentialID,sdCredentialName
 syn match sdExecKey contained /^\s*ImportCredential\s*=\s*/ nextgroup=sdImportCredential
+" --- Root image / mount / extension ---
+syn match sdExecKey contained /^\s*RootHash\s*=\s*/ nextgroup=sdRootHash,sdFilepath
+syn match sdExecKey contained /^\s*RootHashSignature\s*=\s*/ nextgroup=sdRootHashSig,sdFilepath
+syn match sdExecKey contained /^\s*RootImageOptions\s*=\s*/ nextgroup=sdImageOptList
 " --- Root image / mount / extension (complex compound syntax, free-form) ---
-syn match sdExecKey contained /^\s*\%(RootImageOptions\|RootHash\|RootHashSignature\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=sdString
-syn match sdExecKey contained /^\s*\%(MountImages\|ExtensionImages\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*MountImages\s*=\s*/ nextgroup=sdMountImageList
+syn match sdExecKey contained /^\s*ExtensionImages\s*=\s*/ nextgroup=sdExtensionImageList
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
 syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdBindPathList
 syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdTmpfsList
@@ -489,6 +493,18 @@ syn match   sdBindFlag       contained /:[^:]*:\zs\%(no\)\=rbind\%("\|\_s\)\@=/
 syn region  sdBindPathList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBindPath,@sdList
 exe 'syn match sdTmpfs       contained /' .. s:abspart .. '\%(:\S*\)\=' .. s:end .. '/ contains=@sdFormat,sdColon,sdDotDotErr'
 syn region  sdTmpfsList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdTmpfs,@sdList
+" Source: src/shared/gpt.c — partition_designator_table[]
+let s:partition = '\%(root\%(-verity\%(-sig\)\=\)\=\|usr\%(-verity\%(-sig\)\=\)\=\|home\|srv\|esp\|xbootldr\|swap\|tmp\|var\)'
+let s:mountopts = '\%(\%(:' .. s:partition .. ':[^:[:space:]]*\)\+\|:[^:[:space:]]*\)\='
+exe 'syn match sdMountImage  contained /-\=' .. s:abspart .. ':' .. s:abspart .. s:mountopts .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdColon,sdImagePartition,sdDotDotErr'
+syn region  sdMountImageList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdMountImage,@sdList
+exe 'syn match sdExtensionImage  contained /-\=' .. s:abspart .. s:mountopts .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdColon,sdImagePartition,sdDotDotErr'
+syn region  sdExtensionImageList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExtensionImage,@sdList
+exe 'syn match sdImageOpt    contained /\%(\%(' .. s:partition .. '\)\=:\)\=[^:[:space:]]*' .. s:end .. '/ contains=@sdFormat,sdColon,sdImagePartition'
+syn region  sdImageOptList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdImageOpt,@sdList
+exe 'syn match sdImagePartition contained /\%(^\|[:=[:space:]]\)\@1<=' .. s:partition .. ':\@=/'
+syn match   sdRootHash       contained /\%(\x\x\)\{16,}\S\@!/
+syn match   sdRootHashSig    contained /base64:[A-Za-z0-9+/[:space:]]\+=\{,2}\S\@!/
 " ExecSearchPath=: colon-separated list of absolute paths
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
 exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
@@ -914,6 +930,7 @@ hi def link sdSliceName         sdUnitName
 hi def link sdServiceUnit       sdUnitName
 hi def link sdSocketUnit        sdUnitName
 hi def link sdLogField          sdEnvDef
+hi def link sdImagePartition    Identifier
 hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
@@ -950,6 +967,8 @@ hi def link sdScopeKey          sdKey
 hi def link sdHomeDir           sdValue
 hi def link sdExecDirFlag       sdValue
 hi def link sdBindFlag          sdValue
+hi def link sdRootHash          sdValue
+hi def link sdRootHashSig       sdValue
 
 " --- Value links ---
 hi def link sdInt               sdValue
