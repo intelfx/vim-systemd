@@ -170,8 +170,13 @@ exe 'syn match sdFileItem   contained /' .. s:pathword .. s:end .. '/ contains=@
 syn region  sdFileList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFileItem,@sdList
 
 " --- Unit names ---
-syn match sdUnitName       contained /\S\+\.\(automount\|mount\|swap\|socket\|service\|target\|path\|timer\|device\|slice\|scope\)\S\@!/ contains=@sdFormat
-syn match sdUnit           contained /\S\+/ contains=sdUnitName,sdErr
+" Source: src/basic/unit-name.c — unit_name_is_valid()
+let s:unitchar = '\%([A-Za-z0-9:_.\\-]\|%[%A-Za-z]\)'
+let s:unitname = s:unitchar .. '\+\%(@\%(' .. s:unitchar .. '\|@\)*\)\='
+exe 'syn match sdUnitName   contained /' .. s:unitname .. '\.\%(service\|socket\|target\|device\|mount\|automount\|swap\|timer\|path\|slice\|scope\)' .. s:end .. '/ contains=@sdFormat'
+" the suffix may be a part of a specifier
+exe 'syn match sdUnitName   contained /\%(' .. s:unitchar .. '\|@\)*%[nNiIjJpP]\%(' .. s:unitchar .. '\|@\)*' .. s:end .. '/ contains=@sdFormat'
+
 syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
@@ -547,7 +552,8 @@ syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdString
 syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdUInt
 
 " --- Resource control value types ---
-syn match sdSliceName contained /\S\+\.slice\S\@!/ contains=@sdFormat,sdUnitName
+exe 'syn match sdSliceName  contained /\%([A-Za-z0-9:_.\\-]\|%\a\)\+\.slice' .. s:end .. '/ contains=@sdFormat'
+syn match   sdSliceName     contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 
 syn match   sdDevAllow      contained /\%(\/dev\/\|char-\|block-\)\S\+\s\+/ nextgroup=sdDevAllowPerm
 syn match   sdDevAllowPerm  contained /\S\+/ contains=sdDevAllowErr
@@ -625,7 +631,7 @@ syn region sdInstallBlock matchgroup=sdHeader start=/^\s*\[Install\]\s*$/ end=/^
 syn match sdInstallKey contained /^\s*\%(WantedBy\|RequiredBy\|UpheldBy\|Alias\|Also\)\s*=\s*/ nextgroup=sdUnitList
 syn match sdInstallKey contained /^\s*DefaultInstance\s*=\s*/ nextgroup=sdInstance
 " sdInstance: valid instance names are [A-Za-z0-9@:._\\-]+
-syn match sdInstance   contained /[A-Za-z0-9@:._\\-]\+/ contains=@sdFormat
+syn match sdInstance   contained /\%([A-Za-z0-9@:._\\-]\|%[%A-Za-z]\)\+\S\@!/ contains=@sdFormat
 
 " --- [Service] ---
 syn region sdServiceBlock matchgroup=sdHeader start=/^\s*\[Service\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdServiceKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
@@ -637,7 +643,7 @@ syn match sdServiceKey contained /^\s*\%(RemainAfterExit\|GuessMainPID\|Permissi
 syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdPIDFile
 syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdFormatted
 syn match sdServiceKey contained /^\s*NotifyAccess\s*=\s*/ nextgroup=sdNotifyType
-syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdUnitList
+syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdSocketUnitList
 syn match sdServiceKey contained /^\s*\%(RestartSec\|WatchdogSec\|RuntimeMaxSec\|RuntimeRandomizedExtraSec\|RestartMaxDelaySec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdServiceKey contained /^\s*Timeout\%(Sec\|StartSec\|StopSec\|AbortSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdServiceKey contained /^\s*\%(TimeoutStartFailureMode\|TimeoutStopFailureMode\)\s*=\s*/ nextgroup=sdTimeoutMode
@@ -672,6 +678,9 @@ syn keyword sdTimeoutMode  contained terminate abort kill
 syn keyword sdOOMPolicy    contained continue stop kill
 " Source: src/core/service.c — service_refresh_on_reload_table[]
 syn keyword sdRefreshOnReload contained extensions credentials
+exe 'syn match sdSocketUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+\.socket' .. s:end .. '/ contains=@sdFormat'
+syn match   sdSocketUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
+syn region  sdSocketUnitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSocketUnit,@sdList
 " relative paths are allowed
 syn region  sdPIDFile       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdDotDotErr,@sdCont
 
@@ -687,7 +696,7 @@ syn match sdSocketKey contained /^\s*\%(Accept\|FlushPending\|KeepAlive\|FreeBin
 syn match sdSocketKey contained /^\s*\%(KeepAliveTimeSec\|KeepAliveIntervalSec\|DeferAcceptSec\|TimeoutSec\|TriggerLimitIntervalSec\|PollLimitIntervalSec\|DeferTriggerMaxSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdSocketKey contained /^\s*\%(TriggerLimitBurst\|PollLimitBurst\)\s*=\s*/ nextgroup=sdUInt
 syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/ nextgroup=sdFormatted
-syn match sdSocketKey contained /^\s*Service\s*=\s*/ nextgroup=sdUnit
+syn match sdSocketKey contained /^\s*Service\s*=\s*/ nextgroup=sdServiceUnit
 syn match sdSocketKey contained /^\s*BindIPv6Only\s*=\s*/ nextgroup=sdBindIPv6
 syn match sdSocketKey contained /^\s*IPTOS\s*=\s*/ nextgroup=sdIPTOS,sdByteVal
 syn match sdSocketKey contained /^\s*TCPCongestion\s*=\s*/ nextgroup=sdTCPCongest
@@ -701,6 +710,9 @@ syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdForm
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
 
 " --- [Socket] value types ---
+exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.service' .. s:end .. '/ contains=@sdFormat'
+syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
+
 syn keyword sdBindIPv6   contained default both ipv6-only
 syn keyword sdIPTOS      contained low-delay throughput reliability low-cost
 syn keyword sdTCPCongest contained westwood veno cubic lp
@@ -717,7 +729,7 @@ syn match sdTimerKey contained /^\s*On\%(Active\|Boot\|Startup\|UnitActive\|Unit
 syn match sdTimerKey contained /^\s*\%(AccuracySec\|RandomizedDelaySec\|RandomizedOffsetSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdTimerKey contained /^\s*\%(Persistent\|WakeSystem\|RemainAfterElapse\|FixedRandomDelay\|DeferReactivation\|OnClockChange\|OnTimezoneChange\)\s*=\s*/ nextgroup=sdBool
 syn match sdTimerKey contained /^\s*OnCalendar\s*=\s*/ nextgroup=@sdCalendar,sdSpecifiers
-syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
+syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitName
 
 " --- [Automount] ---
 syn region sdAutoMountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey,@sdLine
@@ -751,7 +763,7 @@ syn region sdPathBlock matchgroup=sdHeader start=/^\s*\[Path\]\s*$/ end=/^\s*\[/
 syn match sdPathKey contained /^\s*\%(PathExists\|PathExistsGlob\|PathChanged\|PathModified\|DirectoryNotEmpty\)\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdPathKey contained /^\s*MakeDirectory\s*=\s*/ nextgroup=sdBool
 syn match sdPathKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
-syn match sdPathKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
+syn match sdPathKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitName
 syn match sdPathKey contained /^\s*TriggerLimitIntervalSec\s*=\s*/ nextgroup=sdDuration
 syn match sdPathKey contained /^\s*TriggerLimitBurst\s*=\s*/ nextgroup=sdUInt
 
@@ -773,6 +785,9 @@ hi def link sdTodo          Todo
 hi def link sdHeader        Type
 hi def link sdZeroErr         Error
 hi def link sdEnvArg        PreProc
+hi def link sdSliceName         sdUnitName
+hi def link sdServiceUnit       sdUnitName
+hi def link sdSocketUnit        sdUnitName
 hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
