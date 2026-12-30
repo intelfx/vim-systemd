@@ -202,6 +202,9 @@ let s:cpu = '+\=0*\%(819[01]\|81[0-8]\d\|80\d\d\|[1-7]\d\{3}\|\d\{1,3}\)'
 let s:cpus = s:cpu .. '\%(-' .. s:cpu .. '\)\='
 exe 'syn match sdCPUSet     contained /' .. s:cpus .. '\%([,[:space:]]\+' .. s:cpus .. '\)*,*\S\@!/'
 
+" --- Hashes and identifiers ---
+syn match   sdBase64        contained /[A-Za-z0-9+/_-]\+=\{,2}\S\@!/
+
 " --- Documentation URIs ---
 " Source: src/basic/web-util.c — documentation_url_is_valid()
 syn match   sdDocUri        contained /\%(https\=:\/\/\|file:\/\|info:\|man:\)[^[:space:]\\]\+/
@@ -385,9 +388,10 @@ syn match sdExecKey contained /^\s*\%(AppArmorProfile\|SmackProcessLabel\)\s*=\s
 " --- Sandboxing: BPF (free-form, values auto-generated from kernel headers) ---
 syn match sdExecKey contained /^\s*\%(BPFDelegateCommands\|BPFDelegateMaps\|BPFDelegatePrograms\|BPFDelegateAttachments\)\s*=\s*/ nextgroup=sdString
 " --- Stdio ---
-syn match sdExecKey contained /^\s*StandardInput\s*=\s*/ nextgroup=sdStdin
-syn match sdExecKey contained /^\s*Standard\%(Output\|Error\)\s*=\s*/ nextgroup=sdStdout
-syn match sdExecKey contained /^\s*\%(StandardInputText\|StandardInputData\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*StandardInput\s*=\s*/ nextgroup=sdStdin,sdStdioFile,sdStdioFD
+syn match sdExecKey contained /^\s*Standard\%(Output\|Error\)\s*=\s*/ nextgroup=sdStdout,sdStdioFile,sdStdoutFile,sdStdioFD
+syn match sdExecKey contained /^\s*StandardInputText\s*=\s*/ nextgroup=sdStdinText
+syn match sdExecKey contained /^\s*StandardInputData\s*=\s*/ nextgroup=sdStdinData
 " --- TTY ---
 syn match sdExecKey contained /^\s*\%(TTYReset\|TTYVHangup\|TTYVTDisallocate\)\s*=\s*/ nextgroup=sdBool
 syn match sdExecKey contained /^\s*\%(TTYRows\|TTYColumns\)\s*=\s*/ nextgroup=sdUInt
@@ -474,11 +478,18 @@ exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ co
 syn region  sdColonPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdColonPathErr,sdColonPath,sdColon,@sdCont
 " both names and assignments
 syn region  sdEnvUnsetList  contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdEnvName,sdEnvDef,sdEnvQuoted,@sdList
-syn keyword sdStdin         contained null tty tty-force tty-fail socket data
-syn match   sdStdin         contained /\%(fd\|file\):\S\+/
-syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=/
-syn match   sdStdout        contained /\%(fd\|file\|append\|truncate\):\S\+/
-syn keyword sdStdout        contained inherit null tty socket
+
+" Source: src/core/execute.c — exec_input_table[]
+syn keyword sdStdin         contained null tty tty-force tty-fail tty-graceful socket data broker broker-log
+" Source: src/core/execute.c — exec_output_table[]
+"   'syslog' is an obsolete alias of 'journal'
+syn keyword sdStdout        contained inherit null tty socket broker broker-log
+syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=\S\@!/
+syn match   sdStdioFD       contained /fd\%(:[^:[:space:]]*\)\=\S\@!/ contains=@sdFormat
+syn match   sdStdioFile     contained /file:/ nextgroup=sdFilepathFmt
+syn match   sdStdoutFile    contained /\%(append\|truncate\):/ nextgroup=sdFilepathFmt
+syn region  sdStdinText     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdStdinData     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBase64,@sdList
 
 " see syslog(3)
 " Source: src/basic/syslog-util.c — log_facility_unshifted_table[], log_level_table[]
@@ -941,6 +952,9 @@ hi def link sdIPTOS             sdValue
 hi def link sdTCPCongest        sdValue
 hi def link sdStdin             sdValue
 hi def link sdStdout            sdValue
+hi def link sdStdioFD           sdValue
+hi def link sdStdioFile         sdValue
+hi def link sdStdoutFile        sdValue
 hi def link sdNice              sdValue
 hi def link sdSyslogFacil       sdValue
 hi def link sdSyslogLevel       sdValue
@@ -952,6 +966,7 @@ hi def link sdRlimitSize      sdValue
 hi def link sdRlimitTime      sdValue
 hi def link sdRlimitNice      sdValue
 hi def link sdCPUSet          sdValue
+hi def link sdBase64          sdValue
 hi def link sdCapName           sdValue
 hi def link sdDevPolicy         sdValue
 hi def link sdWeight            sdValue

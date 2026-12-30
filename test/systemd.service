@@ -78,6 +78,7 @@ CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
 RefreshOnReload=~extensions credentials
 DeviceAllow=char-tty rw
 StandardInput=fd:foo
+StandardInput=tty-graceful
 # error
 StandardOutput=tty-graceful
 StandardOutput=append:/var/log/foo
