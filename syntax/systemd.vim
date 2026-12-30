@@ -195,7 +195,9 @@ exe 'syn match sdRlimitTime contained /' .. s:time .. '\%(:' .. s:time .. '\)\=\
 syn match   sdRlimitNice    contained /\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\%(:\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\)\=\S\@!/
 
 " --- Documentation URIs ---
-syn match sdDocUri         contained /\%(https\=:\/\/\|file:\|info:\|man:\)\S\+\s*/ nextgroup=sdDocUri
+" Source: src/basic/web-util.c — documentation_url_is_valid()
+syn match   sdDocUri        contained /\%(https\=:\/\/\|file:\/\|info:\|man:\)[^[:space:]\\]\+/
+syn region  sdDocUriList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDocUri,@sdList
 
 " === 3. Common flag types ===
 
@@ -584,7 +586,7 @@ syn match   sdIOLimit         contained /\/\S\+\s\+/ nextgroup=sdDatasize,sdInfi
 " see systemd.unit(5)
 syn region sdUnitBlock matchgroup=sdHeader start=/^\s*\[Unit\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdUnitKey,@sdLine
 syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
-syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUri
+syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUriList
 syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
 syn match sdUnitKey contained /^\s*\%(OnFailureIsolate\|IgnoreOnIsolate\|IgnoreOnSnapshot\|StopWhenUnneeded\|RefuseManualStart\|RefuseManualStop\|AllowIsolate\|DefaultDependencies\|SurviveFinalKillSignal\)\s*=\s*/ nextgroup=sdBool
