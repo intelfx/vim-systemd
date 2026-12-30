@@ -360,8 +360,14 @@ exe 'syn match sdOSReleaseKey contained /["' .. "'" .. ']\h\w*' .. s:op .. '\S\@
 syn match   sdOSReleaseVal    contained /\S\+/ contains=@sdFormat,sdContinue
 syn match   sdOSReleaseQuoted contained /[^"']*["']/ contains=@sdFormat
 syn region  sdCondOSRelease   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdOSReleaseKey,@sdList
+" [TAG] PERCENTAGE
+" Source: src/shared/condition.c — condition_test_fraction()
+syn match   sdCondFractionTag contained /\S\+\s\+/ nextgroup=sdPermyriad
 " Source: src/shared/creds-util.c — credential_name_valid(), credential_glob_valid()
 syn match   sdCredentialName contained /[^/:[:space:]]\%([^/:]*[^/:[:space:]]\)\=\S\@!/ contains=@sdFormat
+" Source: src/shared/object-tags.c — object_tag_is_valid()
+syn match   sdTag            contained /\%([A-Za-z0-9]\|%\a\)\%(\%([A-Za-z0-9.-]\|%\a\)*\%([A-Za-z0-9]\|%\a\)\)\=\%(=\%([A-Za-z0-9.=-]\|%\a\)*\)\=\S\@!/ contains=@sdFormat
+syn region  sdTagList        contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdTag,@sdList
 
 " --- Image policies: see systemd.image-policy(7) ---
 " Source: src/shared/gpt.c — partition_designator_table[]
@@ -845,6 +851,7 @@ syn region sdUnitBlock matchgroup=sdHeader start=/^\s*\[Unit\]\s*$/ end=/^\s*\[/
 syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
 syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUriList
 syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepathFmt
+syn match sdUnitKey contained /^\s*Tags\s*=\s*/ nextgroup=sdTagList
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
 syn match sdUnitKey contained /^\s*\%(OnFailureIsolate\|IgnoreOnIsolate\|StopWhenUnneeded\|RefuseManualStart\|RefuseManualStop\|AllowIsolate\|DefaultDependencies\|SurviveFinalKillSignal\)\s*=\s*/ nextgroup=sdBool
 syn match sdUnitKey contained /^\s*\%(OnSuccess\|OnFailure\)JobMode\s*=\s*/ nextgroup=sdJobMode
@@ -879,10 +886,11 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Memory\s*=\s*|\=\s*!\=\
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)CPUs\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondCPUsOp,sdUInt,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)OSRelease\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondOSRelease
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(MemoryPressure\|CPUPressure\|IOPressure\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondPressure,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Fraction\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondFractionTag,sdPermyriad,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Environment\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondEnvironment,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(CPUFeature\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondWord,sdSpecifiers
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\|MachineTag\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell

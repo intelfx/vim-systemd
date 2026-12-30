@@ -13,6 +13,7 @@ Desciption=typo
 # error
 no assignment
 X-Foo=bar
+Tags=foo bar
 RequiresMountsFor=/foo "/foo bar"
 ConditionVirtualization=!vm
 ConditionVirtualization=|private-users
@@ -22,8 +23,12 @@ ConditionUser=!root
 ConditionControlGroupController=!cpu
 ConditionACPower=!true
 ConditionFirstBoot=!no
+ConditionFraction=foo 50%
+ConditionFraction=!0.5%
 # error
 ConditionFraction=foo:50%
+ConditionMachineTag=foo
+AssertMachineTag=!foo
 
 [X-Foo]
 foo bar
