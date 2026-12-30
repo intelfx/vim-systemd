@@ -29,6 +29,8 @@ RemainAfterExit=n
 # error
 RemainAfterExit=maybe
 ExecStart=/bin/foo --bar
+# error
+ExecStopPre=/bin/foo
 UMask=22
 # error
 UMask=0999
@@ -92,9 +94,13 @@ SocketMode=0666
 # error
 XAttrEntryPoint=foo
 ExecStartPre=/bin/foo
+# error
+ExecStart=/bin/foo
 
 [Mount]
 Where=/foo
+# error
+ExecStart=/bin/foo
 
 [Slice]
 

@@ -293,7 +293,8 @@ syn match   sdZeroErr       contained /+\=0\+[KMGTPEB]\=\S\@!/
 " see systemd.exec(5)
 
 " --- Exec commands ---
-syn match sdExecKey contained /^\s*Exec\%(Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Pre\|Post\)\=\|Condition\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
+syn match sdServiceKey contained /^\s*Exec\%(Condition\|Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Post\)\=\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
+syn match sdSocketKey contained /^\s*Exec\%(Start\|Stop\)\%(Pre\|Post\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
 " --- Paths ---
 syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt,sdHomeDir
 syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepathFmt
