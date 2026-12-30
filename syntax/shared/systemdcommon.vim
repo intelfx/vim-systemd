@@ -89,6 +89,7 @@ syn region  sdFormatted     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 " free-form values, but quotes and backslashes, or non-ASCII characters, are not allowed
 " Source: src/shared/conf-parser.c — config_parse_string(), CONFIG_PARSE_STRING_SAFE, CONFIG_PARSE_STRING_ASCII
 syn match   sdSafeString     contained /[^"'\\]\+$/
+syn match   sdSafeAscii      contained /[^"'\\[:cntrl:]\x80-\U10ffff]\+$/
 
 " parse_boolean()
 syn case ignore

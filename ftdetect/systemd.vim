@@ -22,6 +22,8 @@ au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >
 au BufNewFile,BufRead *.nspawn,*.nspawn.d/*.conf set filetype=systemdnspawn
 " see oomd.conf(5)
 au BufNewFile,BufRead *.oomrule,*.oomrule.d/*.conf set filetype=systemdoomrule
+" see repart.d(5), *.repart directories are used by mkosi(1)
+au BufNewFile,BufRead */{,*.}repart.d/{,*.conf.d/}*.conf,*.repart/{,*.conf.d/}*.conf set filetype=systemdrepart
 
 " === Global configuration ===
 

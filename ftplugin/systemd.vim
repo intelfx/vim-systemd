@@ -34,6 +34,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemd': 'systemd.unit',
 	\ 'systemdnspawn': 'systemd.nspawn',
 	\ 'systemdoomrule': 'oomd.conf',
+	\ 'systemdrepart': 'repart.d',
 	\ 'systemdsystemconf': 'systemd-system.conf',
 	\ 'systemdcoredumpconf': 'coredump.conf',
 	\ 'systemdhomedconf': 'homed.conf',
