@@ -514,6 +514,7 @@ DIRECTIVES = {
     'pstore.conf': ('systemdpstoreconf', ['src/pstore/pstore.c']),
     'journal-remote.conf': ('systemdjournalremoteconf', ['src/journal-remote/journal-remote-main.c']),
     'journal-upload.conf': ('systemdjournaluploadconf', ['src/journal-remote/journal-upload.c']),
+    'report-geoip.conf': ('systemdreportgeoipconf', ['src/report/report-geoip.c']),
 }
 
 # Log messages which do not mean that the value was rejected

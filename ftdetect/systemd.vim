@@ -27,6 +27,7 @@ au BufNewFile,BufRead */systemd/journald{,@*}.conf{,.d/*.conf} set filetype=syst
 au BufNewFile,BufRead */systemd/logind.conf{,.d/*.conf} set filetype=systemdlogindconf
 au BufNewFile,BufRead */systemd/oomd.conf{,.d/*.conf} set filetype=systemdoomdconf
 au BufNewFile,BufRead */systemd/pstore.conf{,.d/*.conf} set filetype=systemdpstoreconf
+au BufNewFile,BufRead */systemd/report-geoip.conf{,.d/*.conf} set filetype=systemdreportgeoipconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with

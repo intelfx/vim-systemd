@@ -41,6 +41,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdlogindconf': 'logind.conf',
 	\ 'systemdoomdconf': 'oomd.conf',
 	\ 'systemdpstoreconf': 'pstore.conf',
+	\ 'systemdreportgeoipconf': 'report-geoip.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',
