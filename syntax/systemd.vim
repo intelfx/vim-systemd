@@ -515,7 +515,7 @@ syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathL
 " --- UMask ---
 syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal
 " --- Durations ---
-syn match sdExecKey contained /^\s*\%(TimeoutSec\|TimeoutCleanSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdExecKey contained /^\s*TimeoutCleanSec\s*=\s*/ nextgroup=sdDuration
 " --- Legacy (deprecated, accepted for compat) ---
 syn match sdExecKey contained /^\s*Capabilities\s*=\s*/ nextgroup=sdString
 
@@ -1012,15 +1012,16 @@ syn match sdTimerKey contained /^\s*OnCalendar\s*=\s*/ nextgroup=@sdCalendar,sdS
 syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitName
 
 " --- [Automount] ---
-syn region sdAutoMountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey,@sdLine
-
+syn region sdAutomountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey,@sdLine
 syn match sdAutomountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepathFmt
+
 syn match sdAutomountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdAutomountKey contained /^\s*ExtraOptions\s*=\s*/ nextgroup=sdFormatted
 syn match sdAutomountKey contained /^\s*TimeoutIdleSec\s*=\s*/ nextgroup=sdDuration
 
 " --- [Mount] ---
-syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdMountKey,sdAutomountKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
+syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdMountKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
+
 syn match sdMountKey contained /^\s*\%(SloppyOptions\|LazyUnmount\|ForceUnmount\|ReadWriteOnly\)\s*=\s*/ nextgroup=sdBool
 " sources are not necessarily paths, e.g. 'UUID=...', 'tmpfs', or 'host:/export'
 syn match sdMountKey contained /^\s*\%(What\|Type\|Options\)\s*=\s*/ nextgroup=sdFormatted
@@ -1047,8 +1048,7 @@ syn match sdPathKey contained /^\s*TriggerLimitIntervalSec\s*=\s*/ nextgroup=sdD
 syn match sdPathKey contained /^\s*TriggerLimitBurst\s*=\s*/ nextgroup=sdUInt
 
 " --- [Slice] ---
-syn region sdSliceBlock matchgroup=sdHeader start=/^\s*\[Slice\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSliceKey,sdResCtlKey,sdKillKey,@sdLine
-
+syn region sdSliceBlock matchgroup=sdHeader start=/^\s*\[Slice\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSliceKey,sdResCtlKey,@sdLine
 syn match sdSliceKey contained /^\s*\%(ConcurrencySoftMax\|ConcurrencyHardMax\)\s*=\s*/ nextgroup=sdUInt,sdInfinity
 
 " --- [Scope] ---
