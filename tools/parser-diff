@@ -384,11 +384,75 @@ prefix:netdev:foo:bar
 cgroup:foo:foo:bar
 '''
 
+# Additional values for specific formats
+POOL_REPART = r'''
+null
+root
+root2
+root-secondary
+root-secondary-verity
+root-vty2
+root-verity-sig
+root-x86-64
+root-x86_64-verity
+usr-arm64-vsig
+usr-foo
+root-verity2-sig
+esp
+linux-generic
+0123456789012345678901234567890123456789
+%T/foo
+%h/foo
+%Z
+512
+3000
+1K
+2K
+0.5K
+key-file+tpm2
+key-file
+argon2id
+hmac-sha256
+signature
+inline
+best
+/foo:/bar:fsverity=copy
+/foo:/bar:fsverity=foo
+/foo:/bar:
+/foo bar:/bar
+/foo\:bar:/bar
+/foo:bar
+/foo:/bar /bar:/baz
+/foo:ro
+/foo:ro,nodatacow /bar
+/foo:rw
+systemd-tpm2
+mytype
+mytype:data:e30=
+mytype:foo:e30=
+mytype:data:
+vol
+vol:/key
+vol:/key:luks:fixate-volume-key
+vol::luks
+vol:/key:luks:foo
+7
+24
+7+11
+7+11:sha256
+platform-code+7:sha256=0000000000000000000000000000000000000000000000000000000000000000
+7:md4
+/var:subvol=foo
+'''
+EXTRA = {
+    'repart': POOL_REPART,
+}
 
-def pool():
-    """Return the values to test"""
+
+def pool(name):
+    """Return the values to test for a format"""
     seen = {}
-    for line in POOL.split('\n'):
+    for line in (POOL + EXTRA.get(name, '')).split('\n'):
         if line:
             seen.setdefault(line)
     return list(seen)
@@ -504,6 +568,11 @@ FORMATS = {
         'systemdnspawn', '.nspawn', 'src/nspawn/nspawn-gperf.gperf',
         oracle_lines(['fuzz-nspawn-settings', '{path}'], FUZZ),
     ),
+    'repart': (
+        'systemdrepart', '.conf', 'src/repart/repart.c',
+        oracle_lines(['systemd-repart', '--dry-run=yes', '--offline=yes', '--empty=create', '--size=1G',
+                      '--definitions={dir}', '{dir}/image'], FILE),
+    ),
 }
 
 # Formats for which there is no tool to parse a single file, only the directives can be compared
@@ -566,6 +635,11 @@ KNOWN_STRICT = [
     (r'.*', r'010', 'octal numbers'),
     (r'config_parse_bind', r'.*', 'mount options are only validated when the container is started'),
     (r'Scope\..*', r'.*', 'scope units cannot be loaded from files'),
+    (r'repart: Partition\.(SplitName|ManifestName)', r'.*%.*', 'specifiers are only validated when the name is used'),
+    (r'config_parse_make_symlinks', r'.*:.*:.*', 'degenerate values'),
+    (r'config_parse_mountpoint', r'.*:.*:', 'degenerate values'),
+    (r'config_parse_tpm2_pcrs', r'::1?', 'degenerate values'),
+    (r'config_parse_(block|fs_sector)_size', r'[\d.]+[KT]?', 'unusual spellings of a power of two'),
 ]
 KNOWN_LAX = [
     (r'Exec\.(Boot|ProcessTwo)', r'no|False|off|0', 'conflicts with the other directive'),
@@ -577,11 +651,16 @@ KNOWN_LAX = [
     (r'config_parse_exec_input_data|config_parse_set_credential', r'.*', 'the length of Base64 data is not validated'),
     (r'config_parse_(luo_sessions|syscall_filter|syscall_log)', r'.*', 'rejected for reasons unrelated to the syntax'),
     (r'config_parse_ip_filter_bpf_progs', r'.*', 'not supported by the host'),
+    (r'repart: .*', r'\d{20,}', 'the range is not validated'),
+    (r'repart: .*', r'.*%A.*', 'the value depends on the specifier'),
+    (r'config_parse_volume_label', r'.{48,}', 'the length is not validated'),
+    (r'config_parse_key_file', r'/.*', 'the file does not exist'),
+    (r'config_parse_tpm2_pcrs', r'.*:sha256', 'all PCRs need to use the same hash algorithm'),
     (r'config_parse_(encrypted_volume|mountpoint|strv)', r'.*"\w+', 'unbalanced quotes are not detected'),
 ]
 
-# Formats which do not limit the number of items in a list
-NO_RESET = ('unit',)
+# Formats which do not limit the number of items in a list, or which do not accept empty values
+NO_RESET = ('unit', 'repart')
 
 # In unit files, sections depend on the unit type
 SUFFIX = {
@@ -690,7 +769,7 @@ def main():
         if args.words:
             values = [w for w in words(args.tree) if re.fullmatch(args.words, w)]
         else:
-            values = args.value or pool()
+            values = args.value or pool(name)
         with tempfile.TemporaryDirectory(prefix='parser-diff.') as d:
             d = pathlib.Path(d)
             files = {}
