@@ -101,8 +101,8 @@ let s:units = '\%(seconds\=\|sec\|s\|minutes\=\|min\|months\=\|msec\|ms\|[mM]\|h
 let s:nunits = substitute(s:units, 'usec', 'usec\\|nsec\\|ns', '')
 exe 'syn match sdDuration     contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:units .. '\)\=\%(\s*' .. s:num .. '\%(\s*' .. s:units .. '\)\=\)*\)\S\@!/'
 exe 'syn match sdDurationNSec contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:nunits .. '\)\=\%(\s*' .. s:num .. '\%(\s*' .. s:nunits .. '\)\=\)*\)\S\@!/'
-" --- sdDuration, sdCalendar: see systemd.time(7) ---
 
+" --- Calendar events: see systemd.time(7) ---
 " A calendar event has the form:  [WEEKDAYS] [DATE] [TIME] [TIMEZONE]
 "   WEEKDAYS  comma/range list of English weekday names, abbreviated (Wed) or
 "             full (Wednesday), case-insensitive, e.g. 'Mon..Fri', 'Sat,Sun'
@@ -115,6 +115,10 @@ exe 'syn match sdDurationNSec contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' 
 " below, optionally followed by a timezone.
 " Source: src/shared/calendarspec.c — calendar_spec_from_string()
 " Each field self-consumes the leading whitespace that separates it from the
+" previous one and chains to the fields that may follow via nextgroup.
+syn cluster sdCalendar     contains=sdCalShorthand,sdCalWeekdays,sdCalDate,sdCalTime,sdCalTimestamp
+" --- sdDuration, sdCalendar: see systemd.time(7) ---
+
 " previous one and chains to the fields that may follow via nextgroup; the
 " trailing sdErr catches anything that is not a valid continuation.
 " Matched (not a keyword) because `syn iskeyword` includes '-', which would
@@ -135,6 +139,8 @@ syn match sdCalDate contained /\s*[0-9*][0-9*,./]*\%([-~][0-9*,./]\+\)\{1,2}/ co
 syn match sdCalTime contained /\s*[0-9*][0-9*,./]*\%(:[0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTZ
 " timezone (terminal)
 syn match sdCalTZ   contained /\s*\<\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*/
+" seconds since the epoch
+syn match   sdCalTimestamp contained /@\d\+\%(\.\d\+\)\=/ nextgroup=sdCalTZ
 
 " --- Filenames and paths ---
 " sdFilename: relative file name or path (e.g. RuntimeDirectory=foodaemon)
@@ -657,7 +663,7 @@ syn region sdTimerBlock matchgroup=sdHeader start=/^\s*\[Timer\]\s*$/ end=/^\s*\
 syn match sdTimerKey contained /^\s*On\%(Active\|Boot\|Startup\|UnitActive\|UnitInactive\)Sec\s*=\s*/ nextgroup=sdDuration,sdSpecifiers
 syn match sdTimerKey contained /^\s*\%(AccuracySec\|RandomizedDelaySec\|RandomizedOffsetSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdTimerKey contained /^\s*\%(Persistent\|WakeSystem\|RemainAfterElapse\|FixedRandomDelay\|DeferReactivation\|OnClockChange\|OnTimezoneChange\)\s*=\s*/ nextgroup=sdBool
-syn match sdTimerKey contained /^\s*OnCalendar\s*=\s*/ nextgroup=sdCalShorthand,sdCalWeekdays,sdCalDate,sdCalTime skipwhite
+syn match sdTimerKey contained /^\s*OnCalendar\s*=\s*/ nextgroup=@sdCalendar,sdSpecifiers
 syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
 
 " --- [Automount] ---
@@ -755,6 +761,7 @@ hi def link sdCalWeekday        sdValue
 hi def link sdCalShorthand      sdValue
 hi def link sdCalNum            sdValue
 hi def link sdCalTZ             sdValue
+hi def link sdCalTimestamp    sdValue
 hi def link sdDatasize          sdValue
 hi def link sdVirtType          sdValue
 hi def link sdServiceType       sdValue
