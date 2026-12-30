@@ -389,6 +389,25 @@ def pool():
     return list(seen)
 
 
+def words(tree):
+    """Return all words from the string tables in the source, and all literals from the manual pages
+
+    These are used to find names which are missing in the syntax definitions.
+    """
+    out = set()
+    for path in (tree / 'src').rglob('*.c'):
+        if path.name.startswith(('test-', 'fuzz-')):
+            continue
+        text = path.read_text(errors='replace')
+        for m in re.finditer(r'(?s)\w+\[[^\]]*\]\s*=\s*\{(.*?)\n\};', text):
+            out |= set(re.findall(r'"([^"\\\n]{1,40})"', m.group(1)))
+        for m in re.finditer(r'(?:streq|streq_ptr|strcaseeq|startswith|STR_IN_SET)\(([^;]*?)\)', text):
+            out |= set(re.findall(r'"([^"\\\n]{1,40})"', m.group(1)))
+    for path in (tree / 'man').glob('*.xml'):
+        out |= set(re.findall(r'<(?:option|literal|constant)>([^<\n]{1,40})</', path.read_text(errors='replace')))
+    return sorted(w for w in out if re.fullmatch(r'(?!\d+$)[A-Za-z0-9][A-Za-z0-9_.+:,=@/~%-]*(?<!=)', w))
+
+
 def table_keys(path):
     """Return a list of (section, key, parser, ltype) from a gperf table, or from ConfigTableItem arrays in a C file"""
     text = path.read_text()
@@ -562,6 +581,8 @@ def main():
     ap.add_argument('-s', '--strict', action='store_true', help='only show "strict" mismatches')
     ap.add_argument('-l', '--lax', action='store_true', help='only show "lax" mismatches')
     ap.add_argument('-v', '--value', action='append', help='test this value instead of the built-in pool')
+    ap.add_argument('-w', '--words', metavar='REGEX',
+                    help='test all matching words from the source and the manual pages instead of the built-in pool')
     ap.add_argument('--messages', action='store_true', help='show parser messages')
     ap.add_argument('--cache', type=pathlib.Path, help='remember the verdicts of the systemd parsers in this directory')
     args = ap.parse_args()
@@ -588,7 +609,10 @@ def main():
         keys = [k for k in keys if k[2] not in SKIP and
                                    k[1] not in ('ConditionNeedsUpdate', 'AssertNeedsUpdate')]
 
-        values = args.value or pool()
+        if args.words:
+            values = [w for w in words(args.tree) if re.fullmatch(args.words, w)]
+        else:
+            values = args.value or pool()
         with tempfile.TemporaryDirectory(prefix='parser-diff.') as d:
             d = pathlib.Path(d)
             files = {}
