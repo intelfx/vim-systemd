@@ -39,6 +39,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdjournaluploadconf': 'journal-upload.conf',
 	\ 'systemdjournaldconf': 'journald.conf',
 	\ 'systemdlogindconf': 'logind.conf',
+	\ 'systemdoomdconf': 'oomd.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',

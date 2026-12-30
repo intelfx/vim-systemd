@@ -510,6 +510,7 @@ DIRECTIVES = {
     'logind.conf': ('systemdlogindconf', ['src/login/logind-gperf.gperf']),
     'homed.conf': ('systemdhomedconf', ['src/home/homed-gperf.gperf']),
     'coredump.conf': ('systemdcoredumpconf', ['src/coredump/coredump-gperf.gperf']),
+    'oomd.conf': ('systemdoomdconf', ['src/oom/oomd-conf.c:OOM']),
     'journal-remote.conf': ('systemdjournalremoteconf', ['src/journal-remote/journal-remote-main.c']),
     'journal-upload.conf': ('systemdjournaluploadconf', ['src/journal-remote/journal-upload.c']),
 }
