@@ -231,10 +231,6 @@ syn case match
 " capabilities may be specified by number, too
 syn match   sdCapName     contained /+\=0*\%([1-5]\=\d\|6[0-2]\)\S\@!/
 syn region  sdCapNameList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdCapName,@sdList
-syn cluster sdCap           contains=sdCapName,sdCapOps,sdCapFlags
-syn match   sdCapOps        contained /[=+-]/
-syn match   sdCapFlags      contained /\<[eip]\+/
-syn match   sdCapability    contained /\%(\%([A-Za-z_]\+,\=\)*\|all\)\%(=[eip]*\|[+-][eip]\+\)\s*/ contains=@sdCap nextgroup=sdCapability
 
 " see syscalls(2)
 "   - generated with `systemd-analyze syscall-filter` (as root)
@@ -356,7 +352,6 @@ syn match sdExecKey contained /^\s*\%(ReadWrite\|ReadOnly\|Inaccessible\|Exec\|N
 syn match sdExecKey contained /^\s*MountFlags\s*=\s*/ nextgroup=sdMountFlags
 " --- Sandboxing: syscall/capabilities ---
 syn match sdExecKey contained /^\s*\%(CapabilityBoundingSet\|AmbientCapabilities\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdCapNameList
-syn match sdExecKey contained /^\s*Capabilities\s*=\s*/ nextgroup=sdCapability
 syn match sdExecKey contained /^\s*SecureBits\s*=\s*/ nextgroup=sdSecureBitList
 syn match sdExecKey contained /^\s*SystemCallFilter\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
 syn match sdExecKey contained /^\s*SystemCallLog\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
@@ -405,6 +400,8 @@ syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathL
 syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal
 " --- Durations ---
 syn match sdExecKey contained /^\s*\%(TimeoutSec\|TimeoutCleanSec\)\s*=\s*/ nextgroup=sdDuration
+" --- Legacy (deprecated, accepted for compat) ---
+syn match sdExecKey contained /^\s*Capabilities\s*=\s*/ nextgroup=sdString
 
 " --- Exec context value types ---
 " Source: src/core/load-fragment.c — config_parse_exec()
@@ -958,10 +955,8 @@ hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
 hi def link sdDashFlag          sdSymbol
 hi def link sdInvertFlag        sdSymbol
-hi def link sdCapOps            sdSymbol
 
 hi def link sdDevAllowErr       Error
-hi def link sdCapFlags          Identifier
 hi def link sdColon           sdSymbol
 
 let b:current_syntax = "systemd"
