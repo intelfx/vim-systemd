@@ -55,6 +55,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdsleepconf': 'systemd-sleep.conf',
 	\ 'systemdsysextconf': 'sysext.conf',
 	\ 'systemdtimesyncdconf': 'timesyncd.conf',
+	\ 'iocostconf': 'iocost.conf',
 	\ 'kernelinstallconf': 'kernel-install',
 	\ 'ukifyconf': 'ukify',
 	\ 'udevconf': 'udev.conf',
