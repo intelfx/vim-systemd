@@ -33,6 +33,11 @@ syn match sdEnvArg    contained /\$\i\+\|\${\i\+}/
 " === 2. Common value types ===
 
 " --- Primitives ---
+" Source: src/basic/parse-util.c
+
+" free-form value, no specifiers
+syn region  sdString        contained start=/\ze\S/ skip=/\\$/ end=/$/
+
 syn match sdUInt     contained nextgroup=sdErr /\d\+/
 syn match sdInt      contained nextgroup=sdErr /-\=\d\+/
 syn match sdOctal    contained nextgroup=sdErr /0\=\o\{3,4}/
@@ -206,7 +211,7 @@ syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryQuota\s*=\s*/
 syn match sdExecKey contained /^\s*User\s*=\s*/ nextgroup=sdUser,sdErr
 syn match sdExecKey contained /^\s*Group\s*=\s*/ nextgroup=sdUser,sdErr
 syn match sdExecKey contained /^\s*SupplementaryGroups\s*=\s*/ nextgroup=sdUserList,sdErr
-syn match sdExecKey contained /^\s*PAMName\s*=\s*/
+syn match sdExecKey contained /^\s*PAMName\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*UtmpIdentifier\s*=\s*/ nextgroup=sdUtmpIdentifier,sdErr
 syn match sdExecKey contained /^\s*UtmpMode\s*=\s*/ nextgroup=sdUtmpMode,sdErr
 syn match sdExecKey contained /^\s*SetLoginEnvironment\s*=\s*/ nextgroup=sdBool,sdErr
@@ -217,9 +222,9 @@ syn match sdExecKey contained /^\s*CPUSchedulingResetOnFork\s*=\s*/ nextgroup=sd
 syn match sdExecKey contained /^\s*CPUSchedulingPolicy\s*=\s*/ nextgroup=sdCPUSchedPol,sdErr
 syn match sdExecKey contained /^\s*IOSchedulingClass\s*=\s*/ nextgroup=sdIOSchedClass,sdErr
 syn match sdExecKey contained /^\s*IOSchedulingPriority\s*=\s*/ nextgroup=sdIOSchedPrio,sdErr
-syn match sdExecKey contained /^\s*CPUAffinity\s*=\s*/
+syn match sdExecKey contained /^\s*CPUAffinity\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*NUMAPolicy\s*=\s*/ nextgroup=sdNUMAPolicy,sdErr
-syn match sdExecKey contained /^\s*NUMAMask\s*=\s*/
+syn match sdExecKey contained /^\s*NUMAMask\s*=\s*/ nextgroup=sdString
 " --- Resource limits ---
 syn match sdExecKey contained /^\s*Limit\%(CPU\|FSIZE\|DATA\|STACK\|CORE\|RSS\|NOFILE\|AS\|NPROC\|MEMLOCK\|LOCKS\|SIGPENDING\|MSGQUEUE\|NICE\|RTPRIO\|RTTIME\)\s*=\s*/ nextgroup=sdRlimit
 " --- Sandboxing: bool ---
@@ -256,39 +261,39 @@ syn match sdExecKey contained /^\s*SystemCallErrorNumber\s*=\s*/ nextgroup=sdErr
 syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyList
 syn match sdExecKey contained /^\s*\%(RestrictNamespaces\|DelegateNamespaces\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdNamespace,sdBool,sdErr
 syn match sdExecKey contained /^\s*RestrictFileSystems\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdFilesystemList
-syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag
+syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
 " --- Sandboxing: dash-flag keys (free-form string value) ---
-syn match sdExecKey contained /^\s*\%(SELinuxContext\|AppArmorProfile\|SmackProcessLabel\)\s*=\s*-\=/ contains=sdDashFlag
+syn match sdExecKey contained /^\s*\%(SELinuxContext\|AppArmorProfile\|SmackProcessLabel\)\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdString
 " --- Sandboxing: BPF (free-form, values auto-generated from kernel headers) ---
-syn match sdExecKey contained /^\s*\%(BPFDelegateCommands\|BPFDelegateMaps\|BPFDelegatePrograms\|BPFDelegateAttachments\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(BPFDelegateCommands\|BPFDelegateMaps\|BPFDelegatePrograms\|BPFDelegateAttachments\)\s*=\s*/ nextgroup=sdString
 " --- Stdio ---
 syn match sdExecKey contained /^\s*StandardInput\s*=\s*/ nextgroup=sdStdin,sdErr
 syn match sdExecKey contained /^\s*Standard\%(Output\|Error\)\s*=\s*/ nextgroup=sdStdout,sdErr
-syn match sdExecKey contained /^\s*\%(StandardInputText\|StandardInputData\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(StandardInputText\|StandardInputData\)\s*=\s*/ nextgroup=sdString
 " --- TTY ---
 syn match sdExecKey contained /^\s*\%(TTYReset\|TTYVHangup\|TTYVTDisallocate\)\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdExecKey contained /^\s*\%(TTYRows\|TTYColumns\)\s*=\s*/ nextgroup=sdUInt,sdErr
 " --- Logging ---
-syn match sdExecKey contained /^\s*\%(SyslogIdentifier\|LogNamespace\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(SyslogIdentifier\|LogNamespace\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*SyslogFacility\s*=\s*/ nextgroup=sdSyslogFacil,sdErr
 syn match sdExecKey contained /^\s*\%(SyslogLevel\|LogLevelMax\)\s*=\s*/ nextgroup=sdSyslogLevel,sdErr
 syn match sdExecKey contained /^\s*SyslogLevelPrefix\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdExecKey contained /^\s*LogRateLimitIntervalSec\s*=\s*/ nextgroup=sdDuration,sdErr
 syn match sdExecKey contained /^\s*LogRateLimitBurst\s*=\s*/ nextgroup=sdUInt,sdErr
-syn match sdExecKey contained /^\s*\%(LogExtraFields\|LogFilterPatterns\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(LogExtraFields\|LogFilterPatterns\)\s*=\s*/ nextgroup=sdString
 " --- Environment ---
 syn match sdExecKey contained /^\s*Environment\s*=\s*/ nextgroup=sdEnvDefs
 syn match sdExecKey contained /^\s*EnvironmentFile\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepath,sdErr
-syn match sdExecKey contained /^\s*\%(PassEnvironment\|UnsetEnvironment\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(PassEnvironment\|UnsetEnvironment\)\s*=\s*/ nextgroup=sdString
 " --- Credentials ---
-syn match sdExecKey contained /^\s*\%(SetCredential\|SetCredentialEncrypted\|LoadCredential\|LoadCredentialEncrypted\|ImportCredential\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(SetCredential\|SetCredentialEncrypted\|LoadCredential\|LoadCredentialEncrypted\|ImportCredential\)\s*=\s*/ nextgroup=sdString
 " --- Root image / mount / extension (complex compound syntax, free-form) ---
-syn match sdExecKey contained /^\s*\%(RootImageOptions\|RootHash\|RootHashSignature\)\s*=\s*/
-syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/
-syn match sdExecKey contained /^\s*\%(MountImages\|ExtensionImages\)\s*=\s*/
+syn match sdExecKey contained /^\s*\%(RootImageOptions\|RootHash\|RootHashSignature\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*\%(MountImages\|ExtensionImages\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
-syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/
-syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/
+syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathList,sdColonPathErr
 " --- UMask ---
 syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal,sdErr
@@ -380,7 +385,7 @@ syn match sdResCtlKey contained /^\s*Slice\s*=\s*/ nextgroup=sdSliceName,sdErr
 syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ nextgroup=sdCPUWeight,sdUInt,sdErr
 syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPercent,sdErr
 syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDuration,sdErr
-syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/
+syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdString
 " --- Memory ---
 syn match sdResCtlKey contained /^\s*\%(MemoryMin\|MemoryLow\|StartupMemoryLow\)\s*=\s*/ nextgroup=sdDatasize,sdPercent,sdErr
 syn match sdResCtlKey contained /^\s*\%(MemoryHigh\|StartupMemoryHigh\|MemoryMax\|StartupMemoryMax\)\s*=\s*/ nextgroup=sdDatasize,sdPercent,sdInfinity,sdErr
@@ -398,12 +403,12 @@ syn match sdResCtlKey contained /^\s*DeviceAllow\s*=\s*/ nextgroup=sdDevAllow,sd
 syn match sdResCtlKey contained /^\s*DevicePolicy\s*=\s*/ nextgroup=sdDevPolicy,sdErr
 " --- Delegate ---
 syn match sdResCtlKey contained /^\s*Delegate\s*=\s*/ nextgroup=sdControllerList,sdBool,sdErr
-syn match sdResCtlKey contained /^\s*DelegateSubgroup\s*=\s*/
+syn match sdResCtlKey contained /^\s*DelegateSubgroup\s*=\s*/ nextgroup=sdString
 syn match sdResCtlKey contained /^\s*DisableControllers\s*=\s*/ nextgroup=sdControllerList,sdErr
 " --- Accounting (bool) ---
 syn match sdResCtlKey contained /^\s*\%(MemoryAccounting\|IOAccounting\|TasksAccounting\|IPAccounting\|CoredumpReceive\)\s*=\s*/ nextgroup=sdBool,sdErr
 " --- IP filtering ---
-syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/
+syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/ nextgroup=sdString
 syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\)\s*=\s*/ nextgroup=sdFilepath,sdErr
 " --- Managed OOM ---
 syn match sdResCtlKey contained /^\s*\%(ManagedOOMSwap\|ManagedOOMMemoryPressure\)\s*=\s*/ nextgroup=sdManagedOOMMode,sdErr
@@ -414,11 +419,11 @@ syn match sdResCtlKey contained /^\s*ManagedOOMPreference\s*=\s*/ nextgroup=sdMa
 syn match sdResCtlKey contained /^\s*MemoryPressureWatch\s*=\s*/ nextgroup=sdPressureWatch,sdBool,sdErr
 syn match sdResCtlKey contained /^\s*MemoryPressureThresholdSec\s*=\s*/ nextgroup=sdDuration,sdErr
 " --- BPF / network ---
-syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/
-syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/
-syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag
-syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/
-syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/
+syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
+syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdString
 " --- Legacy (deprecated, accepted for compat) ---
 syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdUInt,sdErr
 
@@ -452,7 +457,7 @@ syn match   sdIOLimit         contained /\/\S\+\s\+/ nextgroup=sdDatasize,sdInfi
 " --- [Unit] ---
 " see systemd.unit(5)
 syn region sdUnitBlock matchgroup=sdHeader start=/^\s*\[Unit\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdUnitKey
-syn match sdUnitKey contained /^\s*Description\s*=\s*/
+syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdString
 syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUri
 syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
@@ -463,7 +468,7 @@ syn match sdUnitKey contained /^\s*\%(StartLimitAction\|JobTimeoutAction\)\s*=\s
 syn match sdUnitKey contained /^\s*StartLimitBurst\s*=\s*/ nextgroup=sdUInt,sdErr
 syn match sdUnitKey contained /^\s*\%(FailureAction\|SuccessAction\)\s*=\s*/ nextgroup=sdEmergencyAction,sdErr
 syn match sdUnitKey contained /^\s*\%(FailureAction\|SuccessAction\)ExitStatus\s*=\s*/ nextgroup=sdExitStatusNum,sdErr
-syn match sdUnitKey contained /^\s*\%(RebootArgument\|JobTimeoutRebootArgument\)\s*=\s*/
+syn match sdUnitKey contained /^\s*\%(RebootArgument\|JobTimeoutRebootArgument\)\s*=\s*/ nextgroup=sdString
 syn match sdUnitKey contained /^\s*\%(Requires\|Wants\)MountsFor\s*=\s*/ nextgroup=sdFileList
 syn match sdUnitKey contained /^\s*CollectMode\s*=\s*/ nextgroup=sdCollectMode,sdErr
 " ConditionXXX/AssertXXX.
@@ -481,7 +486,7 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*/ con
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)ControlGroupController\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdCgroupVer,sdControllerList,sdErr
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdBool,sdErr
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Credential\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Credential\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdString
 
 " --- [Unit] value types ---
 " Source: src/shared/condition.c — condition_test_control_group_controller()
@@ -508,7 +513,7 @@ syn match sdServiceKey contained /^\s*Restart\s*=\s*/ nextgroup=sdRestartType,sd
 syn match sdServiceKey contained /^\s*RestartMode\s*=\s*/ nextgroup=sdRestartMode,sdErr
 syn match sdServiceKey contained /^\s*\%(RemainAfterExit\|GuessMainPID\|PermissionsStartOnly\|RootDirectoryStartOnly\|NonBlocking\)\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdFilepath,sdErr
-syn match sdServiceKey contained /^\s*BusName\s*=\s*/
+syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdString
 syn match sdServiceKey contained /^\s*NotifyAccess\s*=\s*/ nextgroup=sdNotifyType,sdErr
 syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdUnitList
 syn match sdServiceKey contained /^\s*\%(RestartSec\|WatchdogSec\|RuntimeMaxSec\|RuntimeRandomizedExtraSec\|RestartMaxDelaySec\)\s*=\s*/ nextgroup=sdDuration,sdErr
@@ -519,7 +524,7 @@ syn match sdServiceKey contained /^\s*FileDescriptorStorePreserve\s*=\s*/ nextgr
 syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\)ExitStatus\s*=\s*/ nextgroup=sdSignalList
 syn match sdServiceKey contained /^\s*SuccessExitStatus\s*=\s*/ nextgroup=sdExitStatusList
 syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy,sdErr
-syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/
+syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdString
 syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignal,sdErr
 syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReload,sdBool,sdErr
 syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepath,sdErr
@@ -527,9 +532,9 @@ syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStri
 syn match sdServiceKey contained /^\s*StartLimitInterval\s*=\s*/ nextgroup=sdDuration,sdErr
 syn match sdServiceKey contained /^\s*StartLimitAction\s*=\s*/ nextgroup=sdEmergencyAction,sdErr
 syn match sdServiceKey contained /^\s*FailureAction\s*=\s*/ nextgroup=sdEmergencyAction,sdErr
-syn match sdServiceKey contained /^\s*RebootArgument\s*=\s*/
+syn match sdServiceKey contained /^\s*RebootArgument\s*=\s*/ nextgroup=sdString
 " Legacy (deprecated, accepted for compat)
-syn match sdServiceKey contained /^\s*\%(SysVStartPriority\|BusPolicy\)\s*=\s*/
+syn match sdServiceKey contained /^\s*\%(SysVStartPriority\|BusPolicy\)\s*=\s*/ nextgroup=sdString
 
 " --- [Service] value types ---
 syn keyword sdServiceType  contained nextgroup=sdErr simple exec forking dbus oneshot notify notify-reload idle
@@ -548,7 +553,7 @@ syn keyword sdRefreshOnReload contained extensions credentials
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey
-syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\|FIFO\|Special\|Netlink\|MessageQueue\|USBFunction\)\s*=\s*/
+syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\|FIFO\|Special\|Netlink\|MessageQueue\|USBFunction\)\s*=\s*/ nextgroup=sdString
 syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\)\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdSocketKey contained /^\s*\%(SocketMode\|DirectoryMode\)\s*=\s*/ nextgroup=sdOctal,sdErr
 syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|Priority\|IPTTL\|Mark\|KeepAliveProbes\|MessageQueueMaxMessages\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdUInt,sdErr
@@ -556,7 +561,7 @@ syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\)\s*
 syn match sdSocketKey contained /^\s*\%(Accept\|FlushPending\|KeepAlive\|FreeBind\|Transparent\|Broadcast\|Writable\|NoDelay\|PassCredentials\|PassPIDFD\|PassSecurity\|PassPacketInfo\|AcceptFileDescriptors\|ReusePort\|RemoveOnStop\|SELinuxContextFromNet\|PassFileDescriptorsToExec\)\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdSocketKey contained /^\s*\%(KeepAliveTimeSec\|KeepAliveIntervalSec\|DeferAcceptSec\|TimeoutSec\|TriggerLimitIntervalSec\|PollLimitIntervalSec\|DeferTriggerMaxSec\)\s*=\s*/ nextgroup=sdDuration,sdErr
 syn match sdSocketKey contained /^\s*\%(TriggerLimitBurst\|PollLimitBurst\)\s*=\s*/ nextgroup=sdUInt,sdErr
-syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/
+syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/ nextgroup=sdString
 syn match sdSocketKey contained /^\s*Service\s*=\s*/ nextgroup=sdUnit
 syn match sdSocketKey contained /^\s*BindIPv6Only\s*=\s*/ nextgroup=sdBindIPv6,sdErr
 syn match sdSocketKey contained /^\s*IPTOS\s*=\s*/ nextgroup=sdIPTOS,sdUInt,sdErr
@@ -567,8 +572,8 @@ syn match sdSocketKey contained /^\s*SocketProtocol\s*=\s*/ nextgroup=sdSocketPr
 syn match sdSocketKey contained /^\s*SocketUser\s*=\s*/ nextgroup=sdUser,sdErr
 syn match sdSocketKey contained /^\s*SocketGroup\s*=\s*/ nextgroup=sdUser,sdErr
 syn match sdSocketKey contained /^\s*Symlinks\s*=\s*/ nextgroup=sdFileList
-syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/
-syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/
+syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdString
+syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdString
 
 " --- [Socket] value types ---
 syn keyword sdBindIPv6   contained nextgroup=sdErr default both ipv6-only
@@ -593,14 +598,14 @@ syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitList
 syn region sdAutoMountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey
 syn match sdAutomountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdAutomountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal,sdErr
-syn match sdAutomountKey contained /^\s*ExtraOptions\s*=\s*/
+syn match sdAutomountKey contained /^\s*ExtraOptions\s*=\s*/ nextgroup=sdString
 syn match sdAutomountKey contained /^\s*TimeoutIdleSec\s*=\s*/ nextgroup=sdDuration,sdErr
 
 " --- [Mount] ---
 syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdMountKey,sdAutomountKey,sdExecKey,sdKillKey,sdResCtlKey
 syn match sdMountKey contained /^\s*\%(SloppyOptions\|LazyUnmount\|ForceUnmount\|ReadWriteOnly\)\s*=\s*/ nextgroup=sdBool,sdErr
 syn match sdMountKey contained /^\s*What\s*=\s*/ nextgroup=sdFilepath,sdErr
-syn match sdMountKey contained /^\s*\%(Type\|Options\)\s*=\s*/
+syn match sdMountKey contained /^\s*\%(Type\|Options\)\s*=\s*/ nextgroup=sdString
 syn match sdMountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdMountKey contained /^\s*TimeoutSec\s*=\s*/ nextgroup=sdDuration,sdErr
 syn match sdMountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal,sdErr
@@ -609,7 +614,7 @@ syn match sdMountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal,sdEr
 syn region sdSwapBlock matchgroup=sdHeader start=/^\s*\[Swap\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSwapKey,sdExecKey,sdKillKey,sdResCtlKey
 syn match sdSwapKey contained /^\s*What\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdSwapKey contained /^\s*Priority\s*=\s*/ nextgroup=sdInt,sdErr
-syn match sdSwapKey contained /^\s*Options\s*=\s*/
+syn match sdSwapKey contained /^\s*Options\s*=\s*/ nextgroup=sdString
 syn match sdSwapKey contained /^\s*TimeoutSec\s*=\s*/ nextgroup=sdDuration,sdErr
 
 " --- [Path] ---
