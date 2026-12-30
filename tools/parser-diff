@@ -1,0 +1,590 @@
+#!/usr/bin/env python3
+"""parser-diff - compare what the syntax definitions accept with what systemd accepts
+
+For every directive known to a systemd parser, this generates assignments with
+a pool of candidate values, feeds them both to the real parser (taken from a
+systemd build tree) and to Vim, and reports the differences:
+
+    strict  the parser accepts the value, but Vim highlights an error
+    lax     the parser rejects the value, but Vim does not highlight an error
+
+"strict" mismatches are bugs. "lax" mismatches are a matter of degree, as many
+values cannot be validated with regular expressions.
+
+Usage:
+    tools/parser-diff [options] SOURCE-TREE FORMAT...
+
+FORMAT is one of the keys of the FORMATS table below, or "all". The source tree must contain a
+build directory with compiled fuzzers and tools.
+"""
+
+import argparse
+import collections
+import concurrent.futures
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+
+# Values which are tried with every directive
+POOL = r'''
+yes
+no
+true
+False
+on
+off
+y
+0
+1
+2
+7
+8
+10
+42
+99
+100
+255
+256
+1000
+4094
+4096
+65535
+65536
+100000
+-1
+-5
++5
+0x10
+0b11
+010
+0644
+644
+777777
+1.5
+50%
+12.5%
+12.55%
+150%
+5‰
+5‱
+1K
+1.5G
+1G 500M
+10MB
+5Q
+1T
+infinity
+default
+off
+auto
+none
+all
+max
+5s
+5 s
+1min 30s
+1.5s
+5min
+2h 30min
+500ms
+1month 2weeks
+10us
+10µs
+5ns
+5 parsecs
+1y
+foo
+foo bar
+foo,bar
+foo:bar
+foo:bar:baz
+foo=bar
+FOO=bar BAZ=qux
+"FOO=a b" BAR=c
+'foo bar'
+"foo
+foo.service
+foo.service bar.target
+foo@.service
+foo@bar.service
+foo.slice
+foo.socket
+foo-bar_baz
+Foo.Bar
+%i
+%z
+%i.service
+%n
+foo%i
+/
+/foo
+/foo/bar
+/foo /bar
+-/foo
++/foo
+-+/foo
+foo/bar
+../foo
+/foo/../bar
+/foo:/bar
+/foo:/bar:rbind
+/foo:/bar:foo
+/foo:rw
+%t/foo
+/dev/sda
+/dev/sda 100
+/dev/sda 1M
+/dev/sda 5ms
+/dev/sda infinity
+/dev/sda rw
+char-tty rw
+~
+~foo
+~yes
+!foo
+|foo
+|!foo
+| ! foo
+!|foo
+@foo
+-foo
+:foo
+root
+@system
+1000 1001
+0-3
+0-3,5
+0,1 2
+3-1
+AF_INET
+AF_INET AF_UNIX
+~AF_INET
+AF_FOO
+none
+CAP_SYS_ADMIN
+CAP_SYS_ADMIN CAP_NET_ADMIN
+~CAP_SYS_ADMIN
+cap_sys_admin
+SYS_ADMIN
+CAP_FOO
+SIGTERM
+TERM
+SIGFOO
+SIGRTMIN
+SIGRTMIN+3
+RTMIN+3
+SIGRTMAX-1
+15
+SIGTERM SIGKILL
+SUCCESS
+TEMPFAIL 250 SIGKILL
+read write
+@system-service
+~@mount
+read:EPERM
+@foo
+fooooo
+native
+x86-64
+x86-64 x86
+x86
+EPERM
+EFOO
+kill
+kvm
+vm
+container
+systemd-nspawn
+https://example.com/
+man:foo(1)
+file:///foo https://bar/
+http://foo
+info:foo
+foo://bar
+1.2.3.4
+1.2.3.4/24
+1.2.3.4/33
+1.2.3.4 5.6.7.8
+1.2.3.4 fe80::1
+0.0.0.0/0
+0.0.0.0
+1.2.3
+1.2.3.256
+::1
+fe80::1
+fe80::1/64
+fe80::1/129
+2001:db8::/32
+2001:db8:::1
+::ffff:1.2.3.4
+::
+1.2.3.4:53
+[::1]:53
+[fe80::1%eth0]:53
+[::1]
+1.2.3.4#example.com
+1.2.3.4:53%eth0#example.com
+fe80::1%eth0
+localhost
+link-local
+multicast
+any
+example.com
+example.com foo.bar
+example.com:123
+~example.com
+~.
+*
+eth0
+eth*
+eth0 eth1
+!eth0
+verylonginterfacename
+eth0:foo
+00:11:22:33:44:55
+00:11:22:33:44:55 66:77:88:99:aa:bb
+00-11-22-33-44-55
+0011.2233.4455
+00:11:22:33:44
+00:11:22:33:44:5g
+00:11:22:33:44:55:66:77
+AA:BB:CC:DD:EE:FF
+deadbeef
+deadbeefdeadbeefdeadbeefdeadbeef
+deadbeef-dead-beef-dead-beefdeadbeef
+Zm9vCg==
+base64:Zm9vCg==
+8080
+http
+80-90
+90-80
+tcp
+udp
+tcp:8080
+ipv4:tcp:8080
+ipv4:tcp
+ipv6:8080-9090
+tcp:80:8080
+daily
+Mon *-*-* 10:00
+Mon..Fri 10:00 UTC
+*-*-* 25:00
+garbage!!!
+ipv4
+ipv6
+both
+yes yes
+1 2 3
+1:2
+1:2 3:4-5
+1,2,3
+inherit
+private
+local
+main
+link
+global
+host
+user
+net
+~net
+net ipc
+net foo
+cgroup
+cpu memory
+cpu,memory
+cpu foo
+journal
+journal+console
+kmsg
+syslog
+null
+tty
+fd:foo
+fd
+file:/foo
+file:foo
+append:/foo
+truncate:/foo
+socket
+data
+info
+debug
+9
+restart
+full
+self
+name
+combined
+ingress:/sys/fs/bpf/foo
+foo:/sys/fs/bpf/foo
+user.foo=bar
+foo:bar:read-only
+/foo:bar:read-only
+/foo:bar:read-only,graceful
+UTC
+Europe/Berlin
+root:nosuid
+root:nosuid home:ro
+nosuid
+root=verity+signed:usr=absent
+*
+root=foo
+ext4
+@basic-api
+unix:/run/foo
+unix:foo
+vsock:2:1234
+\x41
+foo\x41bar
+foo;bar
+/bin/foo ; /bin/bar
+/bin/foo $FOO ${BAR}
+/bin/foo "a
+@/bin/foo bar baz
+-+!/bin/foo
+!!/bin/foo
+|echo foo
+bin/foo
+systemd >= 250
+>= 5.0
+kernel >= 5.0
+glibc < 2.40
+ID=arch
+VERSION_ID>=5
+uefi
+device-tree
+device-tree-compatible(foo)
+smbios-field(sys_vendor = "foo")
+smbios-field(sys_vendor)
+v2
+x86-64.sse
+4G
+>= 4G
+< 4
+10%/1min
+user.slice:10%
+50% 60%
+foo 50%
+cgroup:inet:foo:bar
+address:inet:foo:bar
+prefix:netdev:foo:bar
+cgroup:foo:foo:bar
+'''
+
+
+def pool():
+    """Return the values to test"""
+    seen = {}
+    for line in POOL.split('\n'):
+        if line:
+            seen.setdefault(line)
+    return list(seen)
+
+
+def table_keys(path):
+    """Return a list of (section, key, parser, ltype) from a gperf table, or from ConfigTableItem arrays in a C file"""
+    text = path.read_text()
+    if path.suffix == '.c':
+        items = re.finditer(r'\{\s*"([A-Za-z0-9]+)",\s*"([A-Za-z0-9]+)",\s*(config_parse_\w+),\s*([^,]*),', text)
+        return [(m.group(1), m.group(2), m.group(3), m.group(4).strip()) for m in items]
+
+    macros = {}
+    for m in re.finditer(r'(?s)\{%- macro (\w+)\(type\) -%\}(.*?)\{%- endmacro -%\}', text):
+        macros[m.group(1)] = m.group(2)
+    if '%%' in text:
+        text = text.split('%%', 1)[1]
+    text = re.sub(r"\{\{ (\w+)\('(\w+)'\) \}\}", lambda m: macros[m.group(1)].replace('{{type}}', m.group(2)), text)
+    text = re.sub(r'(?s)/\*.*?\*/', '', text)
+
+    out = []
+    seen = set()
+    for m in re.finditer(r'(?m)^([A-Za-z0-9-]+)\.([A-Za-z0-9-]+),\s*(\w+),\s*([^,]*),', text):
+        # only the first of the alternatives selected by build options is of interest
+        if (m.group(1), m.group(2)) in seen:
+            continue
+        seen.add((m.group(1), m.group(2)))
+        out.append((m.group(1), m.group(2), m.group(3), m.group(4).strip()))
+    return out
+
+
+def run(cmd, **kw):
+    env = dict(os.environ, SYSTEMD_LOG_LEVEL='debug', SYSTEMD_LOG_TARGET='console', SYSTEMD_LOG_COLOR='0',
+               SYSTEMD_FUZZ_RUNS='1', LC_ALL='C.UTF-8')
+    p = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **kw)
+    return p.stdout.decode(errors='replace'), p.returncode < 0
+
+
+def syntax_errors(filetype, paths):
+    p = subprocess.run([str(REPO / 'tools/syntax-errors'), '-f', filetype, '-'], input='\n'.join(map(str, paths)),
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, check=False)
+    if p.returncode > 1:
+        sys.exit(f'syntax-errors failed: {p.stderr}')
+    for line in p.stdout.splitlines():
+        m = re.match(r'(.*?):(\d+): ', line)
+        yield pathlib.Path(m.group(1)), int(m.group(2))
+
+
+def oracle_lines(cmd, pattern):
+    """Return a function which runs a command on a file and returns the messages for each line
+
+    {path} and {dir} in the command are replaced with the path of the file and its directory.
+    """
+    def parse(tree, path):
+        args = [a.format(path=path, dir=path.parent) for a in cmd[1:]]
+        out, crashed = run([str(tree / 'build' / cmd[0]), *args], cwd=path.parent)
+        return {int(m.group(1)): m.group(2) for m in re.finditer(pattern, out)}, crashed
+
+    def f(tree, path):
+        # Some errors are fatal, and the rest of the file is not parsed. Detect that by means of an unknown section at
+        # the end of the file, and retry without the lines which were already parsed.
+        lines = path.read_text().splitlines()
+        copy = path.parent / f'retry-{path.stem}' / path.name
+        copy.parent.mkdir()
+        verdicts = {}
+        start = 0
+        header = None
+        while start < len(lines):
+            skipped = '' if header is None else '\n' * (start - 1) + header + '\n'
+            copy.write_text(skipped + '\n'.join(lines[start:]) + '\n[Sentinel]\n')
+            new, crashed = parse(tree, copy)
+            verdicts.update(new)
+            if len(lines) + 1 in new or not new and not crashed:
+                break
+            # continue after the last reported line, and repeat the section header in its place
+            start = max(new, default=start + 1)
+            header = next((l for l in reversed(lines[:start]) if l.startswith('[')), '')
+        verdicts.pop(len(lines) + 1, None)
+        return verdicts
+    return f
+
+
+# Messages of the tools which are passed the actual path, and of the fuzzers
+FILE = r'(?m)^[^\s:]*/case[^:/]*:(\d+): (.*)$'
+FUZZ = r'(?m)(?:^|\.\.\. )/(?:tmp/fuzz-[^:]*|dev/null):(\d+): (.*)$'
+
+
+FORMATS = {
+    'unit': (
+        'systemd', '.service', 'src/core/load-fragment-gperf.gperf.in',
+        oracle_lines(['systemd-analyze', 'verify', '--man=no', '--generators=no', '{path}'], FILE),
+    ),
+}
+
+# Log messages which do not mean that the value was rejected
+BENIGN = re.compile(
+    r'is obsolete|is deprecated|updating .* automatically|references a path below legacy directory|'
+    r'uses (the )?legacy|please (use|update)|Please (use|update)|Consider (using|removing)|'
+    r'has been renamed|is not supported on this|not supported, ignoring|support for .* (was|has been) removed|'
+    r'Special user .* configured|setting is deprecated|only supported on|is not available|has no effect|'
+    r'Support for .* removed|Support for option .* has been (removed|disabled)|not compiled in|'
+    r'compiled out|[Rr]ounded')
+
+# Obsolete directives are ignored, and conditions are only validated when they are checked
+SKIP = (
+    'config_parse_condition',
+    'config_parse_ip_forward_deprecated',
+    'config_parse_net_condition',
+    'config_parse_unit_condition_string',
+    'config_parse_warn_compat',
+)
+
+# Formats which do not limit the number of items in a list
+NO_RESET = ('unit',)
+
+# In unit files, sections depend on the unit type
+SUFFIX = {
+    'Socket': '.socket', 'Mount': '.mount', 'Swap': '.swap', 'Automount': '.automount', 'Timer': '.timer',
+    'Path': '.path', 'Slice': '.slice', 'Scope': '.scope',
+}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('tree', type=pathlib.Path)
+    ap.add_argument('format', nargs='+')
+    ap.add_argument('-k', '--key', action='append', help='only test directives matching this regex (Section.Key)')
+    ap.add_argument('-p', '--by-parser', action='store_true', help='only test one directive for each parser function')
+    ap.add_argument('-s', '--strict', action='store_true', help='only show "strict" mismatches')
+    ap.add_argument('-l', '--lax', action='store_true', help='only show "lax" mismatches')
+    ap.add_argument('-v', '--value', action='append', help='test this value instead of the built-in pool')
+    ap.add_argument('--messages', action='store_true', help='show parser messages')
+    args = ap.parse_args()
+    args.tree = args.tree.resolve()
+
+    formats = list(FORMATS) if args.format == ['all'] else args.format
+    total = collections.Counter()
+
+    for name in formats:
+        filetype, ext, table, oracle = FORMATS[name]
+        keys = table_keys(args.tree / table)
+        if args.key:
+            keys = [k for k in keys if any(re.fullmatch(r, f'{k[0]}.{k[1]}') for r in args.key)]
+        if name == 'unit':
+            # [Install] is not handled by this parser, and shared contexts need to be tested only once
+            keys = [k for k in keys if k[0] != 'Install']
+            service = {k[1:] for k in keys if k[0] == 'Service'}
+            keys = [k for k in keys if k[0] == 'Service' or k[1:] not in service]
+        if args.by_parser:
+            seen = {}
+            for k in keys:
+                seen.setdefault(k[2:], k)
+            keys = list(seen.values())
+        keys = [k for k in keys if k[2] not in SKIP and
+                                   k[1] not in ('ConditionNeedsUpdate', 'AssertNeedsUpdate')]
+
+        values = args.value or pool()
+        with tempfile.TemporaryDirectory(prefix='parser-diff.') as d:
+            d = pathlib.Path(d)
+            files = {}
+            # One file for each directive: the parsers are stateful, and the fuzzers have an upper limit on input size
+            for i, (section, key, func, ltype) in enumerate(keys):
+                suffix = SUFFIX.get(section, ext) if name == 'unit' else ext
+                p = d / f'case{i}{suffix}'
+                # Lists are reset before each value, because the number of items can be limited
+                reset = '' if name in NO_RESET else f'\n{key}='
+                p.write_text(''.join(f'[{section}]{reset}\n{key}={v}\n' for v in values))
+                files[p] = (section, key, func)
+
+            with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
+                verdicts = dict(zip(files, ex.map(lambda p: oracle(args.tree, p), files)))
+
+                vim = collections.defaultdict(set)
+                paths = list(files)
+                chunks = [paths[i::os.cpu_count()] for i in range(min(os.cpu_count(), len(paths)))]
+                for chunk in ex.map(lambda c: syntax_errors(filetype, c), chunks):
+                    for path, line in chunk:
+                        vim[path].add(line)
+
+            for p, (section, key, func) in files.items():
+                strict, lax = [], []
+                for n, v in enumerate(values):
+                    line = 2 * n + 2 if name in NO_RESET else 3 * n + 3
+                    msg = verdicts[p].get(line)
+                    bad = msg is not None and not BENIGN.search(msg)
+                    if bad and line not in vim[p]:
+                        lax.append((v, msg))
+                    elif not bad and line in vim[p]:
+                        strict.append((v, msg))
+                total['tested'] += len(values)
+                total['strict'] += len(strict)
+                total['lax'] += len(lax)
+                for kind, items, hide in (('strict', strict, args.lax), ('lax', lax, args.strict)):
+                    if items and not hide:
+                        where = f'{name}: {section}.{key} ({func})'
+                        print(f'{where}: {kind}: ' + ' | '.join(v for v, _ in items))
+                        if args.messages:
+                            for v, msg in items:
+                                print(f'        {v}: {msg}')
+
+    print(f'{total["tested"]} assignments tested, {total["strict"]} strict, {total["lax"]} lax', file=sys.stderr)
+    return 1 if total['strict'] else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
