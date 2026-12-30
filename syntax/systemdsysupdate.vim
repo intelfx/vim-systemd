@@ -84,9 +84,45 @@ syn match   sdPatternGlob    contained /\*\*\//
 syn region  sdSourcePatternList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSourcePattern,@sdList
 syn region  sdTargetPatternList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdTargetPattern,@sdList
 
+" === 2. [Feature]: see sysupdate.feature(5) ===
+" Source: src/sysupdate/sysupdate-feature.c — feature_read_definition()
+
+syn region sdSysupdateFeatureBlock matchgroup=sdHeader start=/^\s*\[Feature\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSysupdateFeatureKey,sdSysupdateSuggestKey,@sdLine
+syn match sdSysupdateFeatureKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
+syn match sdSysupdateFeatureKey contained /^\s*\%(Documentation\|AppStream\)\s*=\s*/ nextgroup=sdHttpUrl
+syn match sdSysupdateFeatureKey contained /^\s*Enabled\s*=\s*/ nextgroup=sdBool
+
+" === 3. [Component]: see sysupdate.component(5) ===
+" Source: src/sysupdate/sysupdate-component.c — component_read_definition()
+
+syn region sdSysupdateComponentBlock matchgroup=sdHeader start=/^\s*\[Component\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSysupdateComponentKey,sdSysupdateSuggestKey,@sdLine
+syn match sdSysupdateComponentKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
+syn match sdSysupdateComponentKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdHttpUrl
+syn match sdSysupdateComponentKey contained /^\s*Enabled\s*=\s*/ nextgroup=sdBool
+syn match sdSysupdateComponentKey contained /^\s*SuccessAction\s*=\s*/ nextgroup=sdSuccessAction
+syn match sdSysupdateComponentKey contained /^\s*FailureAction\s*=\s*/ nextgroup=sdFailureAction
+syn match sdSysupdateComponentKey contained /^\s*\%(MinVersion\|MaxVersion\|ProtectVersion\)\s*=\s*/ nextgroup=sdSysupdateVersion
+
+" Source: src/sysupdate/sysupdate-component.c — component_success_action_table[], component_failure_action_table[]
+syn keyword sdSuccessAction contained continue restart
+syn keyword sdFailureAction contained continue fail
+
 " === 4. Definitions used by more than one section ===
 
+" --- Conditions: see systemd.unit(5) ---
+syn match sdSysupdateSuggestKey contained /^\s*Suggest\s*=\s*/ nextgroup=sdBool
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnArchitecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdArchNative,sdSpecifiers
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnFirmware\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFirmware,sdFirmwareArg,sdSpecifiers
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnVirtualization\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdVirtType,sdVirtClass,sdBool,sdSpecifiers
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnFraction\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondFractionTag,sdPermyriad,sdSpecifiers
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnVersion\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=@sdVersion
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnCredential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnSecurity\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdSecurityType,sdSpecifiers
+syn match sdSysupdateSuggestKey contained /^\s*SuggestOnOSRelease\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondOSRelease
+syn match sdSysupdateSuggestKey contained /^\s*\%(SuggestOnHost\|SuggestOnKernelCommandLine\|SuggestOnMachineTag\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+
 " --- Value types ---
+syn region  sdDescription      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdCont,@Spell
 " Source: src/shared/version-util.c — version_is_valid()
 syn match   sdSysupdateVersion contained /\%([A-Za-z0-9.~^_+-]\|%\a\)\+\S\@!/ contains=@sdFormat
 " Source: src/basic/web-util.c — http_url_is_valid()
@@ -98,6 +134,9 @@ syn match   sdHttpUrl          contained /https\=:\/\/[!-~]\+\S\@!/ contains=@sd
 hi def link sdSysupdateTransferKey  sdKey
 hi def link sdSysupdateSourceKey    sdKey
 hi def link sdSysupdateTargetKey    sdKey
+hi def link sdSysupdateFeatureKey   sdKey
+hi def link sdSysupdateComponentKey sdKey
+hi def link sdSysupdateSuggestKey   sdKey
 
 " --- Value links ---
 hi def link sdSourceType       sdValue
@@ -107,6 +146,8 @@ hi def link sdManifestFormat   sdValue
 hi def link sdTargetPathAuto   sdValue
 hi def link sdSourceUrl        sdValue
 hi def link sdPartitionFlags   sdValue
+hi def link sdSuccessAction    sdValue
+hi def link sdFailureAction    sdValue
 hi def link sdSysupdateVersion sdValue
 hi def link sdHttpUrl          sdValue
 

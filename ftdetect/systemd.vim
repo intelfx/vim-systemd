@@ -24,6 +24,10 @@ au BufNewFile,BufRead *.nspawn,*.nspawn.d/*.conf set filetype=systemdnspawn
 au BufNewFile,BufRead *.oomrule,*.oomrule.d/*.conf set filetype=systemdoomrule
 " see repart.d(5), *.repart directories are used by mkosi(1)
 au BufNewFile,BufRead */{,*.}repart.d/{,*.conf.d/}*.conf,*.repart/{,*.conf.d/}*.conf set filetype=systemdrepart
+" see sysupdate.d(5), *.sysupdate directories are used by mkosi(1)
+au BufNewFile,BufRead */sysupdate{,.*}.d/*.{transfer,feature},*.sysupdate/*.{transfer,feature} set filetype=systemdsysupdate
+au BufNewFile,BufRead */sysupdate{,.*}.d/*.{transfer,feature}.d/*.conf set filetype=systemdsysupdate
+au BufNewFile,BufRead */sysupdate.*.component{,.d/*.conf} set filetype=systemdsysupdate
 
 " === Global configuration ===
 

@@ -65,6 +65,12 @@ if !exists("*s:KeywordLookup")
 	\ 'sdSwapKey': 'systemd.swap',
 	\ 'sdScopeKey': 'systemd.scope',
 	\ 'sdSliceKey': 'systemd.slice',
+	\ 'sdSysupdateTransferKey': 'sysupdate.transfer',
+	\ 'sdSysupdateSourceKey': 'sysupdate.transfer',
+	\ 'sdSysupdateTargetKey': 'sysupdate.transfer',
+	\ 'sdSysupdateFeatureKey': 'sysupdate.feature',
+	\ 'sdSysupdateComponentKey': 'sysupdate.component',
+	\ 'sdSysupdateSuggestKey': 'sysupdate.feature',
 	\ }
 
   function s:KeywordLookup(keyword) abort
