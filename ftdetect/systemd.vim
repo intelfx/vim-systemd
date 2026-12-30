@@ -10,3 +10,6 @@ au BufNewFile,BufRead *.{automount,mount,path,scope,service,slice,socket,swap,ta
 au BufNewFile,BufRead *.{automount,mount,path,scope,service,slice,socket,swap,target,timer}.d/*.conf set filetype=systemd
 au BufNewFile,BufRead */{automount,mount,path,scope,service,slice,socket,swap,target,timer}.d/*.conf set filetype=systemd
 au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* set filetype=systemd
+
+" services which are activated via D-Bus use the same extension
+au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
