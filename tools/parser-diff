@@ -630,6 +630,7 @@ FORMATS = {
 # Formats for which there is no tool to parse a single file, only the directives can be compared
 DIRECTIVES = {
     'unit': ('systemd', ['src/core/load-fragment-gperf.gperf.in', 'src/shared/install.c']),
+    'netdev': ('systemdnetdev', ['src/network/netdev/netdev-gperf.gperf']),
     'link': ('systemdlink', ['src/udev/net/link-config-gperf.gperf']),
     'nspawn': ('systemdnspawn', ['src/nspawn/nspawn-gperf.gperf']),
     'repart': ('systemdrepart', ['src/repart/repart.c']),

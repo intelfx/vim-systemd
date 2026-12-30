@@ -305,6 +305,36 @@ syn match sdNetdevFOUKey contained /^\s*\%(Peer\|Local\)\s*=\s*/ nextgroup=@sdIP
 " Source: src/network/netdev/fou-tunnel.c — fou_encap_type_table[]
 syn keyword sdFOUEncap          contained FooOverUDP GenericUDPEncapsulation
 
+syn region sdNetdevWireGuardBlock matchgroup=sdHeader start=/^\s*\[WireGuard\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevWireGuardKey,@sdLine
+syn match sdNetdevWireGuardKey contained /^\s*PrivateKey\s*=\s*/ nextgroup=sdWireGuardKey,sdCredentialRef
+syn match sdNetdevWireGuardKey contained /^\s*PrivateKeyFile\s*=\s*/ nextgroup=sdFilepath
+syn match sdNetdevWireGuardKey contained /^\s*ListenPort\s*=\s*/ nextgroup=sdPort,sdAuto
+syn match sdNetdevWireGuardKey contained /^\s*FirewallMark\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevWireGuardKey contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable
+syn match sdNetdevWireGuardKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevWireGuardKey contained /^\s*FwMark\s*=\s*/ nextgroup=sdUInt
+
+syn region sdNetdevWireGuardPeerBlock matchgroup=sdHeader start=/^\s*\[WireGuardPeer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevWireGuardPeerKey,@sdLine
+syn match sdNetdevWireGuardPeerKey contained /^\s*\%(PublicKey\|PresharedKey\)\s*=\s*/ nextgroup=sdWireGuardKey,sdCredentialRef
+syn match sdNetdevWireGuardPeerKey contained /^\s*\%(PublicKeyFile\|PresharedKeyFile\)\s*=\s*/ nextgroup=sdFilepath
+syn match sdNetdevWireGuardPeerKey contained /^\s*AllowedIPs\s*=\s*/ nextgroup=sdAllowedIPList
+syn match sdNetdevWireGuardPeerKey contained /^\s*Endpoint\s*=\s*/ nextgroup=sdWireGuardEndpoint,@sdIPAddress,sdCredentialRef
+syn match sdNetdevWireGuardPeerKey contained /^\s*PersistentKeepalive\s*=\s*/ nextgroup=sdUInt16,sdOff
+syn match sdNetdevWireGuardPeerKey contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable
+syn match sdNetdevWireGuardPeerKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+
+syn keyword sdAuto              contained auto
+syn keyword sdOff               contained off
+" 32 bytes in Base64
+" Source: src/network/netdev/wireguard.c — wireguard_decode_key_and_warn()
+syn match   sdWireGuardKey      contained /[A-Za-z0-9+/]\{42}[AEIMQUYcgkosw048]=\S\@!/
+syn match   sdCredentialRef     contained /@[^/:[:space:]]\+\S\@!/
+syn region  sdAllowedIPList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAllowedIP,sdComma,@sdList
+syn match   sdAllowedIP         contained /\%(\d\{1,3}\%(\.\d\{1,3}\)\{3}\%(\/\%(3[0-2]\|[12]\=\d\)\)\=\|\x*:\x*:[0-9A-Fa-f:.]*\%(\/\%(12[0-8]\|1[01]\d\|[1-9]\=\d\)\)\=\)[^[:space:],]\@!/
+" HOST:PORT | [IPV6ADDRESS]:PORT
+syn match   sdWireGuardEndpoint contained /\%([A-Za-z0-9._-]\+\|\[[0-9A-Fa-f:.]\+\]\):+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)\S\@!/
+
 " === 6. Highlight definitions ===
 
 " --- Key links ---
@@ -336,6 +366,8 @@ hi def link sdNetdevL2TPKey          sdKey
 hi def link sdNetdevL2TPSessionKey   sdKey
 hi def link sdNetdevTunnelKey        sdKey
 hi def link sdNetdevFOUKey           sdKey
+hi def link sdNetdevWireGuardKey     sdKey
+hi def link sdNetdevWireGuardPeerKey sdKey
 
 " --- Value links ---
 hi def link sdNetdevKind        sdValue
@@ -378,6 +410,12 @@ hi def link sdERSPANVersion     sdValue
 hi def link sdERSPANDirection   sdValue
 hi def link sdERSPANHwId        sdValue
 hi def link sdFOUEncap          sdValue
+hi def link sdAuto              sdValue
+hi def link sdOff               sdValue
+hi def link sdWireGuardKey      sdValue
+hi def link sdCredentialRef     sdValue
+hi def link sdAllowedIP         sdValue
+hi def link sdWireGuardEndpoint sdValue
 
 " --- Other links ---
 hi def link sdBondActorErr Error

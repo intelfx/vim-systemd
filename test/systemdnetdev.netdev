@@ -14,6 +14,11 @@ Mode=802.3ad
 # error
 Mode=802.3
 
+[WireGuard]
+ListenPort=auto
+# error
+ListenPort=foo
+
 [Tunnel]
 Local=any
 Local=dhcp4
