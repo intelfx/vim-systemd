@@ -21,6 +21,7 @@ au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >
 au BufNewFile,BufRead */systemd/{system,user}.conf{,.d/*.conf} set filetype=systemdsystemconf
 au BufNewFile,BufRead */systemd/coredump.conf{,.d/*.conf} set filetype=systemdcoredumpconf
 au BufNewFile,BufRead */systemd/homed.conf{,.d/*.conf} set filetype=systemdhomedconf
+au BufNewFile,BufRead */systemd/journald{,@*}.conf{,.d/*.conf} set filetype=systemdjournaldconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with
