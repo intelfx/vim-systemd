@@ -238,6 +238,13 @@ exe 'syn match sdIPv6Prefix  contained /' .. s:ipv6 .. '\/' .. s:len6 .. s:end .
 syn cluster sdIPAddress      contains=sdIPv4Address,sdIPv6Address
 syn cluster sdIPPrefix       contains=sdIPv4Prefix,sdIPv6Prefix
 
+let s:notifname = '\%(\%(+\=\d\+\|0[xXbBoO]\x\+\|all\|default\|\.\.\=\)\S\@!\)\@!'
+let s:ifname = '[!-$&-.0-9;-~]\{1,15}'
+" Source: src/basic/socket-util.c — ifname_valid_full()
+"   a name must not be a number, or one of the names used by the kernel in sysctls
+exe 'syn match sdIfname      contained /' .. s:notifname .. s:ifname .. s:end .. '/'
+exe 'syn match sdIfnameAlt   contained /' .. s:notifname .. '[!-$&-.0-9;-~]\+' .. s:end .. '/'
+
 " === 3. Common flag types ===
 
 syn match sdConditionFlag  contained /[!|]/
@@ -423,7 +430,6 @@ syn match sdExecKey contained /^\s*RestrictNamespaces\s*=\s*\~\s*/ contains=sdIn
 syn match sdExecKey contained /^\s*DelegateNamespaces\s*=\s*/ nextgroup=sdDelegateNamespaceList,sdBool
 syn match sdExecKey contained /^\s*DelegateNamespaces\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdDelegateNamespaceList
 syn match sdExecKey contained /^\s*RestrictFileSystems\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdFilesystemList
-syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
 " --- Sandboxing: dash-flag keys (free-form string value) ---
 syn match sdExecKey contained /^\s*SELinuxContext\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdString
 syn match sdExecKey contained /^\s*\%(AppArmorProfile\|SmackProcessLabel\)\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFormatted
@@ -737,8 +743,8 @@ syn match sdResCtlKey contained /^\s*MemoryPressureThresholdSec\s*=\s*/ nextgrou
 " --- BPF / network ---
 syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/ nextgroup=sdBPFAttachType
 syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/ nextgroup=sdSocketBind
-syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
-syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/ nextgroup=sdFormatted
+syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdIfnameList
+syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdSpecifiers
 syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNFTSetList
 " --- Legacy (deprecated, accepted for compat) ---
 syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdUInt
@@ -763,6 +769,8 @@ let s:port = '+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\
 " [ipv4:|ipv6:][tcp:|udp:](PORT[-PORT]|any)
 " Source: src/shared/parse-helpers.c — parse_socket_bind_item()
 exe 'syn match sdSocketBind contained /\%(ipv[46]\S\@!\|\%(ipv[46]:\)\=\%(tcp\|udp\)\S\@!\|\%(ipv[46]:\)\=\%(\%(tcp\|udp\):\)\=\%(' .. s:port .. '\%(-' .. s:port .. '\)\=\|0\%(-' .. s:port .. '\)\=\|any\)\S\@!\)/ contains=sdColon'
+exe 'syn match sdIfnameItem contained /\%(\%(+\=\d\+\|0[xXbBoO]\x\+\|all\|default\|\.\.\=\)[^[:space:],]\@!\)\@![!-$&-+.0-9;-~-]\+[^[:space:],]\@!/'
+syn region  sdIfnameList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfnameItem,sdComma,@sdList
 " SOURCE:FAMILY:TABLE:SET
 " Source: src/shared/firewall-util.c — config_parse_nft_set()
 syn match   sdNFTSet        contained /\%(cgroup\|user\|group\):\%(arp\|bridge\|inet\|ip\|ip6\|netdev\):\a[A-Za-z0-9/\\_.]*:\a[A-Za-z0-9/\\_.]*\S\@!/ contains=sdColon
@@ -902,7 +910,7 @@ syn match sdSocketKey contained /^\s*\%(ReceiveBuffer\|SendBuffer\|PipeSize\)\s*
 syn match sdSocketKey contained /^\s*\%(Accept\|FlushPending\|KeepAlive\|FreeBind\|Transparent\|Broadcast\|Writable\|NoDelay\|PassCredentials\|PassPIDFD\|PassSecurity\|PassPacketInfo\|AcceptFileDescriptors\|ReusePort\|RemoveOnStop\|SELinuxContextFromNet\|PassFileDescriptorsToExec\)\s*=\s*/ nextgroup=sdBool
 syn match sdSocketKey contained /^\s*\%(KeepAliveTimeSec\|KeepAliveIntervalSec\|DeferAcceptSec\|TimeoutSec\|TriggerLimitIntervalSec\|PollLimitIntervalSec\|DeferTriggerMaxSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdSocketKey contained /^\s*\%(TriggerLimitBurst\|PollLimitBurst\)\s*=\s*/ nextgroup=sdUInt
-syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/ nextgroup=sdFormatted
+syn match sdSocketKey contained /^\s*BindToDevice\s*=\s*/ nextgroup=sdIfname,sdBindToAny,sdSpecifiers
 syn match sdSocketKey contained /^\s*Service\s*=\s*/ nextgroup=sdServiceUnit
 syn match sdSocketKey contained /^\s*BindIPv6Only\s*=\s*/ nextgroup=sdBindIPv6
 syn match sdSocketKey contained /^\s*IPTOS\s*=\s*/ nextgroup=sdIPTOS,sdByteVal
@@ -916,6 +924,7 @@ syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdForm
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
 
 " --- [Socket] value types ---
+syn match   sdBindToAny      contained /\*\S\@!/
 exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.service' .. s:end .. '/ contains=@sdFormat'
 syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 
@@ -1067,6 +1076,7 @@ hi def link sdEmergencyAction   sdValue
 hi def link sdRestartType       sdValue
 hi def link sdSignalName        sdValue
 hi def link sdExitStatusName    sdValue
+hi def link sdBindToAny         sdValue
 hi def link sdBindIPv6          sdValue
 hi def link sdIPTOS             sdValue
 hi def link sdTCPCongest        sdValue
