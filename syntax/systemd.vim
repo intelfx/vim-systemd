@@ -365,7 +365,7 @@ syn match sdExecKey contained /^\s*SecureBits\s*=\s*/ nextgroup=sdSecureBitList
 syn match sdExecKey contained /^\s*\%(SystemCallFilter\|SystemCallLog\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
 syn match sdExecKey contained /^\s*SystemCallArchitectures\s*=\s*/ nextgroup=sdSyscallArchList
 syn match sdExecKey contained /^\s*SystemCallErrorNumber\s*=\s*/ nextgroup=sdErrno,sdSyscallErrnoNum,sdSyscallKill,sdZeroErr
-syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyList
+syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyNone,sdAddressFamilyList
 syn match sdExecKey contained /^\s*\%(RestrictNamespaces\|DelegateNamespaces\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdNamespace,sdBool
 syn match sdExecKey contained /^\s*RestrictFileSystems\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdFilesystemList
 syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
@@ -491,9 +491,13 @@ syn keyword sdUtmpMode      contained init login user
 syn keyword sdQuotaOff      contained off
 " Source: src/shared/numa-util.c — mpol_table[]
 syn keyword sdNUMAPolicy    contained default preferred bind interleave local
-" Address family list: AF_* names (too many to enumerate, free-form with error items)
-syn match   sdAddressFamily contained /AF_[A-Z0-9_]\+/
-syn region   sdAddressFamilyList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAddressFamily,@sdList
+
+" see address_families(7)
+" Source: src/shared/parse-helpers.c — parse_address_families_full()
+"   - generated from bits/socket.h
+syn keyword sdAddressFamily     contained AF_LOCAL AF_UNIX AF_FILE AF_INET AF_AX25 AF_IPX AF_APPLETALK AF_NETROM AF_BRIDGE AF_ATMPVC AF_X25 AF_INET6 AF_ROSE AF_DECnet AF_NETBEUI AF_SECURITY AF_KEY AF_NETLINK AF_ROUTE AF_PACKET AF_ASH AF_ECONET AF_ATMSVC AF_RDS AF_SNA AF_IRDA AF_PPPOX AF_WANPIPE AF_LLC AF_IB AF_MPLS AF_CAN AF_TIPC AF_BLUETOOTH AF_IUCV AF_RXRPC AF_ISDN AF_PHONET AF_IEEE802154 AF_CAIF AF_ALG AF_NFC AF_VSOCK AF_KCM AF_QIPCRTR AF_SMC AF_XDP AF_MCTP
+syn region  sdAddressFamilyList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAddressFamily,sdComma,@sdList
+syn match   sdAddressFamilyNone contained /none\S\@!/
 " Filesystem type list: contains @group names and individual filesystem names (kernel-dependent, free-form)
 " see systemd.exec(5), RestrictFileSystems=
 syn keyword sdFilesystemGroup contained @basic-api @auxiliary-api @common-block @historical-block @network @privileged-api @temporary @known
@@ -942,6 +946,7 @@ hi def link sdQuotaOff          sdValue
 hi def link sdNUMAPolicy        sdValue
 hi def link sdSyscallArch     sdValue
 hi def link sdAddressFamily     sdValue
+hi def link sdAddressFamilyNone sdValue
 hi def link sdOOMScoreAdj     sdValue
 hi def link sdRefreshOnReload   sdValue
 hi def link sdSocketProtocol    sdValue
