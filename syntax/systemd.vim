@@ -307,9 +307,12 @@ syn case match
 " see systemd.unit(5), ConditionVirtualization=
 "   - generated with `systemd-detect-virt --list`
 syn keyword sdVirtType     contained none kvm amazon qemu bochs xen uml vmware oracle microsoft zvm parallels bhyve qnx acrn powervm apple sre google vm-other systemd-nspawn lxc-libvirt lxc openvz docker podman rkt wsl proot pouch container-other
+" Source: src/shared/condition.c — condition_test_virtualization()
+syn keyword sdVirtClass    contained vm container private-users
 
 " see systemd.unit(5), ConditionSecurity=
-syn keyword sdSecurityType contained selinux apparmor tomoyo smack ima audit uefi-secureboot tpm2 cvm measured-uki
+" Source: src/shared/condition.c — condition_test_security()
+syn keyword sdSecurityType    contained selinux apparmor tomoyo smack ima audit uefi-secureboot tpm2 cvm measured-uki measured-os
 
 " see systemd.unit(5), ConditionArchitecture=
 "   - generated with `systemd-analyze architectures`
@@ -819,13 +822,13 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(PathExists\|PathExis
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)NeedsUpdate\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondUpdateDir,sdSpecifiers
 " condition_string types with specific value groups:
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Architecture\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdArch,sdArchNative,sdSpecifiers
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Virtualization\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdVirtType
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Virtualization\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdVirtType,sdVirtClass,sdBool,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Security\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdSecurityType,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Capability\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCapName,sdSpecifiers
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)User\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdUser,sdUserGroup
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdUser
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)ControlGroupController\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdCgroupVer,sdControllerList
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)\s*=\s*|\=\s*/ contains=sdConditionFlag nextgroup=sdBool
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)User\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdUser,sdUserGroup
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdUser
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)ControlGroupController\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCgroupVer,sdControllerList,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdBool,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Credential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
 " condition_string types with free-form values (no specific value group):
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
@@ -835,7 +838,7 @@ syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 
 " Source: src/shared/condition.c — condition_test_control_group_controller()
 syn keyword sdCgroupVer       contained v1 v2
-syn match sdCondUpdateDir     contained /\/\%(etc\|var\)\/\=/
+syn match   sdCondUpdateDir   contained /\/\%(etc\|var\)\/\=\S\@!/
 syn keyword sdJobMode         contained fail lenient replace replace-irreversibly isolate flush ignore-dependencies ignore-requirements triggering restart-dependencies
 syn keyword sdEmergencyAction contained none exit exit-force reboot reboot-force reboot-immediate poweroff poweroff-force poweroff-immediate soft-reboot soft-reboot-force kexec kexec-force halt halt-force halt-immediate
 " Source: src/core/unit.h — CollectMode
@@ -1066,6 +1069,7 @@ hi def link sdCalTZ             sdValue
 hi def link sdCalTimestamp    sdValue
 hi def link sdDatasize          sdValue
 hi def link sdVirtType          sdValue
+hi def link sdVirtClass       sdValue
 hi def link sdServiceType       sdValue
 hi def link sdNotifyType        sdValue
 hi def link sdSecurityType      sdValue
@@ -1136,6 +1140,7 @@ hi def link sdBPFAttachType     sdValue
 hi def link sdSocketBind        sdValue
 hi def link sdNFTSet            sdValue
 hi def link sdCgroupVer         sdValue
+hi def link sdCondUpdateDir     sdValue
 hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
 hi def link sdCPUAffinityNUMA   sdValue

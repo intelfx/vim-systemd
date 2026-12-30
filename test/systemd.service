@@ -14,7 +14,14 @@ Desciption=typo
 no assignment
 X-Foo=bar
 RequiresMountsFor=/foo "/foo bar"
+ConditionVirtualization=!vm
+ConditionVirtualization=|private-users
+ConditionVirtualization=yes
+ConditionSecurity=measured-os
 ConditionUser=!root
+ConditionControlGroupController=!cpu
+ConditionACPower=!true
+ConditionFirstBoot=!no
 # error
 ConditionFraction=foo:50%
 
