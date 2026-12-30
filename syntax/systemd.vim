@@ -895,7 +895,7 @@ syn match sdServiceKey contained /^\s*Restart\s*=\s*/ nextgroup=sdRestartType
 syn match sdServiceKey contained /^\s*RestartMode\s*=\s*/ nextgroup=sdRestartMode
 syn match sdServiceKey contained /^\s*\%(RemainAfterExit\|GuessMainPID\|PermissionsStartOnly\|RootDirectoryStartOnly\|NonBlocking\)\s*=\s*/ nextgroup=sdBool
 syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdPIDFile
-syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdFormatted
+syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdBusName,sdSpecifiers
 syn match sdServiceKey contained /^\s*NotifyAccess\s*=\s*/ nextgroup=sdNotifyType
 syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdSocketUnitList
 syn match sdServiceKey contained /^\s*\%(RestartSec\|WatchdogSec\|RuntimeMaxSec\|RuntimeRandomizedExtraSec\|RestartMaxDelaySec\)\s*=\s*/ nextgroup=sdDuration
@@ -905,7 +905,7 @@ syn match sdServiceKey contained /^\s*\%(RestartSteps\|FileDescriptorStoreMax\|S
 syn match sdServiceKey contained /^\s*FileDescriptorStorePreserve\s*=\s*/ nextgroup=sdPreserveMode,sdBool
 syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\|Success\)ExitStatus\s*=\s*/ nextgroup=sdExitStatusList
 syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
-syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdString
+syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdOpenFile
 syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignalName
 syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*/ nextgroup=sdRefreshOnReloadList,sdBool
 syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReloadList
@@ -936,8 +936,14 @@ syn region  sdRefreshOnReloadList contained start=/\ze\S/ skip=/\\$/ end=/$/ con
 exe 'syn match sdSocketUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+\.socket' .. s:end .. '/ contains=@sdFormat'
 syn match   sdSocketUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 syn region  sdSocketUnitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSocketUnit,@sdList
+" Source: src/libsystemd/sd-bus/bus-internal.c — service_name_is_valid()
+syn match   sdBusName       contained /[A-Za-z_-][A-Za-z0-9_-]*\%(\.[A-Za-z_-][A-Za-z0-9_-]*\)\+\S\@!/
 " relative paths are allowed
 syn region  sdPIDFile       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdDotDotErr,@sdCont
+" PATH[:FD-NAME[:OPTIONS]]
+" Source: src/shared/open-file.c — open_file_parse()
+syn match   sdOpenFile      contained /\/[^:]*\%(:[^:]*\%(:\%(\%(read-only\|append\|truncate\|graceful\)\%(,\|\S\@!\)\)*\)\=\)\=$/ contains=sdColon,sdOpenFileFlag
+syn match   sdOpenFileFlag  contained /[:,]\@1<=\%(read-only\|append\|truncate\|graceful\)[^,]\@!/
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
@@ -1118,6 +1124,7 @@ hi def link sdEmergencyAction   sdValue
 hi def link sdRestartType       sdValue
 hi def link sdSignalName        sdValue
 hi def link sdExitStatusName    sdValue
+hi def link sdOpenFileFlag      sdValue
 hi def link sdBindToAny         sdValue
 hi def link sdBindIPv6          sdValue
 hi def link sdIPTOS             sdValue
