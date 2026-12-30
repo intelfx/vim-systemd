@@ -22,6 +22,7 @@ au BufNewFile,BufRead */systemd/{system,user}.conf{,.d/*.conf} set filetype=syst
 au BufNewFile,BufRead */systemd/coredump.conf{,.d/*.conf} set filetype=systemdcoredumpconf
 au BufNewFile,BufRead */systemd/homed.conf{,.d/*.conf} set filetype=systemdhomedconf
 au BufNewFile,BufRead */systemd/journal-remote.conf{,.d/*.conf} set filetype=systemdjournalremoteconf
+au BufNewFile,BufRead */systemd/journal-upload.conf{,.d/*.conf} set filetype=systemdjournaluploadconf
 au BufNewFile,BufRead */systemd/journald{,@*}.conf{,.d/*.conf} set filetype=systemdjournaldconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===

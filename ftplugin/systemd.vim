@@ -36,6 +36,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdcoredumpconf': 'coredump.conf',
 	\ 'systemdhomedconf': 'homed.conf',
 	\ 'systemdjournalremoteconf': 'journal-remote.conf',
+	\ 'systemdjournaluploadconf': 'journal-upload.conf',
 	\ 'systemdjournaldconf': 'journald.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',

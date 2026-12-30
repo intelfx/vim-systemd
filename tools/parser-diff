@@ -510,6 +510,7 @@ DIRECTIVES = {
     'homed.conf': ('systemdhomedconf', ['src/home/homed-gperf.gperf']),
     'coredump.conf': ('systemdcoredumpconf', ['src/coredump/coredump-gperf.gperf']),
     'journal-remote.conf': ('systemdjournalremoteconf', ['src/journal-remote/journal-remote-main.c']),
+    'journal-upload.conf': ('systemdjournaluploadconf', ['src/journal-remote/journal-upload.c']),
 }
 
 # Log messages which do not mean that the value was rejected
