@@ -503,6 +503,126 @@ syn keyword sdMobileAuth         contained none pap chap mschap mschapv2 eap
 syn region  sdMobileAuthList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdMobileAuth,@sdList
 syn keyword sdMobileFamily       contained ipv4 ipv6 both any
 
+" === 8. Traffic control ===
+" see tc(8)
+
+" --- Common ---
+" Source: src/network/tc/qdisc.c — config_parse_qdisc_parent(), config_parse_qdisc_handle()
+syn match sdQDiscKey contained /^\s*Handle\s*=\s*/ nextgroup=sdTCHandle
+syn match sdQDiscKey contained /^\s*Parent\s*=\s*/ nextgroup=sdTCParent,sdTCRoot,sdTCSpecial
+" Source: src/network/tc/tclass.c — config_parse_tclass_parent(), config_parse_tclass_classid()
+syn match sdTClassKey contained /^\s*ClassId\s*=\s*/ nextgroup=sdTCParent
+syn match sdTClassKey contained /^\s*Parent\s*=\s*/ nextgroup=sdTCParent,sdTCRoot
+let s:hex16 = '+\=\%(0[xX]\)\=0*\x\{1,4}'
+exe 'syn match sdTCHandle       contained /' .. s:hex16 .. '\S\@!/'
+exe 'syn match sdTCParent       contained /' .. s:hex16 .. ':' .. s:hex16 .. '\S\@!/'
+syn keyword sdTCRoot             contained root
+syn keyword sdTCSpecial          contained clsact ingress
+
+" --- Qdiscs without other directives ---
+syn region sdQDiscSimpleBlock matchgroup=sdHeader start=/^\s*\[\%(QDisc\|ClassfulMultiQueueing\|BandMultiQueueing\|DeficitRoundRobinScheduler\|PFIFOFast\|QuickFairQueueing\)\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscKey,@sdLine
+
+syn region sdQDiscNetemBlock matchgroup=sdHeader start=/^\s*\[NetworkEmulator\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscNetemKey,sdQDiscKey,@sdLine
+syn match sdQDiscNetemKey contained /^\s*\%(DelaySec\|DelayJitterSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdQDiscNetemKey contained /^\s*PacketLimit\s*=\s*/ nextgroup=sdUInt
+syn match sdQDiscNetemKey contained /^\s*\%(LossRate\|DuplicateRate\)\s*=\s*/ nextgroup=sdPermyriad
+
+syn region sdQDiscTBFBlock matchgroup=sdHeader start=/^\s*\[TokenBucketFilter\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscTBFKey,sdQDiscKey,@sdLine
+syn match sdQDiscTBFKey contained /^\s*LatencySec\s*=\s*/ nextgroup=sdDuration
+syn match sdQDiscTBFKey contained /^\s*\%(LimitBytes\|BurstBytes\|MPUBytes\|MTUBytes\|Rate\|PeakRate\)\s*=\s*/ nextgroup=sdDatasize
+" Legacy (deprecated, accepted for compat)
+syn match sdQDiscTBFKey contained /^\s*\%(Burst\|LimitSize\)\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdQDiscFQPIEBlock matchgroup=sdHeader start=/^\s*\[FlowQueuePIE\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscFQPIEKey,sdQDiscKey,@sdLine
+syn match sdQDiscFQPIEKey contained /^\s*PacketLimit\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+
+syn region sdQDiscPacketBlock matchgroup=sdHeader start=/^\s*\[\%(PIE\|StochasticFairBlue\|PFIFO\|PFIFOHeadDrop\|HeavyHitterFilter\)\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscPacketKey,sdQDiscKey,@sdLine
+syn match sdQDiscPacketKey contained /^\s*PacketLimit\s*=\s*/ nextgroup=sdUInt
+
+syn region sdQDiscSFQBlock matchgroup=sdHeader start=/^\s*\[StochasticFairnessQueueing\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscSFQKey,sdQDiscKey,@sdLine
+syn match sdQDiscSFQKey contained /^\s*PerturbPeriodSec\s*=\s*/ nextgroup=sdDuration
+
+syn region sdQDiscBFIFOBlock matchgroup=sdHeader start=/^\s*\[BFIFO\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscBFIFOKey,sdQDiscKey,@sdLine
+syn match sdQDiscBFIFOKey contained /^\s*LimitBytes\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdQDiscCAKEBlock matchgroup=sdHeader start=/^\s*\[CAKE\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscCAKEKey,sdQDiscKey,@sdLine
+syn match sdQDiscCAKEKey contained /^\s*Bandwidth\s*=\s*/ nextgroup=sdDatasize
+syn match sdQDiscCAKEKey contained /^\s*\%(AutoRateIngress\|UseRawPacketSize\|NAT\|Wash\|SplitGSO\)\s*=\s*/ nextgroup=sdBool
+syn match sdQDiscCAKEKey contained /^\s*OverheadBytes\s*=\s*/ nextgroup=sdCAKEOverhead
+syn match sdQDiscCAKEKey contained /^\s*MPUBytes\s*=\s*/ nextgroup=sdCAKEMPU
+syn match sdQDiscCAKEKey contained /^\s*CompensationMode\s*=\s*/ nextgroup=sdCAKECompensation
+syn match sdQDiscCAKEKey contained /^\s*FlowIsolationMode\s*=\s*/ nextgroup=sdCAKEIsolation
+syn match sdQDiscCAKEKey contained /^\s*PriorityQueueingPreset\s*=\s*/ nextgroup=sdCAKEPreset
+syn match sdQDiscCAKEKey contained /^\s*FirewallMark\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+syn match sdQDiscCAKEKey contained /^\s*RTTSec\s*=\s*/ nextgroup=sdDuration
+syn match sdQDiscCAKEKey contained /^\s*AckFilter\s*=\s*/ nextgroup=sdBool,sdCAKEAckFilter
+syn match   sdCAKEOverhead       contained /\%(-0*\%(6[0-4]\|[1-5]\=\d\)\|+\=0*\%(25[0-6]\|2[0-4]\d\|1\=\d\{1,2}\)\)\S\@!/
+syn match   sdCAKEMPU            contained /+\=0*\%(25[0-6]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\)\S\@!/
+" Source: src/network/tc/cake.c — cake_compensation_mode_table[], cake_flow_isolation_mode_table[],
+"         cake_priority_queueing_preset_table[], cake_ack_filter_table[]
+syn keyword sdCAKECompensation   contained none atm ptm
+syn keyword sdCAKEIsolation      contained none src-host dst-host hosts flows dual-src-host dual-dst-host triple
+syn keyword sdCAKEPreset         contained besteffort precedence diffserv8 diffserv4 diffserv3
+syn keyword sdCAKEAckFilter      contained aggressive
+
+syn region sdQDiscCoDelBlock matchgroup=sdHeader start=/^\s*\[ControlledDelay\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscCoDelKey,sdQDiscKey,@sdLine
+syn match sdQDiscCoDelKey contained /^\s*PacketLimit\s*=\s*/ nextgroup=sdUInt
+syn match sdQDiscCoDelKey contained /^\s*\%(TargetSec\|IntervalSec\|CEThresholdSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdQDiscCoDelKey contained /^\s*ECN\s*=\s*/ nextgroup=sdBool
+
+syn region sdTClassDRRBlock matchgroup=sdHeader start=/^\s*\[DeficitRoundRobinSchedulerClass\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdTClassDRRKey,sdTClassKey,@sdLine
+syn match sdTClassDRRKey contained /^\s*QuantumBytes\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdQDiscETSBlock matchgroup=sdHeader start=/^\s*\[EnhancedTransmissionSelection\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscETSKey,sdQDiscKey,@sdLine
+syn match sdQDiscETSKey contained /^\s*\%(Bands\|StrictBands\)\s*=\s*/ nextgroup=sdETSBands
+syn match sdQDiscETSKey contained /^\s*QuantumBytes\s*=\s*/ nextgroup=sdDatasizeList
+syn match sdQDiscETSKey contained /^\s*PriorityMap\s*=\s*/ nextgroup=sdETSPriorityList
+syn match   sdETSBands           contained /+\=0*\%(1[0-6]\|\d\)\S\@!/
+syn match   sdETSPriority        contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
+syn region  sdETSPriorityList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdETSPriority,@sdList
+syn match   sdDatasizeItem       contained /+\=\d\+\%(\.\d\+\)\=[EPTGMKB]\=\S\@!/
+syn region  sdDatasizeList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDatasizeItem,@sdList
+
+syn region sdQDiscFQBlock matchgroup=sdHeader start=/^\s*\[FairQueueing\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscFQKey,sdQDiscKey,@sdLine
+syn match sdQDiscFQKey contained /^\s*\%(PacketLimit\|FlowLimit\|Buckets\|OrphanMask\)\s*=\s*/ nextgroup=sdUInt
+syn match sdQDiscFQKey contained /^\s*\%(QuantumBytes\|InitialQuantumBytes\|MaximumRate\)\s*=\s*/ nextgroup=sdDatasize
+syn match sdQDiscFQKey contained /^\s*Pacing\s*=\s*/ nextgroup=sdBool
+syn match sdQDiscFQKey contained /^\s*CEThresholdSec\s*=\s*/ nextgroup=sdDuration
+" Legacy (deprecated, accepted for compat)
+syn match sdQDiscFQKey contained /^\s*\%(Quantum\|InitialQuantum\)\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdQDiscFQCoDelBlock matchgroup=sdHeader start=/^\s*\[FairQueueingControlledDelay\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscFQCoDelKey,sdQDiscKey,@sdLine
+syn match sdQDiscFQCoDelKey contained /^\s*\%(PacketLimit\|Flows\)\s*=\s*/ nextgroup=sdUInt
+syn match sdQDiscFQCoDelKey contained /^\s*\%(MemoryLimitBytes\|QuantumBytes\)\s*=\s*/ nextgroup=sdDatasize
+syn match sdQDiscFQCoDelKey contained /^\s*\%(TargetSec\|IntervalSec\|CEThresholdSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdQDiscFQCoDelKey contained /^\s*ECN\s*=\s*/ nextgroup=sdBool
+" Legacy (deprecated, accepted for compat)
+syn match sdQDiscFQCoDelKey contained /^\s*\%(MemoryLimit\|Quantum\)\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdQDiscGREDBlock matchgroup=sdHeader start=/^\s*\[GenericRandomEarlyDetection\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscGREDKey,sdQDiscKey,@sdLine
+syn match sdQDiscGREDKey contained /^\s*\%(VirtualQueues\|DefaultVirtualQueue\)\s*=\s*/ nextgroup=sdGREDQueues
+syn match sdQDiscGREDKey contained /^\s*GenericRIO\s*=\s*/ nextgroup=sdBool
+syn match   sdGREDQueues         contained /+\=0*\%(1[0-6]\|\d\)\S\@!/
+
+syn region sdQDiscHTBBlock matchgroup=sdHeader start=/^\s*\[HierarchyTokenBucket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscHTBKey,sdQDiscKey,@sdLine
+syn match sdQDiscHTBKey contained /^\s*DefaultClass\s*=\s*/ nextgroup=sdHTBClass
+syn match sdQDiscHTBKey contained /^\s*RateToQuantum\s*=\s*/ nextgroup=sdUInt
+syn match   sdHTBClass           contained /+\=\%(0[xX]\)\=0*\x\{1,8}\S\@!/
+
+syn region sdTClassHTBBlock matchgroup=sdHeader start=/^\s*\[HierarchyTokenBucketClass\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdTClassHTBKey,sdTClassKey,@sdLine
+syn match sdTClassHTBKey contained /^\s*Priority\s*=\s*/ nextgroup=sdUInt
+syn match sdTClassHTBKey contained /^\s*\%(QuantumBytes\|MTUBytes\|OverheadBytes\|BufferBytes\|CeilBufferBytes\|Rate\|CeilRate\)\s*=\s*/ nextgroup=sdDatasize
+
+syn region sdTClassQFQBlock matchgroup=sdHeader start=/^\s*\[QuickFairQueueingClass\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdTClassQFQKey,sdTClassKey,@sdLine
+syn match sdTClassQFQKey contained /^\s*Weight\s*=\s*/ nextgroup=sdQFQWeight
+syn match sdTClassQFQKey contained /^\s*MaxPacketBytes\s*=\s*/ nextgroup=sdDatasize,sdQFQSizeErr
+" at least 512 bytes
+syn match   sdQFQSizeErr         contained /+\=0*\%(51[01]\|50\d\|[1-4]\d\d\|\d\{1,2}\)B\=\S\@!/
+syn match   sdQFQWeight          contained /+\=0*\%(102[0-3]\|10[01]\d\|[1-9]\d\{,2}\)\S\@!/
+
+syn region sdQDiscTEQLBlock matchgroup=sdHeader start=/^\s*\[TrivialLinkEqualizer\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQDiscTEQLKey,sdQDiscKey,@sdLine
+syn match sdQDiscTEQLKey contained /^\s*Id\s*=\s*/ nextgroup=sdUInt
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
@@ -535,8 +655,28 @@ hi def link sdNetworkBridgeVLANKey   sdKey
 hi def link sdNetworkCANKey          sdKey
 hi def link sdNetworkIPoIBKey        sdKey
 hi def link sdNetworkMobileKey       sdKey
+hi def link sdQDiscKey               sdKey
+hi def link sdTClassKey              sdKey
+hi def link sdQDiscNetemKey          sdKey
+hi def link sdQDiscTBFKey            sdKey
+hi def link sdQDiscFQPIEKey          sdKey
+hi def link sdQDiscPacketKey         sdKey
+hi def link sdQDiscSFQKey            sdKey
+hi def link sdQDiscBFIFOKey          sdKey
+hi def link sdQDiscCAKEKey           sdKey
+hi def link sdQDiscCoDelKey          sdKey
+hi def link sdTClassDRRKey           sdKey
+hi def link sdQDiscETSKey            sdKey
+hi def link sdQDiscFQKey             sdKey
+hi def link sdQDiscFQCoDelKey        sdKey
+hi def link sdQDiscGREDKey           sdKey
+hi def link sdQDiscHTBKey            sdKey
+hi def link sdTClassHTBKey           sdKey
+hi def link sdTClassQFQKey           sdKey
+hi def link sdQDiscTEQLKey           sdKey
 
 " --- Value links ---
+hi def link sdQFQSizeErr     Error
 hi def link sdRouteDomainErr Error
 hi def link sdOperState          sdValue
 hi def link sdRequiredFamily     sdValue
@@ -601,6 +741,22 @@ hi def link sdFDBFlags           sdValue
 hi def link sdPermille           sdValue
 hi def link sdMobileAuth         sdValue
 hi def link sdMobileFamily       sdValue
+hi def link sdTCHandle           sdValue
+hi def link sdTCParent           sdValue
+hi def link sdTCRoot             sdValue
+hi def link sdTCSpecial          sdValue
+hi def link sdCAKEOverhead       sdValue
+hi def link sdCAKEMPU            sdValue
+hi def link sdCAKECompensation   sdValue
+hi def link sdCAKEIsolation      sdValue
+hi def link sdCAKEPreset         sdValue
+hi def link sdCAKEAckFilter      sdValue
+hi def link sdETSBands           sdValue
+hi def link sdETSPriority        sdValue
+hi def link sdDatasizeItem       sdValue
+hi def link sdGREDQueues         sdValue
+hi def link sdHTBClass           sdValue
+hi def link sdQFQWeight          sdValue
 
 " --- Symbol links ---
 hi def link sdIPv6TokenType sdSymbol
