@@ -13,6 +13,7 @@ Desciption=typo
 # error
 no assignment
 X-Foo=bar
+RequiresMountsFor=/foo "/foo bar"
 # error
 ConditionFraction=foo:50%
 

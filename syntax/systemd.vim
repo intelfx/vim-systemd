@@ -144,6 +144,12 @@ syn match sdCalTime contained /\s*[0-9*][0-9*,./]*\%(:[0-9*,./]\+\)\{1,2}/ conta
 syn match sdCalTZ   contained /\s*\<\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*/
 " seconds since the epoch
 syn match   sdCalTimestamp contained /@\d\+\%(\.\d\+\)\=/ nextgroup=sdCalTZ
+" --- Words and escape sequences ---
+" an item of a whitespace-separated list ends here
+let s:end = '\%(\S\@!\|\\\n\)\@='
+" the rest of a word, starting outside of quotes
+let s:char = '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\|"\%([^"\\]\|\\.\)*"\|' .. "'\\%([^'\\\\]\\|\\\\.\\)*'" .. '\)'
+let s:rest = s:char .. '*'
 
 " --- Filenames and paths ---
 " sdFilename: relative file name or path (e.g. RuntimeDirectory=foodaemon)
@@ -152,8 +158,12 @@ syn match sdFilename       contained /\S\+/ contains=@sdFormat
 "   resolves to an absolute path (e.g. PIDFile=%t/foo.pid)
 "   Specifiers producing absolute paths: %c %C %d %D %E %f %h %L %r %R %S %s %t %T %V %y %Y
 syn match sdFilepath       contained /\%(%[cCdDEfhLrRSstTVyY]\|\/\)\S*/ contains=@sdFormat
-" sdFileList: whitespace-separated list of absolute paths
-syn region sdFileList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilepath,@sdList
+" --- File names and paths ---
+" sdFileList: whitespace-separated list of absolute paths, which can be quoted
+let s:abs = '\%(\/\|%[cCdDEfhIJLPrRsStTVyY]\)'
+let s:pathword = '\%(' .. s:abs .. s:rest .. '\|"' .. s:abs .. '\%([^"\\]\|\\.\)*"' .. s:rest .. '\|' .. "'" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'" .. s:rest .. '\)'
+exe 'syn match sdFileItem   contained /' .. s:pathword .. s:end .. '/ contains=@sdFormat'
+syn region  sdFileList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFileItem,@sdList
 " sdColonPath{List,Sep,Err}: colon-separated list of absolute paths (e.g. ExecSearchPath=)
 syn match sdColonPathErr  contained /\%(:\+\|[^:]\+\)/ keepend contains=sdErr nextgroup=sdColonPathSep,sdColonPathList,sdColonPathErr
 syn match sdColonPathSep  contained /:/ nextgroup=sdColonPathList,sdColonPathErr
