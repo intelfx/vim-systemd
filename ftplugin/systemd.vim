@@ -1,7 +1,7 @@
 " Vim filetype plugin file
-" Language:             systemd unit files
+" Language:             systemd configuration files, see systemd.syntax(7)
 " Previous Maintainer:  Will Woods <wwoods@redhat.com>
-" Latest Revision:      Sep 25, 2019
+" Last Change:          systemd v263
 
 if exists("b:did_ftplugin")
   finish
@@ -56,4 +56,3 @@ endif
 
 let &cpo = s:cpo_save
 unlet s:cpo_save
-
