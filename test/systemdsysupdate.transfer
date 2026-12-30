@@ -1,0 +1,21 @@
+[Transfer]
+ProtectVersion=%A
+Verify=no
+# error
+Verify=maybe
+
+[Source]
+Type=url-file
+Path=https://example.com/
+MatchPattern=foo_@v.raw.xz
+# error
+Type=foo
+
+[Target]
+Type=partition
+Path=auto
+MatchPattern=foo_@v
+MatchPartitionType=root
+InstancesMax=2
+# error
+InstancesMax=foo
