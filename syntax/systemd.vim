@@ -498,11 +498,13 @@ syn keyword sdNUMAPolicy    contained default preferred bind interleave local
 syn keyword sdAddressFamily     contained AF_LOCAL AF_UNIX AF_FILE AF_INET AF_AX25 AF_IPX AF_APPLETALK AF_NETROM AF_BRIDGE AF_ATMPVC AF_X25 AF_INET6 AF_ROSE AF_DECnet AF_NETBEUI AF_SECURITY AF_KEY AF_NETLINK AF_ROUTE AF_PACKET AF_ASH AF_ECONET AF_ATMSVC AF_RDS AF_SNA AF_IRDA AF_PPPOX AF_WANPIPE AF_LLC AF_IB AF_MPLS AF_CAN AF_TIPC AF_BLUETOOTH AF_IUCV AF_RXRPC AF_ISDN AF_PHONET AF_IEEE802154 AF_CAIF AF_ALG AF_NFC AF_VSOCK AF_KCM AF_QIPCRTR AF_SMC AF_XDP AF_MCTP
 syn region  sdAddressFamilyList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAddressFamily,sdComma,@sdList
 syn match   sdAddressFamilyNone contained /none\S\@!/
-" Filesystem type list: contains @group names and individual filesystem names (kernel-dependent, free-form)
+
 " see systemd.exec(5), RestrictFileSystems=
-syn keyword sdFilesystemGroup contained @basic-api @auxiliary-api @common-block @historical-block @network @privileged-api @temporary @known
-syn match   sdFilesystemName contained /[a-z0-9_]\+/
-syn region   sdFilesystemList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilesystemGroup,sdFilesystemName,@sdList
+"   - groups are generated with `systemd-analyze filesystems`
+"   - names are dependent on the kernel, hence they are not validated
+syn keyword sdFilesystemGroup contained @basic-api @anonymous @application @auxiliary-api @common-block @historical-block @network @privileged-api @security @temporary @known
+syn match   sdFilesystemName  contained /[A-Za-z0-9_.-]\+[^[:space:],]\@!/
+syn region  sdFilesystemList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilesystemGroup,sdFilesystemName,sdComma,@sdList
 
 " --- Exec context enum types ---
 " Source: src/core/namespace.h — ProtectSystem
