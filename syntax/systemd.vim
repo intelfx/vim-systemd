@@ -22,6 +22,11 @@ syn match sdErr contained /\s*\S\+/ nextgroup=sdErr
 " this doesn't set nextgroup - useful for list items
 syn match sdErrItem contained /\S\+/ contains=sdErr
 
+" directives and sections with the 'X-' prefix are reserved for extensions and ignored
+syn match   sdKeyExt        contained /^\s*X-[^=]*=\s*/ nextgroup=sdString
+
+syn region  sdExtBlock      matchgroup=sdHeader start=/^\s*\[X-[^]]*\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdComment
+
 " comments
 syn keyword sdTodo contained TODO XXX FIXME NOTE
 
@@ -40,7 +45,7 @@ syn cluster sdCont          contains=sdContinue,sdContComment
 syn region  sdContinued     contained matchgroup=sdContinue start=/\\\n/ matchgroup=NONE skip=/\\$/ end=/$/ contains=@sdCont
 
 " everything that may appear in a section, in addition to its own directives
-syn cluster sdLine          contains=sdComment,sdContinued
+syn cluster sdLine          contains=sdKeyExt,sdComment,sdContinued
 
 " === 2. Common value types ===
 
@@ -675,6 +680,7 @@ hi def link sdEnvArg        PreProc
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
 hi def link sdErr           Error
+hi def link sdKeyExt          PreProc
 hi def link sdEnvDef        Identifier
 hi def link sdUnitName      PreProc
 hi def link sdKey           Statement
