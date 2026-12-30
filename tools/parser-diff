@@ -11,11 +11,16 @@ systemd build tree) and to Vim, and reports the differences:
 "strict" mismatches are bugs. "lax" mismatches are a matter of degree, as many
 values cannot be validated with regular expressions.
 
+With --directives, only the lists of directives are compared:
+
+    missing the directive is known to systemd, but not to Vim
+    unknown the directive is known to Vim, but not to systemd
+
 Usage:
     tools/parser-diff [options] SOURCE-TREE FORMAT...
 
-FORMAT is one of the keys of the FORMATS table below, or "all". The source tree must contain a
-build directory with compiled fuzzers and tools.
+FORMAT is one of the keys of the FORMATS or DIRECTIVES table below, or "all". The source tree
+must contain a build directory with compiled fuzzers and tools.
 """
 
 import argparse
@@ -497,6 +502,11 @@ FORMATS = {
     ),
 }
 
+# Formats for which there is no tool to parse a single file, only the directives can be compared
+DIRECTIVES = {
+    'unit': ('systemd', ['src/core/load-fragment-gperf.gperf.in', 'src/shared/install.c']),
+}
+
 # Log messages which do not mean that the value was rejected
 BENIGN = re.compile(
     r'is obsolete|is deprecated|updating .* automatically|references a path below legacy directory|'
@@ -572,12 +582,52 @@ def known(table, names, value):
     return any(re.fullmatch(k, name) and re.fullmatch(v, value) for k, v, _ in table for name in names)
 
 
+def compare_directives(tree, names):
+    """Print the differences between the lists of directives, and return the number of differences"""
+    tables = {}
+    for name in names:
+        tables[name] = set()
+        for path in DIRECTIVES[name][1]:
+            path, _, only = path.partition(':')
+            tables[name] |= {k[:2] for k in table_keys(tree / path) if only in ('', k[0])}
+
+    count = 0
+    with tempfile.TemporaryDirectory(prefix='parser-diff.') as d:
+        for name in names:
+            filetype = DIRECTIVES[name][0]
+            syntax = (REPO / f'syntax/{filetype}.vim').read_text()
+            # every directive and every word in the syntax file is tried in every section
+            keys = {k for _, k in tables[name]}
+            for line in re.findall(r'(?m)^syn match\s+\w+Key\s.*', syntax):
+                keys |= set(re.findall(r'[A-Z][A-Za-z0-9]+', line))
+            sections = {s for s, _ in tables[name]}
+            for line in re.findall(r'(?m)^syn region.*matchgroup=sdHeader start=(\S+)', syntax):
+                sections |= set(re.findall(r'[A-Z][A-Za-z0-9]+', line))
+            # Quadlets are not a part of systemd
+            sections -= {'Artifact', 'Build', 'Container', 'Image', 'Kube', 'Pod', 'Quadlet', 'Volume'}
+            if name == 'unit':
+                sections -= {'Network'}
+
+            tried = [(s, k) for s in sorted(sections) for k in sorted(keys)]
+            path = pathlib.Path(d) / name
+            path.write_text(''.join(f'[{s}]\n{k}=\n' for s, k in tried))
+            bad = {n for _, n in syntax_errors(filetype, [path])}
+            accepted = {sk for i, sk in enumerate(tried) if not {2 * i + 1, 2 * i + 2} & bad}
+
+            for label, items in (('missing', tables[name] - accepted), ('unknown', accepted - tables[name])):
+                for section, key in sorted(items):
+                    print(f'{name}: {section}.{key}: {label}')
+                count += len(items)
+    return count
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('tree', type=pathlib.Path)
     ap.add_argument('format', nargs='+')
     ap.add_argument('-k', '--key', action='append', help='only test directives matching this regex (Section.Key)')
     ap.add_argument('-p', '--by-parser', action='store_true', help='only test one directive for each parser function')
+    ap.add_argument('-d', '--directives', action='store_true', help='only compare the lists of directives')
     ap.add_argument('-s', '--strict', action='store_true', help='only show "strict" mismatches')
     ap.add_argument('-l', '--lax', action='store_true', help='only show "lax" mismatches')
     ap.add_argument('-v', '--value', action='append', help='test this value instead of the built-in pool')
@@ -587,6 +637,9 @@ def main():
     ap.add_argument('--cache', type=pathlib.Path, help='remember the verdicts of the systemd parsers in this directory')
     args = ap.parse_args()
     args.tree = args.tree.resolve()
+
+    if args.directives:
+        return 1 if compare_directives(args.tree, list(DIRECTIVES) if args.format == ['all'] else args.format) else 0
 
     formats = list(FORMATS) if args.format == ['all'] else args.format
     total = collections.Counter()
