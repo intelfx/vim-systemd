@@ -101,6 +101,10 @@ CoredumpFilter=0x33
 RootHash=/foo/bar.roothash
 WorkingDirectory=~
 IOUringFilter=read write
+CPUSetPartition=isolated
+OOMRules=foo
+CPUPressureWatch=auto
+IOPressureThresholdSec=1s
 IPAddressAllow=10.0.0.0/8 localhost ::1
 # error
 IPAddressAllow=10.0.0.0/33

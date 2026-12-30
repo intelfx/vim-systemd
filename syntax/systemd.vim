@@ -747,6 +747,7 @@ syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ ne
 syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPermyriadAny
 syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDuration
 syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdCPUSet,sdSpecifiers
+syn match sdResCtlKey contained /^\s*CPUSetPartition\s*=\s*/ nextgroup=sdCPUSetPartition
 " --- Memory ---
 syn match sdResCtlKey contained /^\s*\%(MemoryMin\|\%(Startup\)\=Memory\%(Low\|SwapMax\|ZSwapMax\)\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
 syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity,sdZeroErr
@@ -777,9 +778,10 @@ syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureDurationSec\s*=\s*/
 " at least 1s, only the most obvious errors are detected
 syn match sdOOMDurationErr contained /\%(0\+\|infinity\)\S\@!/
 syn match sdResCtlKey contained /^\s*ManagedOOMPreference\s*=\s*/ nextgroup=sdManagedOOMPref
-" --- Memory pressure ---
-syn match sdResCtlKey contained /^\s*MemoryPressureWatch\s*=\s*/ nextgroup=sdPressureWatch,sdBool
-syn match sdResCtlKey contained /^\s*MemoryPressureThresholdSec\s*=\s*/ nextgroup=sdDuration
+syn match sdResCtlKey contained /^\s*OOMRules\s*=\s*/ nextgroup=sdOOMRuleList
+" --- Pressure ---
+syn match sdResCtlKey contained /^\s*\%(CPU\|IO\|Memory\)PressureWatch\s*=\s*/ nextgroup=sdPressureWatch,sdBool
+syn match sdResCtlKey contained /^\s*\%(CPU\|IO\|Memory\)PressureThresholdSec\s*=\s*/ nextgroup=sdDuration
 " --- BPF / network ---
 syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/ nextgroup=sdBPFAttachType
 syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/ nextgroup=sdSocketBind
@@ -800,9 +802,13 @@ syn keyword sdDevPolicy     contained strict closed auto
 " Source: src/shared/cgroup-setup.c — cg_weight_parse(), cg_cpu_weight_parse()
 syn match   sdWeight        contained /+\=0*\%(10000\|[1-9]\d\{,3}\)\S\@!/
 syn keyword sdCPUWeight     contained idle
+" Source: src/core/cgroup.c — cpuset_partition_table[]
+syn keyword sdCPUSetPartition contained member root isolated
 " Source: src/shared/in-addr-prefix-util.c — config_parse_in_addr_prefixes()
 syn keyword sdIPFilterName  contained any localhost link-local multicast
 syn region  sdIPFilterList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIPFilterName,@sdIPAddress,@sdIPPrefix,@sdList
+syn match   sdOOMRule       contained /[^/[:space:]\\"'?*[]\+\S\@!/
+syn region  sdOOMRuleList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdOOMRule,@sdList
 " Source: src/shared/bpf-program.c — bpf_cgroup_attach_type_table[]
 syn match   sdBPFAttachType contained /\%(ingress\|egress\|sock_create\|sock_ops\|device\|bind[46]\|connect[46]\|post_bind[46]\|sendmsg[46]\|recvmsg[46]\|sysctl\|[gs]etsockopt\):/ contains=sdColon nextgroup=sdFilepathFmt
 let s:port = '+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
@@ -1212,6 +1218,7 @@ hi def link sdNFTSet            sdValue
 hi def link sdCgroupVer         sdValue
 hi def link sdCondUpdateDir     sdValue
 hi def link sdCPUWeight         sdValue
+hi def link sdCPUSetPartition   sdValue
 hi def link sdUtmpMode          sdValue
 hi def link sdCPUAffinityNUMA   sdValue
 hi def link sdQuotaOff          sdValue
