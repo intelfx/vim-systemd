@@ -34,6 +34,7 @@ au BufNewFile,BufRead */systemd/{sysext,confext}.conf{,.d/*.conf} set filetype=s
 au BufNewFile,BufRead */systemd/timesyncd.conf{,.d/*.conf} set filetype=systemdtimesyncdconf
 " see kernel-install(8), ukify(1)
 au BufNewFile,BufRead */kernel/install.conf{,.d/*.conf} set filetype=kernelinstallconf
+au BufNewFile,BufRead */kernel/uki.conf,ukify.conf set filetype=ukifyconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with
