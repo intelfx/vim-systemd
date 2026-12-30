@@ -343,6 +343,12 @@ syn cluster sdVersion        contains=sdVersionSubject,sdVersionCompare,sdVersio
 syn keyword sdFirmware       contained uefi device-tree
 syn region  sdFirmwareArg    contained matchgroup=sdFirmware start=/device-tree-compatible(/ end=/)$/ oneline
 exe 'syn region sdFirmwareArg contained matchgroup=sdFirmware start=/smbios-field(\ze\s*[a-z_]\+\s*' .. s:op .. '/ end=/)$/ contains=sdCompareOp oneline'
+" Source: src/shared/condition.c — condition_test_osrelease()
+exe 'syn match sdOSReleaseKey contained /\h\w*' .. s:op .. '\S\@=/ contains=sdCompareOp nextgroup=sdOSReleaseVal'
+exe 'syn match sdOSReleaseKey contained /["' .. "'" .. ']\h\w*' .. s:op .. '\S\@=/ contains=sdCompareOp nextgroup=sdOSReleaseQuoted'
+syn match   sdOSReleaseVal    contained /\S\+/ contains=@sdFormat,sdContinue
+syn match   sdOSReleaseQuoted contained /[^"']*["']/ contains=@sdFormat
+syn region  sdCondOSRelease   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdOSReleaseKey,@sdList
 " Source: src/shared/creds-util.c — credential_name_valid(), credential_glob_valid()
 syn match   sdCredentialName contained /[^/:[:space:]]\%([^/:]*[^/:[:space:]]\)\=\S\@!/ contains=@sdFormat
 
@@ -848,9 +854,12 @@ syn match sdUnitKey contained /^\s*ConditionFirmware\s*=\s*|\=\s*!\=\s*/ contain
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Credential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Memory\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondMemoryOp,sdDatasize,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)CPUs\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondCPUsOp,sdUInt,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)OSRelease\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondOSRelease
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(MemoryPressure\|CPUPressure\|IOPressure\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondPressure,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Environment\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondEnvironment,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(CPUFeature\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCondWord,sdSpecifiers
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\|CPUFeature\|Environment\|OSRelease\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
@@ -858,6 +867,8 @@ syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " Source: src/shared/condition.c — condition_test_control_group_controller()
 syn keyword sdCgroupVer       contained v1 v2
 syn match   sdCondUpdateDir   contained /\/\%(etc\|var\)\/\=\S\@!/
+syn match   sdCondWord        contained /[A-Za-z0-9_.-]\+\S\@!/
+syn match   sdCondEnvironment contained /\h\w*\%(=.*\)\=$/
 let s:op = '\%(<>\|[<>]=\=\|==\=\|!=\)'
 exe 'syn match sdCondMemoryOp contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdDatasize'
 exe 'syn match sdCondCPUsOp  contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdUInt'
@@ -1047,6 +1058,7 @@ hi def link sdKeyErr          Error
 hi def link sdKeyExt          PreProc
 hi def link sdEnvDef        Identifier
 hi def link sdEnvQuotedDef    Identifier
+hi def link sdOSReleaseKey    Identifier
 hi def link sdUnitName      PreProc
 hi def link sdKey           Statement
 hi def link sdValue         Constant
@@ -1192,6 +1204,7 @@ hi def link sdDeferTrigger      sdValue
 hi def link sdArch              sdValue
 hi def link sdArchNative      sdValue
 hi def link sdUserGroup         sdValue
+hi def link sdCondWord          sdValue
 hi def link sdCondPressure      sdValue
 hi def link sdSystemCallGroup   sdValue
 hi def link sdSystemCallName    sdValue
