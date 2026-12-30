@@ -33,6 +33,7 @@ if !exists("*s:KeywordLookup")
   let s:pages = {
 	\ 'systemd': 'systemd.unit',
 	\ 'systemdnspawn': 'systemd.nspawn',
+	\ 'systemdoomrule': 'oomd.conf',
 	\ 'systemdsystemconf': 'systemd-system.conf',
 	\ 'systemdcoredumpconf': 'coredump.conf',
 	\ 'systemdhomedconf': 'homed.conf',

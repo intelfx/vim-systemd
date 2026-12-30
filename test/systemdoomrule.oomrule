@@ -1,0 +1,8 @@
+# vim: ft=systemdoomrule
+[Rule]
+MemoryPressureAbove=60%
+SwapUsageMax=10.5%
+Action=kill-all
+# error
+Action=kill
+LastingSec=30s

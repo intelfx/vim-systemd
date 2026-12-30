@@ -20,6 +20,8 @@ au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >
 
 " see systemd.nspawn(5)
 au BufNewFile,BufRead *.nspawn,*.nspawn.d/*.conf set filetype=systemdnspawn
+" see oomd.conf(5)
+au BufNewFile,BufRead *.oomrule,*.oomrule.d/*.conf set filetype=systemdoomrule
 
 " === Global configuration ===
 
