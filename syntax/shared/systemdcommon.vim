@@ -368,9 +368,16 @@ exe 'syn match sdIPv6Prefix  contained /' .. s:ipv6 .. '\/' .. s:len6 .. s:end .
 syn cluster sdIPAddress      contains=sdIPv4Address,sdIPv6Address
 syn cluster sdIPPrefix       contains=sdIPv4Prefix,sdIPv6Prefix
 
+" ADDRESS[:PORT][%IFNAME][#SERVERNAME], see systemd-resolved.service(8)
+" Source: src/shared/socket-netlink.c — in_addr_port_ifindex_name_from_string_auto()
 let s:notifname = '\%(\%(+\=\d\+\|0[xXbBoO]\x\+\|all\|default\|\.\.\=\)\S\@!\)\@!'
 let s:ifname = '[!-$&-.0-9;-~]\{1,15}'
 let s:port = '\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
+let s:servername = '\%(#[A-Za-z0-9._-]\+\)\='
+exe 'syn match sdDNSServer   contained /' .. s:ipv4 .. '\%(:' .. s:port .. '\)\=\%(%[!"$&-.0-9;-~]\{1,15}\)\=' .. s:servername .. s:end .. '/'
+exe 'syn match sdDNSServer   contained /' .. s:ipv6 .. '\%(%[!"$&-.0-9;-~]\{1,15}\)\=' .. s:servername .. s:end .. '/'
+exe 'syn match sdDNSServer   contained /\[' .. s:ipv6 .. '\]\%(:' .. s:port .. '\)\=\%(%[!"$&-.0-9;-~]\{1,15}\)\=' .. s:servername .. s:end .. '/'
+syn region  sdDNSServerList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDNSServer,@sdList
 
 " Source: src/basic/parse-util.c — parse_ip_port()
 exe 'syn match sdPort        contained /+\=0*' .. s:port .. '\S\@!/'
@@ -378,6 +385,15 @@ exe 'syn match sdPort        contained /+\=0*' .. s:port .. '\S\@!/'
 "   a name must not be a number, or one of the names used by the kernel in sysctls
 exe 'syn match sdIfname      contained /' .. s:notifname .. s:ifname .. s:end .. '/'
 exe 'syn match sdIfnameAlt   contained /' .. s:notifname .. '[!-$&-.0-9;-~]\+' .. s:end .. '/'
+" Source: src/shared/dns-domain.c — dns_name_is_valid()
+syn match   sdDomain         contained /\%(\.\S\@!\|\%([^.[:space:]\\]\|\\\S\)\{1,63}\%(\.\%([^.[:space:]\\]\|\\\S\)\{1,63}\)*\.\=\)\S\@!/
+syn region  sdDomainList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDomain,@sdList
+" search domains, and routing domains with the '~' prefix
+" Source: src/network/networkd-dns.c, src/resolve/resolved-conf.c — config_parse_domains(), config_parse_search_domains()
+syn match   sdRouteDomain       contained /\~\@=\S\+/ contains=sdRouteDomainFlag
+syn match   sdRouteDomain       contained /\~\=\*\S\@!/ contains=sdRouteDomainFlag
+syn match   sdRouteDomainFlag   contained /\~/
+syn region  sdRouteDomainList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDomain,sdRouteDomain,@sdList
 
 " --- Sockets ---
 " Source: src/shared/socket-netlink.c — socket_address_parse()
@@ -386,6 +402,14 @@ exe 'syn match sdSocketAddress contained /\[[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*]:' .. 
 syn match   sdSocketAbstract contained /@.\+/ contains=@sdFormat
 " Source: src/basic/socket-util.c — socket_address_parse_vsock()
 syn match   sdSocketVsock    contained /vsock\%(-stream\|-dgram\|-seqpacket\)\=:\%(\d\+\|-1\|any\|hypervisor\|local\|host\)\=:\d\+\S\@!/
+
+" --- Name resolution ---
+" addresses or domain names
+syn region  sdServerList        contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDomain,@sdIPAddress,@sdList
+" Source: src/shared/resolve-util.c — resolve_support_table[], dns_over_tls_mode_table[], dnssec_mode_table[]
+syn keyword sdResolveSupport    contained resolve
+syn keyword sdDNSOverTLSMode    contained opportunistic
+syn keyword sdDNSSECMode        contained allow-downgrade
 
 " === 6. Conditions: see systemd.unit(5) ===
 " The conditions listed here are also used in the [Match] sections of the
@@ -528,6 +552,7 @@ hi def link sdIPv4Address     sdValue
 hi def link sdIPv6Address     sdValue
 hi def link sdIPv4Prefix      sdValue
 hi def link sdIPv6Prefix      sdValue
+hi def link sdDNSServer       sdValue
 hi def link sdPort            sdValue
 hi def link sdVersionSubject  sdValue
 hi def link sdVersionNumber   sdValue
@@ -535,6 +560,9 @@ hi def link sdFirmware        sdValue
 hi def link sdSecurityType    sdValue
 hi def link sdSocketAddress   sdValue
 hi def link sdSocketVsock     sdValue
+hi def link sdResolveSupport  sdValue
+hi def link sdDNSOverTLSMode  sdValue
+hi def link sdDNSSECMode      sdValue
 hi def link sdSecureBits      sdValue
 hi def link sdNUMAPolicy      sdValue
 hi def link sdNUMAMaskAll     sdValue
@@ -553,6 +581,7 @@ hi def link sdDashFlag        sdSymbol
 hi def link sdInvertFlag      sdSymbol
 hi def link sdColon           sdSymbol
 hi def link sdComma           sdSymbol
+hi def link sdRouteDomainFlag sdSymbol
 hi def link sdSyscallAction   sdSymbol
 hi def link sdImagePolicyPlus sdSymbol
 hi def link sdImagePolicySep  sdSymbol
