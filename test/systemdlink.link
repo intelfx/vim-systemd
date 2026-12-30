@@ -1,2 +1,16 @@
 [Match]
 OriginalName=*
+
+[Link]
+NamePolicy=keep kernel database onboard slot path
+# error
+NamePolicy=foo
+MACAddressPolicy=persistent
+# error
+MACAddressPolicy=foo
+MTUBytes=1500
+WakeOnLan=magic
+# error
+WakeOnLan=foo
+# error
+MTU=1500

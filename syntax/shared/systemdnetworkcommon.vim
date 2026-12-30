@@ -42,8 +42,13 @@ syn match   sdHwAddr         contained /\x\{1,2}\%(\%(-\x\{1,2}\)\{19}\|\%(-\x\{
 syn match   sdHwAddr         contained /\x\{1,4}\%(\%(\.\x\{1,4}\)\{9}\|\%(\.\x\{1,4}\)\{7}\|\%(\.\x\{1,4}\)\{1,2}\)\S\@!/
 syn region  sdHwAddrList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdHwAddr,@sdIPAddress,@sdList
 
+" Source: src/basic/parse-util.c — parse_mtu()
+"   IEC size
+syn cluster sdMTU            contains=sdDatasize
+
 " lists of interface names
 syn region  sdIfnameList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfname,@sdList
+syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfnameAlt,@sdList
 
 " === 4. Highlight definitions ===
 
