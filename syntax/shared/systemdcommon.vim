@@ -389,12 +389,17 @@ exe 'syn match sdDNSServer   contained /' .. s:ipv6 .. '\%(%[!"$&-.0-9;-~]\{1,15
 exe 'syn match sdDNSServer   contained /\[' .. s:ipv6 .. '\]\%(:' .. s:port .. '\)\=\%(%[!"$&-.0-9;-~]\{1,15}\)\=' .. s:servername .. s:end .. '/'
 syn region  sdDNSServerList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDNSServer,@sdList
 
-" Source: src/basic/parse-util.c — parse_ip_port()
+" Source: src/basic/parse-util.c — parse_ip_port(), parse_ip_port_range()
 exe 'syn match sdPort        contained /+\=0*' .. s:port .. '\S\@!/'
+exe 'syn match sdPortRange   contained /+\=0*' .. s:port .. '\%(-+\=0*' .. s:port .. '\)\=\S\@!/'
 " Source: src/basic/socket-util.c — ifname_valid_full()
 "   a name must not be a number, or one of the names used by the kernel in sysctls
 exe 'syn match sdIfname      contained /' .. s:notifname .. s:ifname .. s:end .. '/'
 exe 'syn match sdIfnameAlt   contained /' .. s:notifname .. '[!-$&-.0-9;-~]\+' .. s:end .. '/'
+" Source: src/basic/ether-addr-util.c — parse_ether_addr()
+let s:ether = '\%(\x\{1,2}\%(:\x\{1,2}\)\{5}\|\x\{1,2}\%(-\x\{1,2}\)\{5}\|\x\{1,4}\%(\.\x\{1,4}\)\{2}\)'
+exe 'syn match sdEtherAddr   contained /' .. s:ether .. s:end .. '/'
+syn region  sdEtherAddrList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdEtherAddr,@sdList
 " Source: src/basic/hostname-util.c — hostname_is_valid()
 syn match   sdHostname       contained /[A-Za-z0-9]\%([A-Za-z0-9-]*[A-Za-z0-9]\)\=\%(\.[A-Za-z0-9]\%([A-Za-z0-9-]*[A-Za-z0-9]\)\=\)*\S\@!/
 " Source: src/shared/dns-domain.c — dns_name_is_valid()
@@ -568,6 +573,8 @@ hi def link sdIPv4Prefix      sdValue
 hi def link sdIPv6Prefix      sdValue
 hi def link sdDNSServer       sdValue
 hi def link sdPort            sdValue
+hi def link sdPortRange       sdValue
+hi def link sdEtherAddr       sdValue
 hi def link sdVersionSubject  sdValue
 hi def link sdVersionNumber   sdValue
 hi def link sdFirmware        sdValue
