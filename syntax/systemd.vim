@@ -458,6 +458,7 @@ syn match sdExecKey contained /^\s*SecureBits\s*=\s*/ nextgroup=sdSecureBitList
 syn match sdExecKey contained /^\s*\%(SystemCallFilter\|SystemCallLog\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdSyscallList
 syn match sdExecKey contained /^\s*SystemCallArchitectures\s*=\s*/ nextgroup=sdSyscallArchList
 syn match sdExecKey contained /^\s*SystemCallErrorNumber\s*=\s*/ nextgroup=sdErrno,sdSyscallErrnoNum,sdSyscallKill,sdZeroErr
+syn match sdExecKey contained /^\s*IOUringFilter\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdIOUringOpList
 syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyNone,sdAddressFamilyList
 syn match sdExecKey contained /^\s*RestrictNamespaces\s*=\s*/ nextgroup=sdNamespaceList,sdBool
 syn match sdExecKey contained /^\s*RestrictNamespaces\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdNamespaceList
@@ -656,6 +657,11 @@ syn keyword sdQuotaOff      contained off
 " Source: src/shared/numa-util.c — mpol_table[]
 syn keyword sdNUMAPolicy    contained default preferred bind interleave local preferred-many weighted-interleave
 syn keyword sdNUMAMaskAll   contained all
+
+" see io_uring_enter(2)
+" Source: src/shared/io-uring-filter.c — io_uring_op_table[]
+syn keyword sdIOUringOp       contained nop readv writev fsync read_fixed write_fixed poll_add poll_remove sync_file_range sendmsg recvmsg timeout timeout_remove accept async_cancel link_timeout connect fallocate openat close files_update statx read write fadvise madvise send recv openat2 epoll_ctl splice provide_buffers remove_buffers tee shutdown renameat unlinkat mkdirat symlinkat linkat msg_ring fsetxattr setxattr fgetxattr getxattr socket uring_cmd send_zc sendmsg_zc read_multishot waitid futex_wait futex_wake futex_waitv fixed_fd_install ftruncate bind listen recv_zc epoll_wait readv_fixed writev_fixed pipe nop128 uring_cmd128
+syn region  sdIOUringOpList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIOUringOp,sdComma,@sdList
 
 " see address_families(7)
 " Source: src/shared/parse-helpers.c — parse_address_families_full()
@@ -1209,6 +1215,7 @@ hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
 hi def link sdCPUAffinityNUMA   sdValue
 hi def link sdQuotaOff          sdValue
+hi def link sdIOUringOp         sdValue
 hi def link sdNUMAPolicy        sdValue
 hi def link sdNUMAMaskAll     sdValue
 hi def link sdSyscallArch     sdValue
