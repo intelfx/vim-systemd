@@ -38,6 +38,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdjournalremoteconf': 'journal-remote.conf',
 	\ 'systemdjournaluploadconf': 'journal-upload.conf',
 	\ 'systemdjournaldconf': 'journald.conf',
+	\ 'systemdlogindconf': 'logind.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',

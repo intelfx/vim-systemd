@@ -24,6 +24,7 @@ au BufNewFile,BufRead */systemd/homed.conf{,.d/*.conf} set filetype=systemdhomed
 au BufNewFile,BufRead */systemd/journal-remote.conf{,.d/*.conf} set filetype=systemdjournalremoteconf
 au BufNewFile,BufRead */systemd/journal-upload.conf{,.d/*.conf} set filetype=systemdjournaluploadconf
 au BufNewFile,BufRead */systemd/journald{,@*}.conf{,.d/*.conf} set filetype=systemdjournaldconf
+au BufNewFile,BufRead */systemd/logind.conf{,.d/*.conf} set filetype=systemdlogindconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with
