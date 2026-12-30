@@ -1,10 +1,5 @@
-au BufNewFile,BufRead *.automount set filetype=systemd
-au BufNewFile,BufRead *.mount     set filetype=systemd
-au BufNewFile,BufRead *.path      set filetype=systemd
-au BufNewFile,BufRead *.slice     set filetype=systemd
-au BufNewFile,BufRead *.scope     set filetype=systemd
-au BufNewFile,BufRead *.service   set filetype=systemd
-au BufNewFile,BufRead *.socket    set filetype=systemd
-au BufNewFile,BufRead *.swap      set filetype=systemd
-au BufNewFile,BufRead *.target    set filetype=systemd
-au BufNewFile,BufRead *.timer     set filetype=systemd
+" Vim filetype detection for systemd configuration files
+
+" === Units: see systemd.unit(5) ===
+
+au BufNewFile,BufRead *.{automount,mount,path,scope,service,slice,socket,swap,target,timer} set filetype=systemd
