@@ -119,6 +119,8 @@ ManagedOOMMemoryPressureDurationSec=0
 ListenStream=/run/foo.sock
 ListenStream=[::1]:80
 ListenStream=vsock::1234
+# error
+ListenStream=70000
 SocketMode=0666
 Service=foo.service
 SocketMode=0666

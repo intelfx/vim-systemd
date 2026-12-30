@@ -240,10 +240,21 @@ syn cluster sdIPPrefix       contains=sdIPv4Prefix,sdIPv6Prefix
 
 let s:notifname = '\%(\%(+\=\d\+\|0[xXbBoO]\x\+\|all\|default\|\.\.\=\)\S\@!\)\@!'
 let s:ifname = '[!-$&-.0-9;-~]\{1,15}'
+let s:port = '\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
+" Source: src/basic/parse-util.c — parse_ip_port()
+exe 'syn match sdPort        contained /+\=0*' .. s:port .. '\S\@!/'
 " Source: src/basic/socket-util.c — ifname_valid_full()
 "   a name must not be a number, or one of the names used by the kernel in sysctls
 exe 'syn match sdIfname      contained /' .. s:notifname .. s:ifname .. s:end .. '/'
 exe 'syn match sdIfnameAlt   contained /' .. s:notifname .. '[!-$&-.0-9;-~]\+' .. s:end .. '/'
+
+" --- Sockets ---
+" Source: src/shared/socket-netlink.c — socket_address_parse()
+exe 'syn match sdSocketAddress contained /\%(\d\{1,3}\.\)\{3}\d\{1,3}:' .. s:port .. '\%(%\S\+\)\=\S\@!/'
+exe 'syn match sdSocketAddress contained /\[[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*]:' .. s:port .. '\%(%\S\+\)\=\S\@!/'
+syn match   sdSocketAbstract contained /@.\+/ contains=@sdFormat
+" Source: src/basic/socket-util.c — socket_address_parse_vsock()
+syn match   sdSocketVsock    contained /vsock\%(-stream\|-dgram\|-seqpacket\)\=:\%(\d\+\|-1\|any\|hypervisor\|local\|host\)\=:\d\+\S\@!/
 
 " === 3. Common flag types ===
 
@@ -947,8 +958,9 @@ syn match   sdOpenFileFlag  contained /[:,]\@1<=\%(read-only\|append\|truncate\|
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
-syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\|Netlink\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdSocketKey contained /^\s*Listen\%(Stream\|Datagram\|SequentialPacket\)\s*=\s*/ nextgroup=sdPort,sdSocketAddress,sdSocketAbstract,sdSocketVsock,sdFilepathFmt,sdSpecifiers
 syn match sdSocketKey contained /^\s*Listen\%(FIFO\|Special\|MessageQueue\|USBFunction\)\s*=\s*/ nextgroup=sdFilepathFmt
+syn match sdSocketKey contained /^\s*ListenNetlink\s*=\s*/ nextgroup=sdListenNetlink,sdSpecifiers
 syn match sdSocketKey contained /^\s*\%(SocketMode\|DirectoryMode\)\s*=\s*/ nextgroup=sdOctal
 syn match sdSocketKey contained /^\s*\%(Backlog\|MaxConnections\|MaxConnectionsPerSource\|KeepAliveProbes\|MessageQueueMessageSize\)\s*=\s*/ nextgroup=sdUInt
 syn match sdSocketKey contained /^\s*\%(Priority\|IPTTL\|Mark\|MessageQueueMaxMessages\)\s*=\s*/ nextgroup=sdInt
@@ -970,6 +982,9 @@ syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdForm
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
 
 " --- [Socket] value types ---
+" Source: src/basic/socket-util.c — netlink_family_table[]
+syn keyword sdListenNetlink  contained nextgroup=sdUInt skipwhite route firewall inet-diag nflog xfrm selinux iscsi audit fib-lookup connector netfilter ip6-fw dnrtmsg kobject-uevent generic scsitransport ecryptfs rdma
+syn match   sdListenNetlink  contained nextgroup=sdUInt skipwhite /+\=\d\+\S\@!/
 syn match   sdBindToAny      contained /\*\S\@!/
 exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.service' .. s:end .. '/ contains=@sdFormat'
 syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
@@ -1115,6 +1130,8 @@ hi def link sdVirtClass       sdValue
 hi def link sdServiceType       sdValue
 hi def link sdNotifyType        sdValue
 hi def link sdSecurityType      sdValue
+hi def link sdSocketAddress   sdValue
+hi def link sdSocketVsock     sdValue
 hi def link sdSecureBits        sdValue
 hi def link sdMountFlags        sdValue
 hi def link sdCoredumpFilter    sdValue
@@ -1125,6 +1142,7 @@ hi def link sdRestartType       sdValue
 hi def link sdSignalName        sdValue
 hi def link sdExitStatusName    sdValue
 hi def link sdOpenFileFlag      sdValue
+hi def link sdListenNetlink     sdValue
 hi def link sdBindToAny         sdValue
 hi def link sdBindIPv6          sdValue
 hi def link sdIPTOS             sdValue
@@ -1201,6 +1219,7 @@ hi def link sdIPv4Address     sdValue
 hi def link sdIPv6Address     sdValue
 hi def link sdIPv4Prefix      sdValue
 hi def link sdIPv6Prefix      sdValue
+hi def link sdPort            sdValue
 hi def link sdVersionSubject  sdValue
 hi def link sdVersionNumber   sdValue
 hi def link sdFirmware        sdValue
