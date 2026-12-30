@@ -36,19 +36,12 @@ Podman quadlets are highlighted as units, but their own sections are not validat
 
 ## Installation
 
-You can install `wgwoods/vim-systemd-syntax` pretty easily with your favorite
-Vim plugin manager. (If you don't have one already,
-[vim-plug](https://github.com/junegunn/vim-plug) is nice and simple.)
+Use your favorite Vim plugin manager, or clone this repository into a package directory:
 
-This should probably work too:
+    git clone https://github.com/wgwoods/vim-systemd-syntax ~/.vim/pack/plugins/start/vim-systemd-syntax
 
-    mkdir -p ~/.vim/plugin
-    cd ~/.vim/plugin
-    git clone https://github.com/wgwoods/vim-systemd-syntax
-
-Or you can just drop the three `.vim` files in `~/.vim/syntax`,
-`~/.vim/ftdetect`, and `/.vim/ftplugin` manually. I'm sure you'll figure it
-out, you red-hot vim hacker you.
+If you copy the files manually, `syntax/shared/` is required as well, because it contains the
+definitions which are shared by all filetypes.
 
 ## TODO
 
