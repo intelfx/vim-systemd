@@ -3,3 +3,18 @@ Name=en* !enp0s1
 MACAddress=00:11:22:33:44:55
 # error
 MACAddress=00:11:22
+
+[Network]
+DHCP=ipv4
+# error
+DHCP=ipv5
+Address=192.168.0.15/24
+Address=2001:db8::1/64
+# error
+Address=192.168.0.15/33
+Gateway=192.168.0.1
+# error
+Gateway=_dhcp4
+LinkLocalAddressing=fallback
+# error
+Adress=192.168.0.15/24

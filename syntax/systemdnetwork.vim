@@ -40,16 +40,133 @@ syn keyword sdRequiredFamily   contained any ipv4 ipv6 both
 " Source: src/network/networkd-network.c — activation_policy_table[]
 syn keyword sdActivationPolicy contained up always-up manual always-down down bound
 
+" === 2. [Network] ===
+
+syn region sdNetworkBlock matchgroup=sdHeader start=/^\s*\[Network\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkKey,@sdLine
+syn match sdNetworkKey contained /^\s*Description\s*=\s*/ nextgroup=sdString
+" --- DHCP and link-local addressing ---
+syn match sdNetworkKey contained /^\s*DHCP\s*=\s*/ nextgroup=sdBool,sdIPFamily,sdLegacyFamily
+syn match sdNetworkKey contained /^\s*DHCPRelay\s*=\s*/ nextgroup=sdDHCPRelayMode
+syn match sdNetworkKey contained /^\s*DHCPServer\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*LinkLocalAddressing\s*=\s*/ nextgroup=sdBool,sdIPFamily,sdLinkLocalCompat
+syn match sdNetworkKey contained /^\s*IPv6LinkLocalAddressGenerationMode\s*=\s*/ nextgroup=sdIPv6LLMode
+syn match sdNetworkKey contained /^\s*IPv6StableSecretAddress\s*=\s*/ nextgroup=sdIPv6Address,sdNullAddressErr
+syn match sdNetworkKey contained /^\s*IPv4LLStartAddress\s*=\s*/ nextgroup=sdIPv4LLAddress
+syn match sdNetworkKey contained /^\s*\%(IPv4LLRoute\|DefaultRouteOnDevice\)\s*=\s*/ nextgroup=sdBool
+" --- Name resolution ---
+syn match sdNetworkKey contained /^\s*\%(LLMNR\|MulticastDNS\)\s*=\s*/ nextgroup=sdBool,sdResolveSupport
+syn match sdNetworkKey contained /^\s*DNSOverTLS\s*=\s*/ nextgroup=sdBool,sdDNSOverTLSMode
+syn match sdNetworkKey contained /^\s*DNSSEC\s*=\s*/ nextgroup=sdBool,sdDNSSECMode
+syn match sdNetworkKey contained /^\s*DNSSECNegativeTrustAnchors\s*=\s*/ nextgroup=sdDomainList
+syn match sdNetworkKey contained /^\s*DNS\s*=\s*/ nextgroup=sdDNSServerList
+syn match sdNetworkKey contained /^\s*DNSDefaultRoute\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*Domains\s*=\s*/ nextgroup=sdRouteDomainList
+syn match sdNetworkKey contained /^\s*UseDomains\s*=\s*/ nextgroup=sdBool,sdUseDomains
+syn match sdNetworkKey contained /^\s*NTP\s*=\s*/ nextgroup=sdServerList
+" --- LLDP ---
+syn match sdNetworkKey contained /^\s*LLDP\s*=\s*/ nextgroup=sdBool,sdLLDPMode
+syn match sdNetworkKey contained /^\s*EmitLLDP\s*=\s*/ nextgroup=sdBool,sdEmitLLDPMode
+" --- Carrier ---
+syn match sdNetworkKey contained /^\s*BindCarrier\s*=\s*/ nextgroup=sdWordList
+syn match sdNetworkKey contained /^\s*IgnoreCarrierLoss\s*=\s*/ nextgroup=sdBoolWord,sdDuration
+syn match sdNetworkKey contained /^\s*\%(ActiveSlave\|PrimarySlave\|ConfigureWithoutCarrier\|KeepMaster\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*KeepConfiguration\s*=\s*/ nextgroup=sdBool,sdKeepConfiguration
+" --- Addresses, routes, and forwarding ---
+syn match sdNetworkKey contained /^\s*Address\s*=\s*/ nextgroup=@sdIPAddress,@sdIPPrefix
+syn match sdNetworkKey contained /^\s*Gateway\s*=\s*/ nextgroup=@sdIPAddress
+syn match sdNetworkKey contained /^\s*\%(IPv4Forwarding\|IPv6Forwarding\|IPv4AcceptLocal\|IPv4RouteLocalnet\|IPv4SrcValidMark\|IPv4ProxyARP\|IPv4ProxyARPPrivateVLAN\|IPv6ProxyNDP\|MPLSRouting\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*IPMasquerade\s*=\s*/ nextgroup=sdBool,sdIPFamily,sdFamilyBoth
+syn match sdNetworkKey contained /^\s*IPv4ReversePathFilter\s*=\s*/ nextgroup=sdReversePathFilter
+syn match sdNetworkKey contained /^\s*MulticastIGMPVersion\s*=\s*/ nextgroup=sdIGMPVersion
+syn match sdNetworkKey contained /^\s*IPv6PrivacyExtensions\s*=\s*/ nextgroup=sdBool,sdIPv6Privacy
+syn match sdNetworkKey contained /^\s*\%(IPv6AcceptRA\|IPv6SendRA\|DHCPPrefixDelegation\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*IPv6DuplicateAddressDetection\s*=\s*/ nextgroup=sdInt
+syn match sdNetworkKey contained /^\s*IPv6HopLimit\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetworkKey contained /^\s*IPv6MTUBytes\s*=\s*/ nextgroup=@sdIPv6MTU
+syn match sdNetworkKey contained /^\s*\%(IPv4DuplicateAddressDetectionTimeoutSec\|IPv6RetransmissionTimeSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkKey contained /^\s*\%(IPv6ProxyNDPAddress\|ProxyNeighbor\)\s*=\s*/ nextgroup=@sdIPAddress,sdNullAddressErr
+" --- Other interfaces ---
+syn match sdNetworkKey contained /^\s*\%(BatmanAdvanced\|Bond\|Bridge\|VRF\)\s*=\s*/ nextgroup=sdIfname
+syn match sdNetworkKey contained /^\s*\%(IPoIB\|IPVLAN\|IPVTAP\|MACsec\|MACVLAN\|MACVTAP\|Tunnel\|VLAN\|VXLAN\|Xfrm\)\s*=\s*/ nextgroup=sdIfnameList
+" --- Legacy (deprecated, accepted for compat) ---
+syn match sdNetworkKey contained /^\s*\%(DHCPv6PrefixDelegation\|IPv4LL\|IPv6AcceptRouterAdvertisements\|ProxyARP\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkKey contained /^\s*IPForward\s*=\s*/ nextgroup=sdBool,sdIPFamily,sdLegacyForward
+syn match sdNetworkKey contained /^\s*IPv6PrefixDelegation\s*=\s*/ nextgroup=sdBool,sdIPv6PD
+syn match sdNetworkKey contained /^\s*IPv6Token\s*=\s*/ nextgroup=sdIPv6Token
+syn match sdNetworkKey contained /^\s*L2TP\s*=\s*/ nextgroup=sdString
+
+" Source: src/network/networkd-util.c — address_family_table[]
+syn keyword sdIPFamily     contained ipv4 ipv6
+" Source: src/network/networkd-util.c — dhcp_deprecated_address_family_table[]
+syn keyword sdLegacyFamily      contained none both v4 v6
+syn keyword sdLegacyForward     contained kernel
+syn keyword sdFamilyBoth        contained both
+" Source: src/network/networkd-dhcp-relay.c — dhcp_relay_interface_mode_table[]
+syn keyword sdDHCPRelayMode     contained upstream downstream
+" Source: src/network/networkd-ipv6ll.c — ipv6_link_local_address_gen_mode_table[]
+" Legacy names, accepted for compat
+syn keyword sdLinkLocalCompat    contained fallback fallback-ipv4
+syn keyword sdIPv6LLMode        contained eui64 none stable-privacy random
+" Source: src/network/networkd-ipv4ll.c — config_parse_ipv4ll_address()
+syn match   sdIPv4LLAddress     contained /169\.254\.\%(25[0-4]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\)\.\%(25[0-5]\|2[0-4]\d\|1\d\d\|[1-9]\=\d\)\S\@!/
+" Source: src/network/networkd-dns.c — config_parse_domains()
+"   the domains with the '~' prefix are only used for routing
+" Source: src/network/networkd-dns.c — config_parse_domains()
+syn match   sdRouteDomainErr   contained containedin=sdRouteDomainList /\~\=\%(\S*\.\)\=localhost\%(\.localdomain\)\=\.\=\S\@!/
+" Source: src/network/networkd-lldp-rx.c — lldp_mode_table[]
+syn keyword sdLLDPMode          contained routers-only
+" Source: src/network/networkd-lldp-tx.c — lldp_multicast_mode_table[]
+syn keyword sdEmitLLDPMode      contained nearest-bridge non-tpmr-bridge customer-bridge
+" Source: src/network/networkd-network.c — keep_configuration_table[]
+"   'dhcp' and 'dhcp-on-stop' are the obsolete names of 'dynamic' and 'dynamic-on-stop'
+syn keyword sdKeepConfiguration contained dynamic dynamic-on-stop static dhcp dhcp-on-stop
+" Source: src/network/networkd-sysctl.c — ip_reverse_path_filter_table[], ipv4_force_igmp_version_table[]
+syn keyword sdReversePathFilter contained no strict loose
+syn keyword sdIGMPVersion       contained no v1 v2 v3
+" Source: src/network/networkd-radv.c — radv_prefix_delegation_table[]
+syn keyword sdIPv6PD            contained static dhcpv6
+
+" === 4. DHCP clients and router advertisements ===
+
+" --- Legacy (deprecated, accepted for compat) ---
+
+" static:ADDRESS | eui64 | prefixstable[:ADDRESS][,SECRET]
+" Source: src/network/networkd-address-generation.c — config_parse_address_generation_type()
+syn match   sdIPv6Token          contained /eui64\S\@!/
+syn match   sdIPv6Token          contained /\%(static:\)\=\x*:[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\S\@!/ contains=sdIPv6TokenType
+syn match   sdIPv6Token          contained /prefixstable\%(:[0-9A-Fa-f:.]\+\)\=\%(,\%(\x\{32}\|\x\{8}-\x\{4}-\x\{4}-\x\{4}-\x\{12}\)\)\=\S\@!/ contains=sdIPv6TokenType
+syn match   sdIPv6TokenType      contained /prefixstable\|static:/
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
 hi def link sdNetworkMatchKey        sdKey
 hi def link sdNetworkLinkKey         sdKey
+hi def link sdNetworkKey             sdKey
 
 " --- Value links ---
+hi def link sdRouteDomainErr Error
 hi def link sdOperState          sdValue
 hi def link sdRequiredFamily     sdValue
 hi def link sdActivationPolicy   sdValue
+hi def link sdIPFamily           sdValue
+hi def link sdLegacyFamily       sdValue
+hi def link sdLegacyForward      sdValue
+hi def link sdFamilyBoth         sdValue
+hi def link sdDHCPRelayMode      sdValue
+hi def link sdIPv6LLMode         sdValue
+hi def link sdLinkLocalCompat    sdValue
+hi def link sdIPv4LLAddress      sdValue
+hi def link sdLLDPMode           sdValue
+hi def link sdEmitLLDPMode       sdValue
+hi def link sdKeepConfiguration  sdValue
+hi def link sdReversePathFilter  sdValue
+hi def link sdIGMPVersion        sdValue
+hi def link sdIPv6PD             sdValue
+hi def link sdIPv6Token          sdValue
+
+" --- Symbol links ---
+hi def link sdIPv6TokenType sdSymbol
 
 let b:current_syntax = "systemdnetwork"
 

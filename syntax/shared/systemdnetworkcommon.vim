@@ -59,6 +59,8 @@ syn region  sdHwAddrList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 " Source: src/basic/parse-util.c — parse_mtu()
 "   IEC size
 syn cluster sdMTU            contains=sdDatasize
+syn cluster sdIPv6MTU        contains=sdDatasize,sdIPv6MTUErr
+syn match   sdIPv6MTUErr     contained /+\=0*\%(127\d\|12[0-6]\d\|1[01]\d\d\|\d\{1,3}\)B\=\S\@!/
 
 " Source: src/shared/vlan-util.c — parse_vlanid(), parse_vid_range()
 let s:vlan = '+\=\%(0[xX]0*\x\{1,3}\|0*\%(409[0-4]\|40[0-8]\d\|[1-3]\d\{3}\|\d\{1,3}\)\)'
@@ -83,6 +85,8 @@ syn keyword sdIPProtocol     contained AGGFRAG AH BEETPH COMP DCCP DSTOPTS EGP E
 syn case match
 
 " --- Enums used by more than one format ---
+syn keyword sdUseDomains     contained route
+syn keyword sdIPv6Privacy    contained prefer-public kernel
 syn keyword sdIPoIBMode      contained datagram connected
 
 " === 4. Highlight definitions ===
@@ -92,11 +96,14 @@ hi def link sdNetMatchKey     sdKey
 hi def link sdNetSRIOVKey     sdKey
 
 hi def link sdNullAddressErr  Error
+hi def link sdIPv6MTUErr      Error
 hi def link sdRouteTableErr   Error
 
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
 hi def link sdIPProtocol     sdValue
+hi def link sdUseDomains     sdValue
+hi def link sdIPv6Privacy    sdValue
 hi def link sdIPoIBMode      sdValue
 hi def link sdSRIOVProtocol  sdValue
 hi def link sdSRIOVLinkState sdValue
