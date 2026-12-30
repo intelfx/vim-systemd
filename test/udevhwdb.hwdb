@@ -1,0 +1,35 @@
+# vim: ft=udevhwdb
+
+# comment
+usb:v1D6Bp0001*
+usb:v1D6Bp000[23]*   # comment
+ ID_AUTOSUSPEND=1
+ ID_MODEL_FROM_DATABASE=SB200 OHCI USB Controller \#1 # comment
+ FOO_BAR=some value
+
+# error
+ FOO=no match before this line
+
+evdev:name:foo*:*
+ KEYBOARD_KEY_3a=leftctrl
+ KEYBOARD_KEY_3b=!f1
+ KEYBOARD_KEY_3c=!
+ KEYBOARD_KEY_3d=183
+ EVDEV_ABS_00=1266:5676:45
+ EVDEV_ABS_01=::27
+ EVDEV_ABS_35=:4096:31:8
+
+mouse:usb:v046dpc05a:*
+ MOUSE_DPI=400@125 *800@125 1600
+ MOUSE_WHEEL_CLICK_ANGLE=15
+ POINTINGSTICK_SENSITIVITY=255
+ ID_INTEGRATION=external
+ ACCEL_MOUNT_MATRIX=0, 1, 0; -1, 0, 0; 0, 0, 1
+ ID_INPUT_MOUSE=0
+ ID_INPUT_MOUSE=
+# error
+ ID_INPUT_MOUSE
+# error
+ =foo
+# error
+usb:v0000*
