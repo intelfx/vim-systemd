@@ -604,6 +604,10 @@ FORMATS = {
         'systemd', '.service', 'src/core/load-fragment-gperf.gperf.in',
         oracle_lines(['systemd-analyze', 'verify', '--man=no', '--generators=no', '{path}'], FILE),
     ),
+    'link': (
+        'systemdlink', '.link', 'src/udev/net/link-config-gperf.gperf',
+        oracle_lines(['fuzz-link-parser', '{path}'], FUZZ),
+    ),
     'nspawn': (
         'systemdnspawn', '.nspawn', 'src/nspawn/nspawn-gperf.gperf',
         oracle_lines(['fuzz-nspawn-settings', '{path}'], FUZZ),
@@ -697,6 +701,8 @@ KNOWN_STRICT = [
 KNOWN_LAX = [
     (r'Exec\.(Boot|ProcessTwo)', r'no|False|off|0', 'conflicts with the other directive'),
     (r'config_parse_expose_port', r'.*', 'duplicates are not detected'),
+    (r'(network|netdev|link): .*', r'([\d.]+[KMGT]B? ?)+|\d{5,}|([\d.]+ ?([mun]?s|µs|min|h|y|month|weeks) ?)+|infinity',
+     'most ranges are not validated'),
     (r'.*\.Timezone', r'.*', 'the list of timezones depends on the host'),
     (r'.*', r'.*%[int].*', 'the value depends on the specifier'),
     (r'.*', r'3-1|90-80', 'the order of a range is not validated'),
