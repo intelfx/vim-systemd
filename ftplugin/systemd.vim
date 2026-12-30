@@ -57,6 +57,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdtimesyncdconf': 'timesyncd.conf',
 	\ 'kernelinstallconf': 'kernel-install',
 	\ 'ukifyconf': 'ukify',
+	\ 'udevconf': 'udev.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',
