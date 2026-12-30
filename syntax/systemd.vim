@@ -328,7 +328,21 @@ syn region  sdSyscallArchList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " Source: src/basic/cgroup-util.c — cgroup_controller_table[]
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
 syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,@sdList
+
 " --- Conditions: see systemd.unit(5) ---
+" Source: src/shared/compare-operator.c — parse_compare_operator()
+let s:op = '\%(<>\|[<>]=\=\|==\=\|!=\|!\=\$=\)'
+exe 'syn match sdCompareOp   contained /' .. s:op .. '/'
+" [systemd|kernel|glibc] [OPERATOR] VERSION...
+" Source: src/shared/condition.c — condition_test_version()
+syn keyword sdVersionSubject contained systemd kernel glibc nextgroup=sdVersionCompare skipwhite
+exe 'syn match sdVersionCompare contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdVersionNumber'
+syn match   sdVersionNumber  contained /[^[:space:]<>=!$]\S*/ contains=@sdFormat nextgroup=sdVersionCompare,sdVersionNumber skipwhite
+syn cluster sdVersion        contains=sdVersionSubject,sdVersionCompare,sdVersionNumber
+" Source: src/shared/condition.c — condition_test_firmware()
+syn keyword sdFirmware       contained uefi device-tree
+syn region  sdFirmwareArg    contained matchgroup=sdFirmware start=/device-tree-compatible(/ end=/)$/ oneline
+exe 'syn region sdFirmwareArg contained matchgroup=sdFirmware start=/smbios-field(\ze\s*[a-z_]\+\s*' .. s:op .. '/ end=/)$/ contains=sdCompareOp oneline'
 " Source: src/shared/creds-util.c — credential_name_valid(), credential_glob_valid()
 syn match   sdCredentialName contained /[^/:[:space:]]\%([^/:]*[^/:[:space:]]\)\=\S\@!/ contains=@sdFormat
 
@@ -829,9 +843,11 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)User\s*=\s*|\=\s*!\=\s*
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Group\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdUser
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)ControlGroupController\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCgroupVer,sdControllerList,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdBool,sdSpecifiers
+syn match sdUnitKey contained /^\s*\%(\%(Condition\|Assert\)\%(KernelVersion\|Version\)\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=@sdVersion
+syn match sdUnitKey contained /^\s*ConditionFirmware\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFirmware,sdFirmwareArg,sdSpecifiers
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)Credential\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdCredentialName
 " condition_string types with free-form values (no specific value group):
-syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|Host\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
@@ -1158,6 +1174,9 @@ hi def link sdIPv4Address     sdValue
 hi def link sdIPv6Address     sdValue
 hi def link sdIPv4Prefix      sdValue
 hi def link sdIPv6Prefix      sdValue
+hi def link sdVersionSubject  sdValue
+hi def link sdVersionNumber   sdValue
+hi def link sdFirmware        sdValue
 hi def link sdRefreshOnReload   sdValue
 hi def link sdSocketProtocol    sdValue
 hi def link sdSocketTimestamping sdValue
@@ -1179,6 +1198,7 @@ hi def link sdExecSep           sdSymbol
 hi def link sdExecSepEsc        sdSymbol
 hi def link sdPathFlag          sdSymbol
 hi def link sdConditionFlag     sdSymbol
+hi def link sdCompareOp       sdSymbol
 hi def link sdImagePolicyOp   sdSymbol
 hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
