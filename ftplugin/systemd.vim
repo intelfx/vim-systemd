@@ -34,6 +34,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemd': 'systemd.unit',
 	\ 'systemdsystemconf': 'systemd-system.conf',
 	\ 'systemdcoredumpconf': 'coredump.conf',
+	\ 'systemdhomedconf': 'homed.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',

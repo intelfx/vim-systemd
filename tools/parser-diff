@@ -506,6 +506,7 @@ FORMATS = {
 DIRECTIVES = {
     'unit': ('systemd', ['src/core/load-fragment-gperf.gperf.in', 'src/shared/install.c']),
     'system.conf': ('systemdsystemconf', ['src/core/main.c']),
+    'homed.conf': ('systemdhomedconf', ['src/home/homed-gperf.gperf']),
     'coredump.conf': ('systemdcoredumpconf', ['src/coredump/coredump-gperf.gperf']),
 }
 
