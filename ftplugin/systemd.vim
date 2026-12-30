@@ -32,6 +32,7 @@ if !exists("*s:KeywordLookup")
   " Manual pages for the filetypes, and for the directives in unit files
   let s:pages = {
 	\ 'systemd': 'systemd.unit',
+	\ 'systemdnspawn': 'systemd.nspawn',
 	\ 'systemdsystemconf': 'systemd-system.conf',
 	\ 'systemdcoredumpconf': 'coredump.conf',
 	\ 'systemdhomedconf': 'homed.conf',

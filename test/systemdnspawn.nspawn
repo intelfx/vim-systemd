@@ -12,3 +12,9 @@ Bind=/foo:/bar
 PrivateUsersOwnership=map
 # error
 PrivateUsersOwnership=foo
+
+[Network]
+VirtualEthernet=yes
+Port=tcp:8080:80
+# error
+Port=sctp:80

@@ -107,11 +107,37 @@ syn match   sdNspawnTmpfs      contained /\/\%([^:\\]\|\\.\)*\%(:.*\)\=$/ contai
 syn match   sdNspawnOverlay    contained /\%([^:\\]\|\\.\)\+:\%([^:\\]\|\\.\)\+$/ contains=sdNspawnFlag,sdColon
 syn match   sdNspawnOverlay    contained /\%(\%([^:\\]\|\\.\)\+:\)\+\%([^:\\]\|\\.\)*:\/\%([^:\\]\|\\.\)*$/ contains=sdNspawnFlag,sdColon
 
+" === 3. [Network] ===
+
+syn region sdNspawnNetworkBlock matchgroup=sdHeader start=/^\s*\[Network\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNspawnNetworkKey,@sdLine
+syn match sdNspawnNetworkKey contained /^\s*\%(Private\|VirtualEthernet\)\s*=\s*/ nextgroup=sdBool
+syn match sdNspawnNetworkKey contained /^\s*VirtualEthernetExtra\s*=\s*/ nextgroup=sdNspawnVeth
+syn match sdNspawnNetworkKey contained /^\s*\%(Interface\|MACVLAN\|IPVLAN\)\s*=\s*/ nextgroup=sdNspawnIfaceList
+syn match sdNspawnNetworkKey contained /^\s*Bridge\s*=\s*/ nextgroup=sdIfname
+syn match sdNspawnNetworkKey contained /^\s*Zone\s*=\s*/ nextgroup=sdNspawnZone
+syn match sdNspawnNetworkKey contained /^\s*Port\s*=\s*/ nextgroup=sdNspawnPort
+syn match sdNspawnNetworkKey contained /^\s*NamespacePath\s*=\s*/ nextgroup=sdFilepath
+
+" HOST[:CONTAINER]
+" Source: src/nspawn/nspawn-network.c — veth_extra_parse()
+" Source: src/shared/nspawn-util.c, src/nspawn/nspawn-settings.c — network_iface_pair_parse()
+let s:ifname = '\%(\%(+\=\d\+\|0[xXbBoO]\x\+\|all\|default\|\.\.\=\)\%(:\|\S\@!\)\)\@![!-$&-.0-9;-~]\{1,15}'
+exe 'syn match sdNspawnVeth     contained /' .. s:ifname .. '\%(:\%(' .. s:ifname .. '\)\=\)\=\S\@!/ contains=sdColon'
+exe 'syn match sdNspawnIface    contained /' .. s:ifname .. '\%(:\%(' .. s:ifname .. '\)\=\)\=\S\@!/ contains=sdColon'
+syn region  sdNspawnIfaceList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNspawnIface,@sdList
+" the name of the bridge is prefixed with 'vz-'
+syn match   sdNspawnZone       contained /[!-$&-.0-9;-~]\{1,12}\S\@!/
+" [PROTOCOL:]HOST[:CONTAINER]
+" Source: src/nspawn/nspawn-expose-ports.c — expose_port_parse()
+let s:port = '+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
+exe 'syn match sdNspawnPort     contained /\%(\%(tcp\|udp\):\)\=' .. s:port .. '\%(:' .. s:port .. '\)\=\S\@!/ contains=sdColon'
+
 " === 4. Highlight definitions ===
 
 " --- Key links ---
 hi def link sdNspawnExecKey    sdKey
 hi def link sdNspawnFilesKey   sdKey
+hi def link sdNspawnNetworkKey sdKey
 
 " --- Value links ---
 hi def link sdNspawnCapAll   sdValue
@@ -124,6 +150,10 @@ hi def link sdBindUser       sdValue
 hi def link sdVolatile       sdValue
 hi def link sdUsersOwnership sdValue
 hi def link sdNspawnBindOpt  sdValue
+hi def link sdNspawnVeth     sdValue
+hi def link sdNspawnIface    sdValue
+hi def link sdNspawnZone     sdValue
+hi def link sdNspawnPort     sdValue
 
 " --- Symbol links ---
 hi def link sdNspawnFlag sdSymbol

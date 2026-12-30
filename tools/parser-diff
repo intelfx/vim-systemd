@@ -505,6 +505,7 @@ FORMATS = {
 # Formats for which there is no tool to parse a single file, only the directives can be compared
 DIRECTIVES = {
     'unit': ('systemd', ['src/core/load-fragment-gperf.gperf.in', 'src/shared/install.c']),
+    'nspawn': ('systemdnspawn', ['src/nspawn/nspawn-gperf.gperf']),
     'system.conf': ('systemdsystemconf', ['src/core/main.c']),
     'journald.conf': ('systemdjournaldconf', ['src/journal/journald-gperf.gperf']),
     'logind.conf': ('systemdlogindconf', ['src/login/logind-gperf.gperf']),

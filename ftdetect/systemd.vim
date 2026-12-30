@@ -16,6 +16,11 @@ au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* se
 " services which are activated via D-Bus use the same extension
 au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
 
+" === Other components ===
+
+" see systemd.nspawn(5)
+au BufNewFile,BufRead *.nspawn,*.nspawn.d/*.conf set filetype=systemdnspawn
+
 " === Global configuration ===
 
 au BufNewFile,BufRead */systemd/{system,user}.conf{,.d/*.conf} set filetype=systemdsystemconf
