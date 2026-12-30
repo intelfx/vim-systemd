@@ -171,28 +171,6 @@ syn match sdInvertFlag     contained /\~/
 
 " === 4. Voluminous keyword lists ===
 
-" type identifiers used in `systemd --dump-config`, from most to least common:
-" 189 OTHER
-" 179 BOOLEAN
-" 136 LIMIT
-"  46 CONDITION
-"  36 WEIGHT
-"  30 MODE
-"  27 PATH
-"  25 PATH [...]
-"  24 SECONDS, STRING
-"  20 SIGNAL
-"  15 UNIT [...]
-"  12 BANDWIDTH, DEVICEWEIGHT, SHARES, UNSIGNED
-"  11 PATH [ARGUMENT [...]]
-"   8 BOUNDINGSET, LEVEL, OUTPUT, PATH[:PATH[:OPTIONS]] [...], SOCKET [...]
-"   6 ACTION, DEVICE, DEVICELATENCY, POLICY, SLICE, TIMER
-"   5 KILLMODE
-"   4 ARCHS, CPUAFFINITY, CPUSCHEDPOLICY, CPUSCHEDPRIO, ENVIRON, ERRNO, FACILITY, FAMILIES, FILE, INPUT, IOCLASS, IOPRIORITY, LABEL, MOUNTFLAG [...], NAMESPACES, NANOSECONDS, NICE, NOTSUPPORTED, OOMSCOREADJUST, PERSONALITY, SECUREBITS, SYSCALLS
-"   3 INTEGER, SIZE, STATUS
-"   2 LONG, UNIT
-"   1 ACCESS, NETWORKINTERFACE, SERVICE, SERVICERESTART, SERVICETYPE, SOCKETBIND, SOCKETS, TOS, URL
-
 " see signal(7)
 "   - generated with `command kill -L`
 "   - e.g. `command kill -L | awk '{ print "SIG" $2 }' | tr '\n' ' '`
@@ -719,8 +697,6 @@ hi def link sdValue         Constant
 hi def link sdSymbol        Special
 
 " --- Key links ---
-" It'd be nice if this worked..
-"hi def link sd.\+Key           sdKey
 hi def link sdUnitKey           sdKey
 hi def link sdInstallKey        sdKey
 hi def link sdExecKey           sdKey
