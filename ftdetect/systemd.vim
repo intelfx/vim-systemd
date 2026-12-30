@@ -1,5 +1,10 @@
 " Vim filetype detection for systemd configuration files
+"
+" Notes:
+"   - drop-ins are always named *.conf, their type is determined by the directory
 
 " === Units: see systemd.unit(5) ===
 
 au BufNewFile,BufRead *.{automount,mount,path,scope,service,slice,socket,swap,target,timer} set filetype=systemd
+au BufNewFile,BufRead *.{automount,mount,path,scope,service,slice,socket,swap,target,timer}.d/*.conf set filetype=systemd
+au BufNewFile,BufRead */{automount,mount,path,scope,service,slice,socket,swap,target,timer}.d/*.conf set filetype=systemd
