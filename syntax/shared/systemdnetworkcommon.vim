@@ -73,6 +73,12 @@ syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn match   sdRouteTable     contained /\S\+/
 syn match   sdRouteTableErr  contained /0\+\S\@!/
 
+" Source: src/shared/ip-protocol-list.c — parse_ip_protocol_full()
+"   - generated from ip-protocol-list.txt in the build directory
+syn case ignore
+syn keyword sdIPProtocol     contained AGGFRAG AH BEETPH COMP DCCP DSTOPTS EGP ENCAP ESP ETHERNET FRAGMENT GRE HOPOPTS ICMP ICMPV6 IDP IGMP IP IPIP IPV6 L2TP MH MPLS MPTCP MTP NONE PIM PUP RAW ROUTING RSVP SCTP SMC TCP TP UDP UDPLITE
+syn case match
+
 " --- Enums used by more than one format ---
 syn keyword sdIPoIBMode      contained datagram connected
 
@@ -86,6 +92,7 @@ hi def link sdRouteTableErr   Error
 
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
+hi def link sdIPProtocol     sdValue
 hi def link sdIPoIBMode      sdValue
 hi def link sdSRIOVProtocol  sdValue
 hi def link sdSRIOVLinkState sdValue

@@ -202,6 +202,64 @@ syn match sdNetdevPeerKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAdd
 syn region sdNetdevVXCANBlock matchgroup=sdHeader start=/^\s*\[VXCAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevVXCANKey,@sdLine
 syn match sdNetdevVXCANKey contained /^\s*Peer\s*=\s*/ nextgroup=sdIfname
 
+" === 5. Tunnels ===
+
+syn region sdNetdevVXLANBlock matchgroup=sdHeader start=/^\s*\[VXLAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevVXLANKey,@sdLine
+syn match sdNetdevVXLANKey contained /^\s*VNI\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevVXLANKey contained /^\s*Remote\s*=\s*/ nextgroup=@sdIPAddress,sdMulticastErr
+syn match sdNetdevVXLANKey contained /^\s*Group\s*=\s*/ nextgroup=sdMulticastAddress
+syn match sdNetdevVXLANKey contained /^\s*Local\s*=\s*/ nextgroup=@sdIPAddress,sdMulticastErr,sdTunnelLocalType
+syn match sdNetdevVXLANKey contained /^\s*\%(TOS\|MaximumFDBEntries\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevVXLANKey contained /^\s*TTL\s*=\s*/ nextgroup=sdByteVal,sdInherit
+syn match sdNetdevVXLANKey contained /^\s*FDBAgeingSec\s*=\s*/ nextgroup=sdDuration
+syn match sdNetdevVXLANKey contained /^\s*\%(MacLearning\|ReduceARPProxy\|L2MissNotification\|L3MissNotification\|RouteShortCircuit\|UDPChecksum\|UDP6ZeroChecksumTx\|UDP6ZeroChecksumRx\|RemoteChecksumTx\|RemoteChecksumRx\|GroupPolicyExtension\|GenericProtocolExtension\|Independent\|External\|VNIFilter\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevVXLANKey contained /^\s*DestinationPort\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevVXLANKey contained /^\s*PortRange\s*=\s*/ nextgroup=sdPortRange
+syn match sdNetdevVXLANKey contained /^\s*FlowLabel\s*=\s*/ nextgroup=sdFlowLabel
+syn match sdNetdevVXLANKey contained /^\s*IPDoNotFragment\s*=\s*/ nextgroup=sdBool,sdInherit
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevVXLANKey contained /^\s*Id\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevVXLANKey contained /^\s*\%(ARPProxy\|UDPCheckSum\|UDP6ZeroCheckSumTx\|UDP6ZeroCheckSumRx\)\s*=\s*/ nextgroup=sdBool
+
+syn region sdNetdevGENEVEBlock matchgroup=sdHeader start=/^\s*\[GENEVE\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevGENEVEKey,@sdLine
+syn match sdNetdevGENEVEKey contained /^\s*Id\s*=\s*/ nextgroup=sdTunnelVNI
+syn match sdNetdevGENEVEKey contained /^\s*Remote\s*=\s*/ nextgroup=@sdIPAddress,sdMulticastErr
+syn match sdNetdevGENEVEKey contained /^\s*TOS\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetdevGENEVEKey contained /^\s*TTL\s*=\s*/ nextgroup=sdByteVal,sdInherit
+syn match sdNetdevGENEVEKey contained /^\s*\%(UDPChecksum\|UDP6ZeroChecksumTx\|UDP6ZeroChecksumRx\|InheritInnerProtocol\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevGENEVEKey contained /^\s*DestinationPort\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevGENEVEKey contained /^\s*FlowLabel\s*=\s*/ nextgroup=sdFlowLabel
+syn match sdNetdevGENEVEKey contained /^\s*IPDoNotFragment\s*=\s*/ nextgroup=sdBool,sdInherit
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevGENEVEKey contained /^\s*\%(UDP6ZeroCheckSumTx\|UDP6ZeroCheckSumRx\)\s*=\s*/ nextgroup=sdBool
+
+syn keyword sdInherit           contained inherit
+" Source: src/network/netdev/netdev-util.c — netdev_local_address_type_table[]
+syn keyword sdTunnelLocalType   contained ipv4_link_local ipv6_link_local dhcp4 dhcp6 slaac dhcp_pd
+" 24 bits
+syn match   sdTunnelVNI         contained /+\=0*\%(1677721[0-5]\|167772[01]\d\|16777[01]\d\d\|1677[0-6]\d\{3}\|167[0-6]\d\{4}\|16[0-6]\d\{5}\|1[0-5]\d\{6}\|\d\{1,7}\)\S\@!/
+" 20 bits
+syn match   sdFlowLabel         contained /+\=0*\%(104857[0-5]\|10485[0-6]\d\|1048[0-4]\d\d\|104[0-7]\d\{3}\|10[0-3]\d\{4}\|\d\{1,6}\)\S\@!/
+syn match   sdFlowLabel         contained /0[xX]0*\x\{1,5}\S\@!/
+syn match   sdMulticastErr      contained /\%(22[4-9]\|23\d\)\.[0-9.]\+\S\@!/
+syn match   sdMulticastErr      contained /[Ff][Ff]\x\{2}:[0-9A-Fa-f:.]*\S\@!/
+syn match   sdMulticastAddress  contained /\%(22[4-9]\|23\d\)\%(\.\d\{1,3}\)\{3}\S\@!/
+syn match   sdMulticastAddress  contained /[Ff][Ff]\x\{2}:[0-9A-Fa-f:.]*\S\@!/
+
+syn region sdNetdevBareUDPBlock matchgroup=sdHeader start=/^\s*\[BareUDP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevBareUDPKey,@sdLine
+syn match sdNetdevBareUDPKey contained /^\s*\%(DestinationPort\|MinSourcePort\)\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevBareUDPKey contained /^\s*EtherType\s*=\s*/ nextgroup=sdBareUDPType
+" Source: src/network/netdev/bareudp.c — bare_udp_protocol_table[]
+syn keyword sdBareUDPType       contained ipv4 ipv6 mpls-uc mpls-mc
+
+syn region sdNetdevFOUBlock matchgroup=sdHeader start=/^\s*\[FooOverUDP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevFOUKey,@sdLine
+syn match sdNetdevFOUKey contained /^\s*Encapsulation\s*=\s*/ nextgroup=sdFOUEncap
+syn match sdNetdevFOUKey contained /^\s*\%(Port\|PeerPort\)\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevFOUKey contained /^\s*Protocol\s*=\s*/ nextgroup=sdIPProtocol,sdByteVal
+syn match sdNetdevFOUKey contained /^\s*\%(Peer\|Local\)\s*=\s*/ nextgroup=@sdIPAddress
+" Source: src/network/netdev/fou-tunnel.c — fou_encap_type_table[]
+syn keyword sdFOUEncap          contained FooOverUDP GenericUDPEncapsulation
+
 " === 6. Highlight definitions ===
 
 " --- Key links ---
@@ -226,6 +284,10 @@ hi def link sdNetdevTunKey           sdKey
 hi def link sdNetdevTapKey           sdKey
 hi def link sdNetdevPeerKey          sdKey
 hi def link sdNetdevVXCANKey         sdKey
+hi def link sdNetdevVXLANKey         sdKey
+hi def link sdNetdevGENEVEKey        sdKey
+hi def link sdNetdevBareUDPKey       sdKey
+hi def link sdNetdevFOUKey           sdKey
 
 " --- Value links ---
 hi def link sdNetdevKind        sdValue
@@ -253,9 +315,17 @@ hi def link sdMACsecKeyId       sdValue
 hi def link sdMACsecKey         sdValue
 hi def link sdIPoIBKey          sdValue
 hi def link sdWLANType          sdValue
+hi def link sdInherit           sdValue
+hi def link sdTunnelLocalType   sdValue
+hi def link sdTunnelVNI         sdValue
+hi def link sdFlowLabel         sdValue
+hi def link sdMulticastAddress  sdValue
+hi def link sdBareUDPType       sdValue
+hi def link sdFOUEncap          sdValue
 
 " --- Other links ---
 hi def link sdBondActorErr Error
+hi def link sdMulticastErr Error
 
 let b:current_syntax = "systemdnetdev"
 
