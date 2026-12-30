@@ -423,8 +423,8 @@ syn match sdExecKey contained /^\s*\%(RootImageOptions\|RootHash\|RootHashSignat
 syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*\%(MountImages\|ExtensionImages\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
-syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdString
-syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdString
+syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdBindPathList
+syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdTmpfsList
 syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathList
 " --- UMask ---
 syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal
@@ -480,6 +480,15 @@ exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
 
 syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
+
+" compound values: colon-separated absolute paths and options
+let s:abspart = s:abs .. '\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
+exe 'syn match sdBindPath    contained /-\=' .. s:abspart .. '\%(:' .. s:abspart .. '\%(:\%(\%(no\)\=rbind\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdBindFlag,sdColon,sdDotDotErr'
+exe 'syn match sdBindPath    contained /"-\=' .. s:abs .. '[^":]*\%(:' .. s:abs .. '[^":]*\%(:\%(\%(no\)\=rbind\)\=\)\=\)\="' .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdBindFlag,sdColon,sdDotDotErr'
+syn match   sdBindFlag       contained /:[^:]*:\zs\%(no\)\=rbind\%("\|\_s\)\@=/
+syn region  sdBindPathList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBindPath,@sdList
+exe 'syn match sdTmpfs       contained /' .. s:abspart .. '\%(:\S*\)\=' .. s:end .. '/ contains=@sdFormat,sdColon,sdDotDotErr'
+syn region  sdTmpfsList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdTmpfs,@sdList
 " ExecSearchPath=: colon-separated list of absolute paths
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
 exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
@@ -940,6 +949,7 @@ hi def link sdSliceKey          sdKey
 hi def link sdScopeKey          sdKey
 hi def link sdHomeDir           sdValue
 hi def link sdExecDirFlag       sdValue
+hi def link sdBindFlag          sdValue
 
 " --- Value links ---
 hi def link sdInt               sdValue
