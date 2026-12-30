@@ -21,6 +21,8 @@ build directory with compiled fuzzers and tools.
 import argparse
 import collections
 import concurrent.futures
+import hashlib
+import json
 import os
 import pathlib
 import re
@@ -534,6 +536,19 @@ SUFFIX = {
 }
 
 
+def cached(cache, oracle, tree, path):
+    if not cache:
+        return oracle(tree, path)
+    digest = hashlib.sha256(path.suffix.encode() + path.read_bytes()).hexdigest()
+    entry = cache / digest
+    if entry.exists():
+        return {int(k): v for k, v in json.loads(entry.read_text()).items()}
+    verdicts = oracle(tree, path)
+    cache.mkdir(parents=True, exist_ok=True)
+    entry.write_text(json.dumps(verdicts))
+    return verdicts
+
+
 def known(table, names, value):
     return any(re.fullmatch(k, name) and re.fullmatch(v, value) for k, v, _ in table for name in names)
 
@@ -548,6 +563,7 @@ def main():
     ap.add_argument('-l', '--lax', action='store_true', help='only show "lax" mismatches')
     ap.add_argument('-v', '--value', action='append', help='test this value instead of the built-in pool')
     ap.add_argument('--messages', action='store_true', help='show parser messages')
+    ap.add_argument('--cache', type=pathlib.Path, help='remember the verdicts of the systemd parsers in this directory')
     args = ap.parse_args()
     args.tree = args.tree.resolve()
 
@@ -586,7 +602,7 @@ def main():
                 files[p] = (section, key, func)
 
             with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
-                verdicts = dict(zip(files, ex.map(lambda p: oracle(args.tree, p), files)))
+                verdicts = dict(zip(files, ex.map(lambda p: cached(args.cache, oracle, args.tree, p), files)))
 
                 vim = collections.defaultdict(set)
                 paths = list(files)
