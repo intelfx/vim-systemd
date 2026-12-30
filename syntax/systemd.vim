@@ -735,6 +735,8 @@ hi def link sdEmergencyAction   sdValue
 hi def link sdRestartType       sdValue
 hi def link sdSignalName        sdValue
 hi def link sdExitStatusName    sdValue
+hi def link sdBindIPv6          sdValue
+hi def link sdIPTOS             sdValue
 hi def link sdStdin             sdValue
 hi def link sdStdout            sdValue
 hi def link sdSyslogFacil       sdValue
