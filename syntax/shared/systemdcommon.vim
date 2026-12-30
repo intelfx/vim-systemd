@@ -328,6 +328,13 @@ syn match   sdAddressFamilyNone contained /none\S\@!/
 
 " === 4. Partitions and image policies ===
 
+" Source: src/shared/gpt.c — gpt_partition_type_table[], partition_name_expand()
+let s:arch = '\%(alpha\|arc\|arm\|armv7l\|arm64\|aarch64\|ia64\|loongarch64\|loong64\|mips\|mips64\|mips-le\|mipsel\|mips64-le\|mips64el\|parisc\|hppa\|ppc\|ppc64\|ppc64-le\|ppc64le\|ppc64el\|riscv32\|riscv64\|s390\|s390x\|tilegx\|x86\|i[3-6]86\|x86-64\|x86_64\|amd64\)'
+let s:verity = '\%(-verity\%(-sig\)\=\|-vty\|-vsig\)\='
+exe 'syn match sdGPTType        contained /\%(root\|usr\)\%(-secondary\|-' .. s:arch .. '\)\=' .. s:verity .. '\S\@!/'
+exe 'syn match sdGPTType        contained /\%(root\|usr\)' .. s:verity .. '2\S\@!/'
+syn match   sdGPTType        contained /\%(esp\|xbootldr\|swap\|home\|srv\|var\|tmp\|user-home\|linux-generic\)\S\@!/
+
 " --- Image policies: see systemd.image-policy(7) ---
 " Source: src/shared/gpt.c — partition_designator_table[]
 let s:designator = '\%(\%(root\|usr\)\%(-verity\%(-sig\)\=\|-vty\|-vsig\)\=\|home\|srv\|esp\|xbootldr\|swap\|tmp\|var\)'
@@ -550,6 +557,7 @@ hi def link sdSyscallKill     sdValue
 hi def link sdAddressFamily   sdValue
 hi def link sdAddressFamilyNone sdValue
 hi def link sdOOMScoreAdj     sdValue
+hi def link sdGPTType         sdValue
 hi def link sdImagePolicyAll  sdValue
 hi def link sdImagePolicyPart Identifier
 hi def link sdImagePolicyFlag sdValue
