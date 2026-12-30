@@ -46,6 +46,8 @@ syn region  sdContinued     contained matchgroup=sdContinue start=/\\\n/ matchgr
 
 " everything that may appear in a section, in addition to its own directives
 syn cluster sdLine          contains=sdKeyExt,sdComment,sdContinued
+" everything that may appear in a list, in addition to its own items
+syn cluster sdList          contains=sdErrItem,@sdCont
 
 " === 2. Common value types ===
 
@@ -118,7 +120,7 @@ syn match sdFilename       contained nextgroup=sdErr /\S\+/ contains=@sdFormat
 "   Specifiers producing absolute paths: %c %C %d %D %E %f %h %L %r %R %S %s %t %T %V %y %Y
 syn match sdFilepath       contained nextgroup=sdErr /\%(%[cCdDEfhLrRSstTVyY]\|\/\)\S*/ contains=@sdFormat
 " sdFileList: whitespace-separated list of absolute paths
-syn region sdFileList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilepath,sdErrItem,@sdCont
+syn region sdFileList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilepath,@sdList
 " sdColonPath{List,Sep,Err}: colon-separated list of absolute paths (e.g. ExecSearchPath=)
 syn match sdColonPathErr  contained /\%(:\+\|[^:]\+\)/ keepend contains=sdErr nextgroup=sdColonPathSep,sdColonPathList,sdColonPathErr
 syn match sdColonPathSep  contained /:/ nextgroup=sdColonPathList,sdColonPathErr
@@ -127,12 +129,12 @@ syn match sdColonPathList contained /\%(%[cCdDEfhLrRSstTVyY]\|\/\)[^:]*/ contain
 " --- Unit names ---
 syn match sdUnitName       contained /\S\+\.\(automount\|mount\|swap\|socket\|service\|target\|path\|timer\|device\|slice\|scope\)\S\@!/ contains=@sdFormat
 syn match sdUnit           contained /\S\+/ contains=sdUnitName,sdErr nextgroup=sdErr
-syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,sdErrItem,@sdCont
+syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
 syn match sdUser           contained nextgroup=sdErr /\d\+\|[A-Za-z_][A-Za-z0-9_-]*/ contains=@sdFormat
 syn match sdUser           contained nextgroup=sdErr /%[A-Za-z%]\+/ contains=@sdFormat
-syn region sdUserList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,sdErrItem,@sdCont
+syn region sdUserList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,@sdList
 syn keyword sdUserGroup    contained @system
 
 " --- Resource limits ---
@@ -155,20 +157,20 @@ syn match sdInvertFlag     contained /\~/
 "   - e.g. `command kill -L | awk '{ print "SIG" $2 }' | tr '\n' ' '`
 syn keyword sdSignalName contained SIGHUP SIGINT SIGQUIT SIGILL SIGTRAP SIGABRT SIGIOT SIGBUS SIGFPE SIGKILL SIGUSR1 SIGSEGV SIGUSR2 SIGPIPE SIGALRM SIGTERM SIGSTKFLT SIGCHLD SIGCLD SIGCONT SIGSTOP SIGTSTP SIGTTIN SIGTTOU SIGURG SIGXCPU SIGXFSZ SIGVTALRM SIGPROF SIGWINCH SIGIO SIGPOLL SIGPWR SIGSYS SIGRTMIN SIGRTMAX
 syn match sdSignal     /SIG\w\+/ contained contains=sdSignalName,sdErr nextgroup=sdErr
-syn region sdSignalList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSignalName,sdByteVal,sdErrItem,@sdCont
+syn region sdSignalList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSignalName,sdByteVal,@sdList
 
 " see systemd.exec(5), "PROCESS EXIT CODES"
 "   - generated with `systemd-analyze exit-status`
 syn keyword sdExitStatusName contained SUCCESS FAILURE INVALIDARGUMENT NOTIMPLEMENTED NOPERMISSION NOTINSTALLED NOTCONFIGURED NOTRUNNING USAGE DATAERR NOINPUT NOUSER NOHOST UNAVAILABLE SOFTWARE OSERR OSFILE CANTCREAT IOERR TEMPFAIL PROTOCOL NOPERM CONFIG CHDIR NICE FDS EXEC MEMORY LIMITS OOM_ADJUST SIGNAL_MASK STDIN STDOUT CHROOT IOPRIO TIMERSLACK SECUREBITS SETSCHEDULER CPUAFFINITY GROUP USER CAPABILITIES CGROUP SETSID CONFIRM STDERR PAM NETWORK NAMESPACE NO_NEW_PRIVILEGES SECCOMP SELINUX_CONTEXT PERSONALITY APPARMOR ADDRESS_FAMILIES RUNTIME_DIRECTORY CHOWN SMACK_PROCESS_LABEL KEYRING STATE_DIRECTORY CACHE_DIRECTORY LOGS_DIRECTORY CONFIGURATION_DIRECTORY NUMA_POLICY CREDENTIALS BPF KSM MEMORY_THP EXCEPTION
 syn match sdExitStatusNum  /\d\+/ contained contains=sdByteVal nextgroup=sdErr
 syn match sdExitStatus     /\S\+/ contained contains=sdExitStatusName,sdExitStatusNum nextgroup=sdErr
-syn region sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,sdErrItem,@sdCont
+syn region sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,@sdList
 
 " see capabilities(7), cap_text_formats(7)
 "   - generated with `systemd-analyze capabilities`
 syn case ignore
 syn keyword sdCapName       contained CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_SETGID CAP_SETUID CAP_SETPCAP CAP_LINUX_IMMUTABLE CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_ADMIN CAP_NET_RAW CAP_IPC_LOCK CAP_IPC_OWNER CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_PACCT CAP_SYS_ADMIN CAP_SYS_BOOT CAP_SYS_NICE CAP_SYS_RESOURCE CAP_SYS_TIME CAP_SYS_TTY_CONFIG CAP_MKNOD CAP_LEASE CAP_AUDIT_WRITE CAP_AUDIT_CONTROL CAP_SETFCAP CAP_MAC_OVERRIDE CAP_MAC_ADMIN CAP_SYSLOG CAP_WAKE_ALARM CAP_BLOCK_SUSPEND CAP_AUDIT_READ CAP_PERFMON CAP_BPF CAP_CHECKPOINT_RESTORE
-syn region   sdCapNameList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAnyCapName,sdErrItem,@sdCont
+syn region   sdCapNameList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAnyCapName,@sdList
 syn match   sdAnyCapName    contained /CAP_[A-Z_]\+/ contains=sdCapName
 syn case match
 syn cluster sdCap           contains=sdCapName,sdCapOps,sdCapFlags
@@ -210,11 +212,11 @@ syn keyword sdArch         contained nextgroup=sdErr native alpha arc arc-be arm
 "   - additional values that are only valid in the SystemCallArchitectures= directive
 "   - sdArchList is only used for that directive, so it allows both classes of values
 syn keyword sdArchFilter   contained nextgroup=sdErr x32 mips64-n32 mips64-le-n32
-syn region   sdArchList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdArch,sdArchFilter,sdErrItem,@sdCont
+syn region   sdArchList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdArch,sdArchFilter,@sdList
 
 " Source: src/basic/cgroup-util.c — cgroup_controller_table[]
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
-syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,sdErrItem,@sdCont
+syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,@sdList
 
 " --- Values with specifiers ---
 " If a value contains a specifier, it is not possible to tell whether it is
@@ -337,7 +339,7 @@ syn match   sdExecFile      contained /\S\+/ nextgroup=sdExecArgs skipwhite cont
 syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvArg,@sdCont
 syn region   sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvDef,@sdCont
 syn match   sdEnvDef        contained /\i\+=/he=e-1
-syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,sdErrItem,@sdCont
+syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
 syn match   sdExecPath      contained /-\=+\=\/\S\+/ contains=@sdFormat
 syn keyword sdStdin         contained nextgroup=sdErr null tty tty-force tty-fail socket data
 syn match   sdStdin         contained nextgroup=sdErr /\%(fd\|file\):\S\+/
@@ -359,15 +361,15 @@ syn keyword sdUtmpMode      contained nextgroup=sdErr init login user
 " Source: src/shared/numa-util.c — mpol_table[]
 syn keyword sdNUMAPolicy    contained nextgroup=sdErr default preferred bind interleave local
 " Syscall filter list: contains @group names and individual syscall names
-syn region   sdSyscallList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSystemCallGroup,sdSystemCallName,sdErrItem,@sdCont
+syn region   sdSyscallList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSystemCallGroup,sdSystemCallName,@sdList
 " Address family list: AF_* names (too many to enumerate, free-form with error items)
 syn match   sdAddressFamily contained /AF_[A-Z0-9_]\+/
-syn region   sdAddressFamilyList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAddressFamily,sdErrItem,@sdCont
+syn region   sdAddressFamilyList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdAddressFamily,@sdList
 " Filesystem type list: contains @group names and individual filesystem names (kernel-dependent, free-form)
 " see systemd.exec(5), RestrictFileSystems=
 syn keyword sdFilesystemGroup contained @basic-api @auxiliary-api @common-block @historical-block @network @privileged-api @temporary @known
 syn match   sdFilesystemName contained /[a-z0-9_]\+/
-syn region   sdFilesystemList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilesystemGroup,sdFilesystemName,sdErrItem,@sdCont
+syn region   sdFilesystemList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilesystemGroup,sdFilesystemName,@sdList
 
 " --- Exec context enum types ---
 " Source: src/core/namespace.h — ProtectSystem
