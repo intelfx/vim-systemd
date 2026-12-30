@@ -252,6 +252,51 @@ syn match sdNetdevBareUDPKey contained /^\s*EtherType\s*=\s*/ nextgroup=sdBareUD
 " Source: src/network/netdev/bareudp.c — bare_udp_protocol_table[]
 syn keyword sdBareUDPType       contained ipv4 ipv6 mpls-uc mpls-mc
 
+syn region sdNetdevL2TPBlock matchgroup=sdHeader start=/^\s*\[L2TP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevL2TPKey,@sdLine
+syn match sdNetdevL2TPKey contained /^\s*\%(TunnelId\|PeerTunnelId\)\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+syn match sdNetdevL2TPKey contained /^\s*Remote\s*=\s*/ nextgroup=@sdIPAddress,sdNullAddressErr
+syn match sdNetdevL2TPKey contained /^\s*Local\s*=\s*/ nextgroup=sdL2TPLocal
+syn match sdNetdevL2TPKey contained /^\s*EncapsulationType\s*=\s*/ nextgroup=sdL2TPEncap
+syn match sdNetdevL2TPKey contained /^\s*\%(UDPSourcePort\|UDPDestinationPort\)\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevL2TPKey contained /^\s*\%(UDPChecksum\|UDP6ChecksumTx\|UDP6ChecksumRx\)\s*=\s*/ nextgroup=sdBool
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevL2TPKey contained /^\s*\%(UDPCheckSum\|UDP6CheckSumTx\|UDP6CheckSumRx\)\s*=\s*/ nextgroup=sdBool
+" ADDRESS[@IFNAME] | TYPE[@IFNAME]
+" Source: src/network/netdev/l2tp-tunnel.c — config_parse_l2tp_tunnel_local_address()
+syn match   sdL2TPLocal         contained /\%(auto\|static\|dynamic\|\d\{1,3}\%(\.\d\{1,3}\)\{3}\|\x*:\x*:[0-9A-Fa-f:.]*\)\%(@[!-$&-.0-9;-~]\+\)\=\S\@!/ contains=sdNullAddressErr
+" Source: src/network/netdev/l2tp-tunnel.c — l2tp_encap_type_table[], l2tp_l2spec_type_table[]
+syn keyword sdL2TPEncap         contained udp ip
+syn keyword sdL2TPHeader        contained none default
+
+syn region sdNetdevL2TPSessionBlock matchgroup=sdHeader start=/^\s*\[L2TPSession\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevL2TPSessionKey,@sdLine
+syn match sdNetdevL2TPSessionKey contained /^\s*Name\s*=\s*/ nextgroup=sdIfname
+syn match sdNetdevL2TPSessionKey contained /^\s*\%(SessionId\|PeerSessionId\)\s*=\s*/ nextgroup=sdUInt,sdZeroErr
+syn match sdNetdevL2TPSessionKey contained /^\s*Layer2SpecificHeader\s*=\s*/ nextgroup=sdL2TPHeader
+
+syn region sdNetdevTunnelBlock matchgroup=sdHeader start=/^\s*\[Tunnel\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevTunnelKey,@sdLine
+syn match sdNetdevTunnelKey contained /^\s*\%(External\|ISATAP\|IgnoreDontFragment\|CopyDSCP\|Independent\|AssignToLoopback\|AllowLocalRemote\|DiscoverPathMTU\|SerializeTunneledPackets\|FooOverUDP\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevTunnelKey contained /^\s*Local\s*=\s*/ nextgroup=@sdIPAddress,sdTunnelLocalType,sdAny
+syn match sdNetdevTunnelKey contained /^\s*Remote\s*=\s*/ nextgroup=@sdIPAddress,sdAny
+syn match sdNetdevTunnelKey contained /^\s*\%(TOS\|TTL\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevTunnelKey contained /^\s*IPv6FlowLabel\s*=\s*/ nextgroup=sdFlowLabel,sdInherit
+syn match sdNetdevTunnelKey contained /^\s*EncapsulationLimit\s*=\s*/ nextgroup=sdByteVal,sdNone
+syn match sdNetdevTunnelKey contained /^\s*\%(Key\|InputKey\|OutputKey\)\s*=\s*/ nextgroup=sdUInt,sdIPv4Address
+syn match sdNetdevTunnelKey contained /^\s*Mode\s*=\s*/ nextgroup=sdTunnelMode
+syn match sdNetdevTunnelKey contained /^\s*\%(FOUDestinationPort\|FOUSourcePort\)\s*=\s*/ nextgroup=sdPort
+syn match sdNetdevTunnelKey contained /^\s*Encapsulation\s*=\s*/ nextgroup=sdFOUEncap
+syn match sdNetdevTunnelKey contained /^\s*IPv6RapidDeploymentPrefix\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
+syn match sdNetdevTunnelKey contained /^\s*ERSPANVersion\s*=\s*/ nextgroup=sdERSPANVersion
+syn match sdNetdevTunnelKey contained /^\s*ERSPANIndex\s*=\s*/ nextgroup=sdFlowLabel
+syn match sdNetdevTunnelKey contained /^\s*ERSPANDirection\s*=\s*/ nextgroup=sdERSPANDirection
+syn match sdNetdevTunnelKey contained /^\s*ERSPANHardwareId\s*=\s*/ nextgroup=sdERSPANHwId
+syn keyword sdAny               contained any
+" Source: src/network/netdev/tunnel.c — tunnel_mode_table[], config_parse_erspan_version(),
+"         config_parse_erspan_direction(), config_parse_erspan_hwid()
+syn keyword sdTunnelMode        contained any ipip ip6ip ipip6 ip6ip6
+syn match   sdERSPANVersion     contained /+\=0*[0-2]\S\@!/
+syn keyword sdERSPANDirection   contained ingress egress
+syn match   sdERSPANHwId        contained /+\=\%(0[xX]0*[1-3]\=\x\|0*\%(6[0-3]\|[1-5]\=\d\)\)\S\@!/
+
 syn region sdNetdevFOUBlock matchgroup=sdHeader start=/^\s*\[FooOverUDP\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevFOUKey,@sdLine
 syn match sdNetdevFOUKey contained /^\s*Encapsulation\s*=\s*/ nextgroup=sdFOUEncap
 syn match sdNetdevFOUKey contained /^\s*\%(Port\|PeerPort\)\s*=\s*/ nextgroup=sdPort
@@ -287,6 +332,9 @@ hi def link sdNetdevVXCANKey         sdKey
 hi def link sdNetdevVXLANKey         sdKey
 hi def link sdNetdevGENEVEKey        sdKey
 hi def link sdNetdevBareUDPKey       sdKey
+hi def link sdNetdevL2TPKey          sdKey
+hi def link sdNetdevL2TPSessionKey   sdKey
+hi def link sdNetdevTunnelKey        sdKey
 hi def link sdNetdevFOUKey           sdKey
 
 " --- Value links ---
@@ -321,6 +369,14 @@ hi def link sdTunnelVNI         sdValue
 hi def link sdFlowLabel         sdValue
 hi def link sdMulticastAddress  sdValue
 hi def link sdBareUDPType       sdValue
+hi def link sdL2TPLocal         sdValue
+hi def link sdL2TPEncap         sdValue
+hi def link sdL2TPHeader        sdValue
+hi def link sdAny               sdValue
+hi def link sdTunnelMode        sdValue
+hi def link sdERSPANVersion     sdValue
+hi def link sdERSPANDirection   sdValue
+hi def link sdERSPANHwId        sdValue
 hi def link sdFOUEncap          sdValue
 
 " --- Other links ---

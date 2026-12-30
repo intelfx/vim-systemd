@@ -68,6 +68,9 @@ exe 'syn match sdVLANId      contained /' .. s:vlan .. '\S\@!/'
 syn region  sdIfnameList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfname,@sdList
 syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfnameAlt,@sdList
 
+" the null address is not valid for some directives, the group needs to be added to nextgroup=
+syn match   sdNullAddressErr contained /\%(0\.0\.0\.0\|::\)\S\@!/
+
 " names of routing tables are defined by RouteTable= in networkd.conf(5)
 " Source: src/network/networkd-route-util.c — manager_get_route_table_from_string()
 syn match   sdRouteTable     contained /\S\+/
@@ -88,6 +91,7 @@ hi def link sdNetConditionKey sdKey
 hi def link sdNetMatchKey     sdKey
 hi def link sdNetSRIOVKey     sdKey
 
+hi def link sdNullAddressErr  Error
 hi def link sdRouteTableErr   Error
 
 hi def link sdHwAddr         sdValue

@@ -13,3 +13,10 @@ Id=foo
 Mode=802.3ad
 # error
 Mode=802.3
+
+[Tunnel]
+Local=any
+Local=dhcp4
+Remote=10.65.223.239
+# error
+Local=remote
