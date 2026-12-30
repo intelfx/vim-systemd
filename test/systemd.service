@@ -3,6 +3,9 @@
   Description = whitespace
 	# indented comment
   ; indented comment
+After=foo.service \
+	# comment
+	bar.service
 # error
 After=foo
 X-Foo=bar
@@ -53,6 +56,8 @@ ListenStream=[::1]:80
 ListenStream=vsock::1234
 SocketMode=0666
 Service=foo.service
+SocketMode=0666
+ExecStartPre=/bin/foo
 
 [Mount]
 Where=/foo
