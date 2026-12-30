@@ -168,11 +168,6 @@ let s:abs = '\%(\/\|%[cCdDEfhIJLPrRsStTVyY]\)'
 let s:pathword = '\%(' .. s:abs .. s:rest .. '\|"' .. s:abs .. '\%([^"\\]\|\\.\)*"' .. s:rest .. '\|' .. "'" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'" .. s:rest .. '\)'
 exe 'syn match sdFileItem   contained /' .. s:pathword .. s:end .. '/ contains=@sdFormat,sdDotDotErr'
 syn region  sdFileList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFileItem,@sdList
-" --- Filenames and paths ---
-" sdColonPath{List,Sep,Err}: colon-separated list of absolute paths (e.g. ExecSearchPath=)
-syn match sdColonPathErr  contained /\%(:\+\|[^:]\+\)/ keepend contains=sdErr nextgroup=sdColonPathSep,sdColonPathList,sdColonPathErr
-syn match sdColonPathSep  contained /:/ nextgroup=sdColonPathList,sdColonPathErr
-syn match sdColonPathList contained /\%(%[cCdDEfhLrRSstTVyY]\|\/\)[^:]*/ contains=@sdFormat nextgroup=sdColonPathSep,sdColonPathErr
 
 " --- Unit names ---
 syn match sdUnitName       contained /\S\+\.\(automount\|mount\|swap\|socket\|service\|target\|path\|timer\|device\|slice\|scope\)\S\@!/ contains=@sdFormat
@@ -202,6 +197,7 @@ syn match sdConditionFlag  contained /[!|]/
 syn match sdExecFlag       contained /[-@:|+!]/
 syn match sdDashFlag       contained /-/
 syn match sdInvertFlag     contained /\~/
+syn match   sdColon         contained /:/
 
 " === 4. Voluminous keyword lists ===
 
@@ -391,7 +387,7 @@ syn match sdExecKey contained /^\s*\%(MountImages\|ExtensionImages\)\s*=\s*/ nex
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
 syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdString
 syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdString
-syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathList,sdColonPathErr
+syn match sdExecKey contained /^\s*ExecSearchPath\s*=\s*/ nextgroup=sdColonPathList
 " --- UMask ---
 syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal
 " --- Durations ---
@@ -408,8 +404,8 @@ syn match   sdEnvDef        contained /\i\+=/he=e-1
 
 " SOURCE[:SYMLINK[:FLAGS]]
 let s:dir = '\%([^[:space:]:/"' .. "'" .. '\\]\|\\\S\)\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
-exe 'syn match sdExecDir     contained /' .. s:dir .. '\%(:\%(' .. s:dir .. '\)\=\%(:\%(ro\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdDotDotErr'
-exe 'syn match sdExecConfDir contained /' .. s:dir .. '\%(::\%(ro\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdDotDotErr'
+exe 'syn match sdExecDir     contained /' .. s:dir .. '\%(:\%(' .. s:dir .. '\)\=\%(:\%(ro\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdColon,sdDotDotErr'
+exe 'syn match sdExecConfDir contained /' .. s:dir .. '\%(::\%(ro\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag,sdColon,sdDotDotErr'
 syn match   sdExecDir       contained /"[^":/][^":]*"\S\@!/ contains=@sdFormat,sdDotDotErr
 syn match   sdExecDir       contained /'[^':/][^':]*'\S\@!/ contains=@sdFormat,sdDotDotErr
 syn match   sdExecDirFlag   contained /:[^:]*:\zsro\S\@!/
@@ -421,6 +417,10 @@ let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:
 exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdDotDotErr'
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
 syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
+" ExecSearchPath=: colon-separated list of absolute paths
+syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
+exe 'syn match sdColonPath   contained /' .. s:abs .. '\%([^:\\]\|\\\n\@!\)*/ contains=@sdFormat,sdDotDotErr'
+syn region  sdColonPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdColonPathErr,sdColonPath,sdColon,@sdCont
 syn keyword sdStdin         contained null tty tty-force tty-fail socket data
 syn match   sdStdin         contained /\%(fd\|file\):\S\+/
 syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=/
@@ -773,6 +773,7 @@ hi def link sdTodo          Todo
 hi def link sdHeader        Type
 hi def link sdZeroErr         Error
 hi def link sdEnvArg        PreProc
+hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
@@ -903,13 +904,13 @@ hi def link sdPathFlag          sdSymbol
 hi def link sdConditionFlag     sdSymbol
 hi def link sdCalSym            sdSymbol
 hi def link sdCalWeekSep        sdSymbol
-hi def link sdColonPathSep      sdSymbol
 hi def link sdDashFlag          sdSymbol
 hi def link sdInvertFlag        sdSymbol
 hi def link sdCapOps            sdSymbol
 
 hi def link sdDevAllowErr       Error
 hi def link sdCapFlags          Identifier
+hi def link sdColon           sdSymbol
 
 let b:current_syntax = "systemd"
 
