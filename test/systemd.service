@@ -141,6 +141,10 @@ ListenStream=[::1]:80
 ListenStream=vsock::1234
 # error
 ListenStream=70000
+ListenNetlink=route 1361
+ListenNetlink=route %i
+# error
+ListenNetlink=route foo
 SocketMode=0666
 Service=foo.service
 SocketMode=0666

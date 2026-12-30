@@ -613,8 +613,8 @@ syn match sdSocketKey contained /^\s*XAttr\%(EntryPoint\|Listen\|Accept\)\s*=\s*
 
 " --- [Socket] value types ---
 " Source: src/basic/socket-util.c — netlink_family_table[]
-syn keyword sdListenNetlink  contained nextgroup=sdUInt skipwhite route firewall inet-diag nflog xfrm selinux iscsi audit fib-lookup connector netfilter ip6-fw dnrtmsg kobject-uevent generic scsitransport ecryptfs rdma
-syn match   sdListenNetlink  contained nextgroup=sdUInt skipwhite /+\=\d\+\S\@!/
+syn keyword sdListenNetlink  contained nextgroup=sdUInt,sdSpecifiers skipwhite route firewall inet-diag nflog xfrm selinux iscsi audit fib-lookup connector netfilter ip6-fw dnrtmsg kobject-uevent generic scsitransport ecryptfs rdma
+syn match   sdListenNetlink  contained nextgroup=sdUInt,sdSpecifiers skipwhite /+\=\d\+\S\@!/
 syn match   sdBindToAny      contained /\*\S\@!/
 exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.service' .. s:end .. '/ contains=@sdFormat'
 syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
