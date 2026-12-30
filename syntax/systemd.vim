@@ -195,6 +195,13 @@ let s:time = '+\=\%(infinity\|' .. s:num .. '\%(\s*' .. s:units .. '\)\=\%(\s*' 
 exe 'syn match sdRlimitTime contained /' .. s:time .. '\%(:' .. s:time .. '\)\=\S\@!/'
 syn match   sdRlimitNice    contained /\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\%(:\%(+\%(1\=\d\|20\)\|-\%(1\=\d\|20\)\|0*\%([1-3]\=\d\|40\)\)\)\=\S\@!/
 
+" --- CPU sets ---
+" Source: src/shared/cpu-set-util.c — parse_cpu_set()
+"   the indices are limited by CPU_SET_MAX_NCPU
+let s:cpu = '+\=0*\%(819[01]\|81[0-8]\d\|80\d\d\|[1-7]\d\{3}\|\d\{1,3}\)'
+let s:cpus = s:cpu .. '\%(-' .. s:cpu .. '\)\='
+exe 'syn match sdCPUSet     contained /' .. s:cpus .. '\%([,[:space:]]\+' .. s:cpus .. '\)*,*\S\@!/'
+
 " --- Documentation URIs ---
 " Source: src/basic/web-util.c — documentation_url_is_valid()
 syn match   sdDocUri        contained /\%(https\=:\/\/\|file:\/\|info:\|man:\)[^[:space:]\\]\+/
@@ -328,9 +335,9 @@ syn match sdExecKey contained /^\s*CPUSchedulingResetOnFork\s*=\s*/ nextgroup=sd
 syn match sdExecKey contained /^\s*CPUSchedulingPolicy\s*=\s*/ nextgroup=sdCPUSchedPol
 syn match sdExecKey contained /^\s*IOSchedulingClass\s*=\s*/ nextgroup=sdIOSchedClass
 syn match sdExecKey contained /^\s*IOSchedulingPriority\s*=\s*/ nextgroup=sdIOSchedPrio
-syn match sdExecKey contained /^\s*CPUAffinity\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*CPUAffinity\s*=\s*/ nextgroup=sdCPUSet,sdCPUAffinityNUMA,sdSpecifiers
 syn match sdExecKey contained /^\s*NUMAPolicy\s*=\s*/ nextgroup=sdNUMAPolicy
-syn match sdExecKey contained /^\s*NUMAMask\s*=\s*/ nextgroup=sdFormatted
+syn match sdExecKey contained /^\s*NUMAMask\s*=\s*/ nextgroup=sdCPUSet,sdNUMAMaskAll,sdSpecifiers
 " --- Resource limits ---
 syn match sdExecKey contained /^\s*Limit\%(NOFILE\|NPROC\|LOCKS\|SIGPENDING\|RTPRIO\)\s*=\s*/ nextgroup=sdRlimit
 syn match sdExecKey contained /^\s*Limit\%(FSIZE\|DATA\|STACK\|CORE\|RSS\|AS\|MEMLOCK\|MSGQUEUE\)\s*=\s*/ nextgroup=sdRlimitSize
@@ -494,9 +501,12 @@ syn region  sdSecureBitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 
 " Source: src/core/execute.h — ExecUtmpMode
 syn keyword sdUtmpMode      contained init login user
+syn keyword sdCPUAffinityNUMA contained numa
 syn keyword sdQuotaOff      contained off
 " Source: src/shared/numa-util.c — mpol_table[]
 syn keyword sdNUMAPolicy    contained default preferred bind interleave local
+
+syn keyword sdNUMAMaskAll   contained all
 
 " see address_families(7)
 " Source: src/shared/parse-helpers.c — parse_address_families_full()
@@ -564,7 +574,7 @@ syn match sdResCtlKey contained /^\s*Slice\s*=\s*/ nextgroup=sdSliceName
 syn match sdResCtlKey contained /^\s*\%(CPUWeight\|StartupCPUWeight\)\s*=\s*/ nextgroup=sdWeight,sdCPUWeight
 syn match sdResCtlKey contained /^\s*CPUQuota\s*=\s*/ nextgroup=sdPermyriadAny
 syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDuration
-syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdCPUSet,sdSpecifiers
 " --- Memory ---
 syn match sdResCtlKey contained /^\s*\%(MemoryMin\|\%(Startup\)\=Memory\%(Low\|SwapMax\|ZSwapMax\)\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
 syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity,sdZeroErr
@@ -924,6 +934,7 @@ hi def link sdRlimit            sdValue
 hi def link sdRlimitSize      sdValue
 hi def link sdRlimitTime      sdValue
 hi def link sdRlimitNice      sdValue
+hi def link sdCPUSet          sdValue
 hi def link sdCapName           sdValue
 hi def link sdDevPolicy         sdValue
 hi def link sdWeight            sdValue
@@ -956,8 +967,10 @@ hi def link sdControllerName    sdValue
 hi def link sdCgroupVer         sdValue
 hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
+hi def link sdCPUAffinityNUMA   sdValue
 hi def link sdQuotaOff          sdValue
 hi def link sdNUMAPolicy        sdValue
+hi def link sdNUMAMaskAll     sdValue
 hi def link sdSyscallArch     sdValue
 hi def link sdAddressFamily     sdValue
 hi def link sdAddressFamilyNone sdValue
