@@ -32,7 +32,6 @@ syn region  sdExtBlock      matchgroup=sdHeader start=/^\s*\[X-[^]]*\]\s*$/ end=
 
 " comments
 syn keyword sdTodo contained TODO XXX FIXME NOTE
-
 syn match   sdComment       /^\s*[;#].*/ contains=sdTodo,@Spell
 
 " Continuation lines: a trailing backslash joins the line with the next one.
@@ -119,10 +118,6 @@ exe 'syn match sdDurationNSec contained /+\=\%(infinity\|' .. s:num .. '\%(\s*' 
 " Each field self-consumes the leading whitespace that separates it from the
 " previous one and chains to the fields that may follow via nextgroup.
 syn cluster sdCalendar     contains=sdCalShorthand,sdCalWeekdays,sdCalDate,sdCalTime,sdCalTimestamp
-" --- sdDuration, sdCalendar: see systemd.time(7) ---
-
-" previous one and chains to the fields that may follow via nextgroup; the
-" trailing sdErr catches anything that is not a valid continuation.
 syn case ignore
 " Matched (not a keyword) because `syn iskeyword` includes '-', which would
 " make Vim treat the backwards-compat range form 'Mon-Fri' as a single token.
@@ -180,13 +175,11 @@ let s:unitname = s:unitchar .. '\+\%(@\%(' .. s:unitchar .. '\|@\)*\)\='
 exe 'syn match sdUnitName   contained /' .. s:unitname .. '\.\%(service\|socket\|target\|device\|mount\|automount\|swap\|timer\|path\|slice\|scope\)' .. s:end .. '/ contains=@sdFormat'
 " the suffix may be a part of a specifier
 exe 'syn match sdUnitName   contained /\%(' .. s:unitchar .. '\|@\)*%[nNiIjJpP]\%(' .. s:unitchar .. '\|@\)*' .. s:end .. '/ contains=@sdFormat'
-
 syn region  sdUnitList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
 " Source: src/basic/user-util.c — valid_user_group_name()
 exe 'syn match sdUser       contained /\%(\%(-\d\+\|0\d\+\|65535\|4294967295\)\S\@!\)\@!\%([^[:space:]:\/%\\]\|\\\S\|%\a\)\+' .. s:end .. '/ contains=@sdFormat'
-
 syn region  sdUserList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,@sdList
 syn keyword sdUserGroup    contained @system
 
@@ -261,6 +254,8 @@ syn match   sdSocketVsock    contained /vsock\%(-stream\|-dgram\|-seqpacket\)\=:
 
 " === 3. Common flag types ===
 
+" '|' makes a condition a triggering one, and '!' negates it. The directive
+" match includes the flags, so that its nextgroup= can refer to the value type.
 syn match sdConditionFlag  contained /[!|]/
 syn match sdExecFlag       contained /[-@:|+!]/
 syn match sdDashFlag       contained /-/
@@ -280,11 +275,13 @@ syn match   sdSignalName contained /+\=0*\%([1-9]\|[1-5]\d\|6[0-4]\)\S\@!/
 
 " see systemd.exec(5), "PROCESS EXIT CODES"
 "   - generated with `systemd-analyze exit-status`
+" Source: src/shared/exit-status.c — exit_status_mappings[]
 syn keyword sdExitStatusName contained SUCCESS FAILURE INVALIDARGUMENT NOTIMPLEMENTED NOPERMISSION NOTINSTALLED NOTCONFIGURED NOTRUNNING USAGE DATAERR NOINPUT NOUSER NOHOST UNAVAILABLE SOFTWARE OSERR OSFILE CANTCREAT IOERR TEMPFAIL PROTOCOL NOPERM CONFIG CHDIR NICE FDS EXEC MEMORY LIMITS OOM_ADJUST SIGNAL_MASK STDIN STDOUT CHROOT IOPRIO TIMERSLACK SECUREBITS SETSCHEDULER CPUAFFINITY GROUP USER CAPABILITIES CGROUP SETSID CONFIRM STDERR PAM NETWORK NAMESPACE NO_NEW_PRIVILEGES SECCOMP SELINUX_CONTEXT PERSONALITY APPARMOR ADDRESS_FAMILIES RUNTIME_DIRECTORY CHOWN SMACK_PROCESS_LABEL KEYRING STATE_DIRECTORY CACHE_DIRECTORY LOGS_DIRECTORY CONFIGURATION_DIRECTORY NUMA_POLICY CREDENTIALS BPF KSM MEMORY_THP EXCEPTION
 syn region  sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,@sdList
 
-" see capabilities(7), cap_text_formats(7)
-"   - generated with `systemd-analyze capabilities`
+" see capabilities(7)
+"   - generated with `systemd-analyze capability`
+" Source: src/basic/capability-list.c — capability_from_name()
 syn case ignore
 syn keyword sdCapName       contained CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_FSETID CAP_KILL CAP_SETGID CAP_SETUID CAP_SETPCAP CAP_LINUX_IMMUTABLE CAP_NET_BIND_SERVICE CAP_NET_BROADCAST CAP_NET_ADMIN CAP_NET_RAW CAP_IPC_LOCK CAP_IPC_OWNER CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_CHROOT CAP_SYS_PTRACE CAP_SYS_PACCT CAP_SYS_ADMIN CAP_SYS_BOOT CAP_SYS_NICE CAP_SYS_RESOURCE CAP_SYS_TIME CAP_SYS_TTY_CONFIG CAP_MKNOD CAP_LEASE CAP_AUDIT_WRITE CAP_AUDIT_CONTROL CAP_SETFCAP CAP_MAC_OVERRIDE CAP_MAC_ADMIN CAP_SYSLOG CAP_WAKE_ALARM CAP_BLOCK_SUSPEND CAP_AUDIT_READ CAP_PERFMON CAP_BPF CAP_CHECKPOINT_RESTORE
 syn case match
@@ -316,10 +313,11 @@ syn region  sdSyscallList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 "   - generated with `errno --list`
 syn case ignore
 syn keyword sdErrno        contained EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC EBADF ECHILD EAGAIN ENOMEM EACCES EFAULT ENOTBLK EBUSY EEXIST EXDEV ENODEV ENOTDIR EISDIR EINVAL ENFILE EMFILE ENOTTY ETXTBSY EFBIG ENOSPC ESPIPE EROFS EMLINK EPIPE EDOM ERANGE EDEADLK ENAMETOOLONG ENOLCK ENOSYS ENOTEMPTY ELOOP EWOULDBLOCK ENOMSG EIDRM ECHRNG EL2NSYNC EL3HLT EL3RST ELNRNG EUNATCH ENOCSI EL2HLT EBADE EBADR EXFULL ENOANO EBADRQC EBADSLT EDEADLOCK EBFONT ENOSTR ENODATA ETIME ENOSR ENONET ENOPKG EREMOTE ENOLINK EADV ESRMNT ECOMM EPROTO EMULTIHOP EDOTDOT EBADMSG EOVERFLOW ENOTUNIQ EBADFD EREMCHG ELIBACC ELIBBAD ELIBSCN ELIBMAX ELIBEXEC EILSEQ ERESTART ESTRPIPE EUSERS ENOTSOCK EDESTADDRREQ EMSGSIZE EPROTOTYPE ENOPROTOOPT EPROTONOSUPPORT ESOCKTNOSUPPORT EOPNOTSUPP EPFNOSUPPORT EAFNOSUPPORT EADDRINUSE EADDRNOTAVAIL ENETDOWN ENETUNREACH ENETRESET ECONNABORTED ECONNRESET ENOBUFS EISCONN ENOTCONN ESHUTDOWN ETOOMANYREFS ETIMEDOUT ECONNREFUSED EHOSTDOWN EHOSTUNREACH EALREADY EINPROGRESS ESTALE EUCLEAN ENOTNAM ENAVAIL EISNAM EREMOTEIO EDQUOT ENOMEDIUM EMEDIUMTYPE ECANCELED ENOKEY EKEYEXPIRED EKEYREVOKED EKEYREJECTED EOWNERDEAD ENOTRECOVERABLE ERFKILL EHWPOISON ENOTSUP
-
 syn case match
+
 " see systemd.unit(5), ConditionVirtualization=
 "   - generated with `systemd-detect-virt --list`
+" Source: src/basic/virt.c — virtualization_table[]
 syn keyword sdVirtType     contained none kvm amazon qemu bochs xen uml vmware oracle microsoft zvm parallels bhyve qnx acrn powervm apple sre google vm-other systemd-nspawn lxc-libvirt lxc openvz docker podman rkt wsl proot pouch container-other
 " Source: src/shared/condition.c — condition_test_virtualization()
 syn keyword sdVirtClass    contained vm container private-users
@@ -517,7 +515,6 @@ syn match sdExecKey contained /^\s*RootImageOptions\s*=\s*/ nextgroup=sdImageOpt
 syn match sdExecKey contained /^\s*\%(RootImagePolicy\|MountImagePolicy\|ExtensionImagePolicy\)\s*=\s*/ nextgroup=@sdImagePolicy
 syn match sdExecKey contained /^\s*MountImages\s*=\s*/ nextgroup=sdMountImageList
 syn match sdExecKey contained /^\s*ExtensionImages\s*=\s*/ nextgroup=sdExtensionImageList
-" --- Root image / mount / extension (complex compound syntax, free-form) ---
 syn match sdExecKey contained /^\s*ExtensionDirectories\s*=\s*/ nextgroup=sdExecPathList
 syn match sdExecKey contained /^\s*\%(BindPaths\|BindReadOnlyPaths\)\s*=\s*/ nextgroup=sdBindPathList
 syn match sdExecKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdTmpfsList
@@ -574,7 +571,6 @@ syn region  sdExecConfDirList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. '-\=+\=' .. s:abs .. '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\)*\)'
 exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdDotDotErr'
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
-
 syn region  sdExecPathList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
 
 " compound values: colon-separated absolute paths and options
@@ -648,6 +644,7 @@ syn match   sdCPUSchedPol   contained /+\=0*[0-7]\S\@!/
 syn match   sdCPUSchedPrio  contained /+\=0*\%([1-9]\=\d\)\S\@!/
 syn match   sdNice          contained /+\=0*1\=\d\S\@!/
 syn match   sdNice          contained /-0*\%(1\=\d\|20\)\S\@!/
+" Source: src/basic/mountpoint-util.c — mount_propagation_flag_from_string()
 syn keyword sdMountFlags    contained shared slave private
 " Source: src/shared/coredump-util.c — coredump_filter_table[], coredump_filter_mask_from_string()
 syn keyword sdCoredumpFilter contained default all private-anonymous shared-anonymous private-file-backed shared-file-backed elf-headers private-huge shared-huge private-dax shared-dax
@@ -658,7 +655,7 @@ syn region  sdCoredumpFilterList contained start=/\ze\S/ skip=/\\$/ end=/$/ cont
 syn keyword sdSecureBits    contained keep-caps keep-caps-locked noroot noroot-locked no-setuid-fixup no-setuid-fixup-locked no-cap-ambient-raise no-cap-ambient-raise-locked exec-restrict-file exec-restrict-file-locked exec-deny-interactive exec-deny-interactive-locked
 syn region  sdSecureBitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSecureBits,@sdList
 
-" Source: src/core/execute.h — ExecUtmpMode
+" Source: src/core/execute.c — exec_utmp_mode_table[]
 syn keyword sdUtmpMode      contained init login user
 syn keyword sdCPUAffinityNUMA contained numa
 syn keyword sdQuotaOff      contained off
@@ -687,15 +684,15 @@ syn match   sdFilesystemName  contained /[A-Za-z0-9_.-]\+[^[:space:],]\@!/
 syn region  sdFilesystemList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdFilesystemGroup,sdFilesystemName,sdComma,@sdList
 
 " --- Exec context enum types ---
-" Source: src/core/namespace.h — ProtectSystem
+" Source: src/core/namespace.c — protect_system_table[]
 syn keyword sdProtectSystem   contained full strict
-" Source: src/core/namespace.h — ProtectHome
+" Source: src/core/namespace.c — protect_home_table[]
 syn keyword sdProtectHome     contained read-only tmpfs
-" Source: src/core/namespace.h — ProtectProc
+" Source: src/core/namespace.c — protect_proc_table[]
 syn keyword sdProtectProc     contained default noaccess invisible ptraceable
-" Source: src/core/namespace.h — ProcSubset
+" Source: src/core/namespace.c — proc_subset_table[]
 syn keyword sdProcSubset      contained all pid
-" Source: src/core/execute.h — ExecKeyringMode
+" Source: src/core/execute.c — exec_keyring_mode_table[]
 syn keyword sdKeyringMode     contained inherit private shared
 " Source: src/core/execute.c — exec_preserve_mode_table[]
 syn keyword sdPreserveMode    contained restart on-success
@@ -707,13 +704,13 @@ syn keyword sdProtectHostname contained 0 no n false f off
 syn case match
 syn keyword sdProtectHostname contained nextgroup=sdHostnameSuffix private
 syn match   sdHostnameSuffix  contained /:\S\+/ contains=sdColon,@sdFormat
-" Source: src/core/namespace.h — ProtectControlGroups
+" Source: src/core/namespace.c — protect_control_groups_table[]
 syn keyword sdProtectCG       contained private strict
-" Source: src/core/namespace.h — PrivateTmp
+" Source: src/core/namespace.c — private_tmp_table[]
 syn keyword sdPrivateTmp      contained connected disconnected
-" Source: src/core/namespace.h — PrivateUsers
+" Source: src/core/namespace.c — private_users_table[]
 syn keyword sdPrivateUsers    contained self identity full managed
-" Source: src/core/execute.h — MemoryTHP
+" Source: src/core/execute.c — exec_memory_thp_table[]
 syn keyword sdMemoryTHP       contained inherit disable madvise system
 " Source: src/basic/namespace-util.c — namespace_info[]
 syn keyword sdNamespace       contained cgroup ipc net mnt pid uts time
@@ -738,7 +735,6 @@ syn region  sdBPFAttachList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " see systemd.kill(5)
 
 syn match sdKillKey  contained /^\s*\%(KillSignal\|RestartKillSignal\|FinalKillSignal\|WatchdogSignal\)\s*=\s*/ nextgroup=sdSignalName
-
 syn match sdKillKey  contained /^\s*KillMode\s*=\s*/ nextgroup=sdKillMode
 syn match sdKillKey  contained /^\s*\%(SendSIGKILL\|SendSIGHUP\)\s*=\s*/ nextgroup=sdBool
 
@@ -806,7 +802,7 @@ syn match   sdSliceName     contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 " Source: src/core/load-fragment.c — config_parse_device_allow()
 syn match   sdDevAllow      contained /\%(\/dev\/\|\/run\/systemd\/inaccessible\/\|%\a\|char-\|block-\)\S*/ contains=@sdFormat nextgroup=sdDevAllowPerm skipwhite
 syn match   sdDevAllowPerm  contained /[rwm]\+\S\@!/
-
+" Source: src/core/cgroup.c — cgroup_device_policy_table[]
 syn keyword sdDevPolicy     contained strict closed auto
 " Source: src/shared/cgroup-setup.c — cg_weight_parse(), cg_cpu_weight_parse()
 syn match   sdWeight        contained /+\=0*\%(10000\|[1-9]\d\{,3}\)\S\@!/
@@ -832,11 +828,11 @@ syn match   sdNFTSet        contained /\%(cgroup\|user\|group\):\%(arp\|bridge\|
 syn region  sdNFTSetList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNFTSet,@sdList
 
 " --- Resource control enum types ---
-" Source: src/basic/cgroup-util.h — ManagedOOMMode
+" Source: src/basic/cgroup-util.c — managed_oom_mode_table[]
 syn keyword sdManagedOOMMode  contained auto kill
-" Source: src/basic/cgroup-util.h — ManagedOOMPreference
+" Source: src/basic/cgroup-util.c — managed_oom_preference_table[]
 syn keyword sdManagedOOMPref  contained none avoid omit
-" Source: src/core/cgroup.h — CGroupPressureWatch
+" Source: src/core/cgroup.c — cgroup_pressure_watch_table[]
 syn keyword sdPressureWatch   contained auto skip
 " --- Resource control compound types ---
 " Source: src/core/load-fragment.c — config_parse_io_device_weight()
@@ -897,7 +893,6 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|H
 
 " --- [Unit] value types ---
 syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
-
 " Source: src/shared/condition.c — condition_test_control_group_controller()
 syn keyword sdCgroupVer       contained v1 v2
 syn match   sdCondUpdateDir   contained /\/\%(etc\|var\)\/\=\S\@!/
@@ -908,13 +903,17 @@ exe 'syn match sdCondMemoryOp contained /' .. s:op .. '\s*/ contains=sdCompareOp
 exe 'syn match sdCondCPUsOp  contained /' .. s:op .. '\s*/ contains=sdCompareOp nextgroup=sdUInt'
 " Source: src/shared/condition.c — condition_test_psi()
 syn match   sdCondPressure    contained /\%([A-Za-z0-9:_.\\-]\+\.slice:\)\=\%(100\|\d\{1,2}\)\%(\.\d\{1,2}\)\=%\%(\/\s*\%(10sec\|1min\|5min\)\)\=\S\@!/
+" Source: src/shared/condition.c — condition_test_fraction()
+" Source: src/basic/unit-def.c — job_mode_table[]
 syn keyword sdJobMode         contained fail lenient replace replace-irreversibly isolate flush ignore-dependencies ignore-requirements triggering restart-dependencies
+" Source: src/core/emergency-action.c — emergency_action_table[]
 syn keyword sdEmergencyAction contained none exit exit-force reboot reboot-force reboot-immediate poweroff poweroff-force poweroff-immediate soft-reboot soft-reboot-force kexec kexec-force halt halt-force halt-immediate
-" Source: src/core/unit.h — CollectMode
+" Source: src/core/unit.c — collect_mode_table[]
 syn keyword sdCollectMode     contained inactive inactive-or-failed
 
 " --- [Install] ---
 " see systemd.unit(5)
+" Source: src/shared/install.c — unit_file_load()
 syn region sdInstallBlock matchgroup=sdHeader start=/^\s*\[Install\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdInstallKey,@sdLine
 syn match sdInstallKey contained /^\s*\%(WantedBy\|RequiredBy\|UpheldBy\|Alias\|Also\)\s*=\s*/ nextgroup=sdUnitList
 syn match sdInstallKey contained /^\s*DefaultInstance\s*=\s*/ nextgroup=sdInstance
@@ -953,18 +952,21 @@ syn match sdServiceKey contained /^\s*RebootArgument\s*=\s*/ nextgroup=sdFormatt
 syn match sdServiceKey contained /^\s*\%(SysVStartPriority\|BusPolicy\)\s*=\s*/ nextgroup=sdString
 
 " --- [Service] value types ---
+" Source: src/core/service.c — service_type_table[]
 syn keyword sdServiceType  contained simple exec forking dbus oneshot notify notify-reload idle
+" Source: src/core/service.c — service_restart_table[]
 syn keyword sdRestartType  contained no on-success on-failure on-abnormal on-watchdog on-abort always
+" Source: src/basic/unit-def.c — notify_access_table[]
 syn keyword sdNotifyType   contained none all main exec
-" Source: src/core/service.h — ServiceExitType
+" Source: src/core/service.c — service_exit_type_table[]
 syn keyword sdExitType     contained main cgroup
-" Source: src/core/service.h — ServiceRestartMode
+" Source: src/core/service.c — service_restart_mode_table[]
 syn keyword sdRestartMode  contained normal direct debug
-" Source: src/core/service.h — ServiceTimeoutFailureMode
+" Source: src/core/service.c — service_timeout_failure_mode_table[]
 syn keyword sdTimeoutMode  contained terminate abort kill
-" Source: src/core/unit.h — OOMPolicy
+" Source: src/core/unit.c — oom_policy_table[]
 syn keyword sdOOMPolicy    contained continue stop kill
-" Source: src/core/service.c — service_refresh_on_reload_table[]
+" Source: src/core/service.c — service_refresh_on_reload_flag_table[]
 syn keyword sdRefreshOnReload contained extensions credentials
 syn region  sdRefreshOnReloadList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdRefreshOnReload,@sdList
 exe 'syn match sdSocketUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+\.socket' .. s:end .. '/ contains=@sdFormat'
@@ -1017,15 +1019,16 @@ syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 " Source: src/basic/fd-util.c — fdname_is_valid()
 syn match   sdFDName         contained /[ -9;-~]\+$/ contains=@sdFormat
 syn match   sdXAttrName      contained /user\.[^=]\+=/he=e-1 contains=@sdFormat nextgroup=sdFormatted
-
+" Source: src/shared/socket-label.c — socket_address_bind_ipv6_only_table[]
 syn keyword sdBindIPv6   contained default both ipv6-only
+" Source: src/basic/socket-util.c — ip_tos_table[]
 syn keyword sdIPTOS      contained low-delay throughput reliability low-cost
 " see tcp_congestion_control in tcp(7), the available values are dependent on the kernel
 syn match   sdTCPCongest contained /[a-z0-9_-]\+\S\@!/
 " Source: src/core/socket.c — socket_timestamping_table[]
 syn keyword sdSocketTimestamping contained off us usec ns nsec
 syn match   sdSocketTimestamping contained /[µμ]s\S\@!/
-" Source: src/core/socket.h — SocketDeferTrigger
+" Source: src/core/socket.c — socket_defer_trigger_table[]
 syn keyword sdDeferTrigger contained patient
 " Source: src/core/load-fragment.c — config_parse_socket_protocol()
 syn keyword sdSocketProtocol contained udplite sctp mptcp mptcp-auto
@@ -1041,14 +1044,12 @@ syn match sdTimerKey contained /^\s*Unit\s*=\s*/ nextgroup=sdUnitName
 " --- [Automount] ---
 syn region sdAutomountBlock matchgroup=sdHeader start=/^\s*\[Automount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdAutomountKey,@sdLine
 syn match sdAutomountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepathFmt
-
 syn match sdAutomountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdAutomountKey contained /^\s*ExtraOptions\s*=\s*/ nextgroup=sdFormatted
 syn match sdAutomountKey contained /^\s*TimeoutIdleSec\s*=\s*/ nextgroup=sdDuration
 
 " --- [Mount] ---
 syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdMountKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
-
 syn match sdMountKey contained /^\s*\%(SloppyOptions\|LazyUnmount\|ForceUnmount\|ReadWriteOnly\)\s*=\s*/ nextgroup=sdBool
 " sources are not necessarily paths, e.g. 'UUID=...', 'tmpfs', or 'host:/export'
 syn match sdMountKey contained /^\s*\%(What\|Type\|Options\)\s*=\s*/ nextgroup=sdFormatted
