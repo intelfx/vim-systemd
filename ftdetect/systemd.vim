@@ -31,6 +31,7 @@ au BufNewFile,BufRead */systemd/report-geoip.conf{,.d/*.conf} set filetype=syste
 au BufNewFile,BufRead */systemd/resolved.conf{,.d/*.conf} set filetype=systemdresolvedconf
 au BufNewFile,BufRead */systemd/sleep.conf{,.d/*.conf} set filetype=systemdsleepconf
 au BufNewFile,BufRead */systemd/{sysext,confext}.conf{,.d/*.conf} set filetype=systemdsysextconf
+au BufNewFile,BufRead */systemd/timesyncd.conf{,.d/*.conf} set filetype=systemdtimesyncdconf
 
 " === Podman quadlets: see podman-systemd.unit(5) ===
 " These are unit files with additional sections. Their extensions overlap with

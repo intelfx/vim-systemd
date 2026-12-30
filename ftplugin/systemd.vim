@@ -45,6 +45,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdresolvedconf': 'resolved.conf',
 	\ 'systemdsleepconf': 'systemd-sleep.conf',
 	\ 'systemdsysextconf': 'sysext.conf',
+	\ 'systemdtimesyncdconf': 'timesyncd.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',

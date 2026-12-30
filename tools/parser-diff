@@ -509,6 +509,7 @@ DIRECTIVES = {
     'journald.conf': ('systemdjournaldconf', ['src/journal/journald-gperf.gperf']),
     'logind.conf': ('systemdlogindconf', ['src/login/logind-gperf.gperf']),
     'resolved.conf': ('systemdresolvedconf', ['src/resolve/resolved-gperf.gperf']),
+    'timesyncd.conf': ('systemdtimesyncdconf', ['src/timesync/timesyncd-gperf.gperf']),
     'homed.conf': ('systemdhomedconf', ['src/home/homed-gperf.gperf']),
     'coredump.conf': ('systemdcoredumpconf', ['src/coredump/coredump-gperf.gperf']),
     'oomd.conf': ('systemdoomdconf', ['src/oom/oomd-conf.c:OOM']),
