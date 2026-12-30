@@ -31,3 +31,9 @@ Gateway=_dhcp4
 Metric=100
 # error
 Type=foo
+
+[DHCPv4]
+UseDNS=no
+RouteMetric=10
+# error
+UseDNS=maybe

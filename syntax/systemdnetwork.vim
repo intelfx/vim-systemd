@@ -243,6 +243,60 @@ syn match   sdMultiPathWeight  contained /\s\+0*\%(25[0-6]\|2[0-4]\d\|1\d\d\|[1-
 
 " === 4. DHCP clients and router advertisements ===
 
+syn region sdNetworkDHCPv4Block matchgroup=sdHeader start=/^\s*\[DHCPv4\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPv4Key,@sdLine
+" --- Requests ---
+syn match sdNetworkDHCPv4Key contained /^\s*RequestAddress\s*=\s*/ nextgroup=sdIPv4Address,sdNullAddressErr
+syn match sdNetworkDHCPv4Key contained /^\s*\%(SendHostname\|SendHostnameUpdates\|SendRelease\|SendDecline\|Anonymize\|RapidCommit\|IPv6OnlyMode\|BOOTP\|RequestBroadcast\|QuickAck\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPv4Key contained /^\s*Hostname\s*=\s*/ nextgroup=sdHostname
+syn match sdNetworkDHCPv4Key contained /^\s*MUDURL\s*=\s*/ nextgroup=sdURL
+syn match sdNetworkDHCPv4Key contained /^\s*ClientIdentifier\s*=\s*/ nextgroup=sdDHCPClientId
+syn match sdNetworkDHCPv4Key contained /^\s*VendorClassIdentifier\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkDHCPv4Key contained /^\s*UserClass\s*=\s*/ nextgroup=sdQuotedWordList
+syn match sdNetworkDHCPv4Key contained /^\s*DUIDType\s*=\s*/ nextgroup=sdDUIDType
+syn match sdNetworkDHCPv4Key contained /^\s*DUIDRawData\s*=\s*/ nextgroup=sdDUIDRawData
+syn match sdNetworkDHCPv4Key contained /^\s*IAID\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkDHCPv4Key contained /^\s*RequestOptions\s*=\s*/ nextgroup=sdDHCPOptionCodeList
+syn match sdNetworkDHCPv4Key contained /^\s*\%(SendOption\|SendVendorOption\)\s*=\s*/ nextgroup=sdDHCPOption
+syn match sdNetworkDHCPv4Key contained /^\s*IPServiceType\s*=\s*/ nextgroup=sdIPServiceType
+syn match sdNetworkDHCPv4Key contained /^\s*SocketPriority\s*=\s*/ nextgroup=sdSocketPriority
+syn match sdNetworkDHCPv4Key contained /^\s*MaxAttempts\s*=\s*/ nextgroup=sdUInt,sdInfinity,sdZeroErr
+syn match sdNetworkDHCPv4Key contained /^\s*\%(ListenPort\|ServerPort\)\s*=\s*/ nextgroup=sdUInt16
+syn match sdNetworkDHCPv4Key contained /^\s*\%(DenyList\|AllowList\)\s*=\s*/ nextgroup=sdDHCPv4PrefixList
+" --- Leases ---
+syn match sdNetworkDHCPv4Key contained /^\s*Label\s*=\s*/ nextgroup=sdAddressLabel
+syn match sdNetworkDHCPv4Key contained /^\s*\%(UseDNS\|UseDNR\|RoutesToDNS\|UseNTP\|RoutesToNTP\|UseSIP\|UseCaptivePortal\|UseMTU\|UseHostname\|UseRoutes\|UseGateway\|UseTimezone\|Use6RD\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPv4Key contained /^\s*UseDomains\s*=\s*/ nextgroup=sdBool,sdUseDomains
+syn match sdNetworkDHCPv4Key contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkDHCPv4Key contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkDHCPv4Key contained /^\s*RouteMTUBytes\s*=\s*/ nextgroup=@sdIPv4MTU
+syn match sdNetworkDHCPv4Key contained /^\s*\%(InitialCongestionWindow\|InitialAdvertisedReceiveWindow\)\s*=\s*/ nextgroup=sdTCPWindow
+syn match sdNetworkDHCPv4Key contained /^\s*FallbackLeaseLifetimeSec\s*=\s*/ nextgroup=sdForever
+syn match sdNetworkDHCPv4Key contained /^\s*UnassignedSubnetPolicy\s*=\s*/ nextgroup=sdSubnetPolicy
+syn match sdNetworkDHCPv4Key contained /^\s*NetLabel\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkDHCPv4Key contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNetNFTSetList
+" --- Legacy (deprecated, accepted for compat) ---
+syn match sdNetworkDHCPv4Key contained /^\s*BlackList\s*=\s*/ nextgroup=sdDHCPv4PrefixList
+syn match sdNetworkDHCPv4Key contained /^\s*CriticalConnection\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPv4Key contained /^\s*UseDomainName\s*=\s*/ nextgroup=sdBool,sdUseDomains
+
+" Source: src/basic/web-util.c — http_url_is_valid()
+syn match   sdURL                contained /https\=:\/\/[!-~]\+\S\@!/
+" the words can be quoted, and escape sequences are allowed
+syn match   sdQuotedWord         contained /\%([^[:space:]"'\\]\|\\\S\|"\%([^"\\]\|\\.\)*"\|'\%([^'\\]\|\\.\)*'\)\+/ contains=sdEscape,sdEscapeErr
+syn region  sdQuotedWordList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdQuotedWord,@sdList
+" Source: src/network/networkd-dhcp-common.c — config_parse_dhcp_request_options()
+syn match   sdDHCPOptionCode     contained /+\=0*\%(25[0-4]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\)\S\@!/
+syn region  sdDHCPOptionCodeList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDHCPOptionCode,@sdList
+" Source: src/network/networkd-dhcp4.c — config_parse_dhcp_ip_service_type()
+syn keyword sdIPServiceType      contained none CS4 CS6
+syn match   sdSocketPriority     contained /+\=0*\%(1[0-5]\|\d\)\S\@!/
+syn keyword sdForever            contained forever infinity
+" Source: src/network/networkd-dhcp-prefix-delegation.c — config_parse_dhcp_pd_prefix_route_type()
+syn keyword sdSubnetPolicy       contained none blackhole unreachable prohibit throw
+" Source: src/shared/in-addr-prefix-util.c — config_parse_in_addr_prefixes()
+syn keyword sdPrefixName         contained any localhost link-local multicast
+syn region  sdDHCPv4PrefixList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdPrefixName,sdIPv4Address,sdIPv4Prefix,@sdList
+
 " --- Legacy (deprecated, accepted for compat) ---
 
 " static:ADDRESS | eui64 | prefixstable[:ADDRESS][,SECRET]
@@ -264,6 +318,7 @@ hi def link sdNetworkAddressLabelKey sdKey
 hi def link sdNetworkRuleKey         sdKey
 hi def link sdNetworkNextHopKey      sdKey
 hi def link sdNetworkRouteKey        sdKey
+hi def link sdNetworkDHCPv4Key       sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -301,6 +356,13 @@ hi def link sdTCPWindow          sdValue
 hi def link sdMultiPathRoute     sdValue
 hi def link sdMultiPathDevice    sdValue
 hi def link sdMultiPathWeight    sdValue
+hi def link sdURL                sdValue
+hi def link sdDHCPOptionCode     sdValue
+hi def link sdIPServiceType      sdValue
+hi def link sdSocketPriority     sdValue
+hi def link sdForever            sdValue
+hi def link sdSubnetPolicy       sdValue
+hi def link sdPrefixName         sdValue
 hi def link sdIPv6Token          sdValue
 
 " --- Symbol links ---

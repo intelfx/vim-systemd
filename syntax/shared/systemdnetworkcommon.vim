@@ -59,7 +59,9 @@ syn region  sdHwAddrList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 " Source: src/basic/parse-util.c — parse_mtu()
 "   IEC size
 syn cluster sdMTU            contains=sdDatasize
+syn cluster sdIPv4MTU        contains=sdDatasize,sdIPv4MTUErr
 syn cluster sdIPv6MTU        contains=sdDatasize,sdIPv6MTUErr
+syn match   sdIPv4MTUErr     contained /+\=0*\%(6[0-7]\|[1-5]\=\d\)B\=\S\@!/
 syn match   sdIPv6MTUErr     contained /+\=0*\%(127\d\|12[0-6]\d\|1[01]\d\d\|\d\{1,3}\)B\=\S\@!/
 
 " Source: src/shared/vlan-util.c — parse_vlanid(), parse_vid_range()
@@ -86,8 +88,31 @@ syn case match
 " only the numbers of the protocols above are accepted
 syn match   sdIPProtocolNum  contained /+\=0*\%(0\|1\|2\|4\|6\|8\|12\|17\|22\|29\|33\|41\|43\|44\|46\|47\|50\|51\|58\|59\|60\|92\|94\|98\|103\|108\|115\|132\|135\|136\|137\|143\|144\|255\|256\|262\)\S\@!/
 
+" --- DUIDs ---
+" Source: src/network/networkd-dhcp-common.c — config_parse_duid_type(), config_parse_duid_rawdata()
+syn match   sdDUIDType       contained /\%(vendor\|link-layer\|link-layer-time\|uuid\)\S\@!/
+syn match   sdDUIDType       contained /link-layer-time:/ nextgroup=sdDUIDTime
+syn match   sdDUIDType       contained /+\=0[xX]0*\x\{1,4}\S\@!/
+syn match   sdDUIDType       contained /+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|\d\{1,4}\)\S\@!/
+" see systemd.time(7), "PARSING TIMESTAMPS"
+syn region  sdDUIDTime       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdCont
+syn match   sdDUIDRawData    contained /\x\{1,2}\%(:\x\{1,2}\)*\S\@!/
+
+" --- DHCP options ---
+" Source: src/network/networkd-dhcp-common.c — config_parse_dhcp_option()
+syn match   sdDHCPOptionType contained /uint8:/ nextgroup=sdByteVal
+syn match   sdDHCPOptionType contained /uint16:/ nextgroup=sdUInt16
+syn match   sdDHCPOptionType contained /uint32:/ nextgroup=sdUInt
+syn match   sdDHCPOptionType contained /ipv4address:/ nextgroup=sdIPv4Address
+syn match   sdDHCPOptionType contained /ipv6address:/ nextgroup=sdIPv6Address
+syn match   sdDHCPOptionType contained /string:/ nextgroup=sdDHCPOptionText
+syn region  sdDHCPOptionText contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdEscape,sdEscapeErr,@sdCont
+" OPTION:TYPE:VALUE
+syn match   sdDHCPOption     contained /+\=0*\%(25[0-4]\|2[0-4]\d\|1\d\d\|[1-9]\d\=\):/ nextgroup=sdDHCPOptionType
+
 " --- Enums used by more than one format ---
 syn keyword sdUseDomains     contained route
+syn match   sdDHCPClientId   contained /\%(mac\|duid\)\S\@!/
 syn keyword sdIPv6Privacy    contained prefer-public kernel
 syn keyword sdIPoIBMode      contained datagram connected
 
@@ -98,6 +123,7 @@ hi def link sdNetMatchKey     sdKey
 hi def link sdNetSRIOVKey     sdKey
 
 hi def link sdNullAddressErr  Error
+hi def link sdIPv4MTUErr      Error
 hi def link sdIPv6MTUErr      Error
 hi def link sdRouteTableErr   Error
 
@@ -105,7 +131,12 @@ hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
 hi def link sdIPProtocol     sdValue
 hi def link sdIPProtocolNum  sdValue
+hi def link sdDUIDType       sdValue
+hi def link sdDUIDRawData    sdValue
+hi def link sdDHCPOption     sdValue
+hi def link sdDHCPOptionType sdValue
 hi def link sdUseDomains     sdValue
+hi def link sdDHCPClientId   sdValue
 hi def link sdIPv6Privacy    sdValue
 hi def link sdIPoIBMode      sdValue
 hi def link sdSRIOVProtocol  sdValue
