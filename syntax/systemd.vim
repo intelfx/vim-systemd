@@ -287,7 +287,7 @@ syn match   sdZeroErr       contained /+\=0\+[KMGTPEB]\=\S\@!/
 " --- Exec commands ---
 syn match sdExecKey contained /^\s*Exec\%(Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Pre\|Post\)\=\|Condition\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
 " --- Paths ---
-syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepath
+syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt,sdHomeDir
 syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdExecKey contained /^\s*\%(UserNamespace\|NetworkNamespace\|IPCNamespace\)Path\s*=\s*/ nextgroup=sdFilepathFmt
 " --- Directories ---
@@ -400,6 +400,8 @@ syn match sdExecKey contained /^\s*\%(TimeoutSec\|TimeoutCleanSec\)\s*=\s*/ next
 " --- Exec context value types ---
 syn match   sdExecFile      contained /\S\+/ nextgroup=sdExecArgs skipwhite contains=@sdFormat
 syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvArg,@sdCont
+
+syn match   sdHomeDir       contained /\~\S\@!/
 syn region   sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvDef,@sdCont
 syn match   sdEnvDef        contained /\i\+=/he=e-1
 " --- Environment ---
@@ -632,7 +634,7 @@ syn match sdServiceKey contained /^\s*ExitType\s*=\s*/ nextgroup=sdExitType
 syn match sdServiceKey contained /^\s*Restart\s*=\s*/ nextgroup=sdRestartType
 syn match sdServiceKey contained /^\s*RestartMode\s*=\s*/ nextgroup=sdRestartMode
 syn match sdServiceKey contained /^\s*\%(RemainAfterExit\|GuessMainPID\|PermissionsStartOnly\|RootDirectoryStartOnly\|NonBlocking\)\s*=\s*/ nextgroup=sdBool
-syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdFilepath
+syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdPIDFile
 syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdFormatted
 syn match sdServiceKey contained /^\s*NotifyAccess\s*=\s*/ nextgroup=sdNotifyType
 syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdUnitList
@@ -670,6 +672,8 @@ syn keyword sdTimeoutMode  contained terminate abort kill
 syn keyword sdOOMPolicy    contained continue stop kill
 " Source: src/core/service.c — service_refresh_on_reload_table[]
 syn keyword sdRefreshOnReload contained extensions credentials
+" relative paths are allowed
+syn region  sdPIDFile       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdDotDotErr,@sdCont
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
@@ -798,6 +802,7 @@ hi def link sdSwapKey           sdKey
 hi def link sdPathKey           sdKey
 hi def link sdSliceKey          sdKey
 hi def link sdScopeKey          sdKey
+hi def link sdHomeDir           sdValue
 hi def link sdExecDirFlag       sdValue
 
 " --- Value links ---
