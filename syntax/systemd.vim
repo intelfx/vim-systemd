@@ -33,7 +33,7 @@ syn region  sdExtBlock      matchgroup=sdHeader start=/^\s*\[X-[^]]*\]\s*$/ end=
 " comments
 syn keyword sdTodo contained TODO XXX FIXME NOTE
 
-syn match   sdComment /^\s*[;#].*/ contains=sdTodo,@Spell
+syn match   sdComment       /^\s*[;#].*/ contains=sdTodo,@Spell
 
 " Continuation lines: a trailing backslash joins the line with the next one.
 " Comments are skipped, even if they do not end with a backslash. The comment
@@ -123,6 +123,7 @@ syn cluster sdCalendar     contains=sdCalShorthand,sdCalWeekdays,sdCalDate,sdCal
 
 " previous one and chains to the fields that may follow via nextgroup; the
 " trailing sdErr catches anything that is not a valid continuation.
+syn case ignore
 " Matched (not a keyword) because `syn iskeyword` includes '-', which would
 " make Vim treat the backwards-compat range form 'Mon-Fri' as a single token.
 " The trailing \a\@! anchors the name so e.g. 'Mont' or 'Monday' are handled.
@@ -133,14 +134,14 @@ syn case match
 syn match sdCalNum  contained /\d\+\%(\.\d\+\)\=\|\*/
 syn match sdCalSym  contained /\.\.\|[-~,:/]/
 " weekday list → date / time / timezone (date and time may both be omitted)
-syn match sdCalWeekdays contained /\s*\a[[:alpha:],.-]*/ contains=sdCalWeekday,sdErr nextgroup=sdCalDate,sdCalTime,sdCalTZ
-syn match sdCalWeekSep  contained /\.\.\|[-,]/ nextgroup=sdCalWeekday
+syn match   sdCalWeekdays  contained /\s*\a[[:alpha:],.-]*/ contains=sdCalWeekday,sdErr nextgroup=sdCalDate,sdCalTime,sdCalTZ
+syn match   sdCalWeekSep   contained /\.\.\|[-,]/ nextgroup=sdCalWeekday
 " date → time / timezone
-syn match sdCalDate contained /\s*[0-9*][0-9*,./]*\%([-~][0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTime,sdCalTZ
+syn match   sdCalDate      contained /\s*[0-9*][0-9*,./]*\%([-~][0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTime,sdCalTZ
 " time → timezone
-syn match sdCalTime contained /\s*[0-9*][0-9*,./]*\%(:[0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTZ
+syn match   sdCalTime      contained /\s*[0-9*][0-9*,./]*\%(:[0-9*,./]\+\)\{1,2}/ contains=sdCalNum,sdCalSym nextgroup=sdCalTZ
 " timezone (terminal)
-syn match sdCalTZ   contained /\s*\<\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*/
+syn match   sdCalTZ        contained /\s*\<\a[A-Za-z0-9_+-]*\%(\/[A-Za-z0-9_+-]\+\)*/
 " seconds since the epoch
 syn match   sdCalTimestamp contained /@\d\+\%(\.\d\+\)\=/ nextgroup=sdCalTZ
 
@@ -180,13 +181,13 @@ exe 'syn match sdUnitName   contained /' .. s:unitname .. '\.\%(service\|socket\
 " the suffix may be a part of a specifier
 exe 'syn match sdUnitName   contained /\%(' .. s:unitchar .. '\|@\)*%[nNiIjJpP]\%(' .. s:unitchar .. '\|@\)*' .. s:end .. '/ contains=@sdFormat'
 
-syn region sdUnitList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
+syn region  sdUnitList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUnitName,@sdList
 
 " --- Users ---
 " Source: src/basic/user-util.c — valid_user_group_name()
 exe 'syn match sdUser       contained /\%(\%(-\d\+\|0\d\+\|65535\|4294967295\)\S\@!\)\@!\%([^[:space:]:\/%\\]\|\\\S\|%\a\)\+' .. s:end .. '/ contains=@sdFormat'
 
-syn region sdUserList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,@sdList
+syn region  sdUserList      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdUser,@sdList
 syn keyword sdUserGroup    contained @system
 
 " --- Resource limits ---
@@ -280,7 +281,7 @@ syn match   sdSignalName contained /+\=0*\%([1-9]\|[1-5]\d\|6[0-4]\)\S\@!/
 " see systemd.exec(5), "PROCESS EXIT CODES"
 "   - generated with `systemd-analyze exit-status`
 syn keyword sdExitStatusName contained SUCCESS FAILURE INVALIDARGUMENT NOTIMPLEMENTED NOPERMISSION NOTINSTALLED NOTCONFIGURED NOTRUNNING USAGE DATAERR NOINPUT NOUSER NOHOST UNAVAILABLE SOFTWARE OSERR OSFILE CANTCREAT IOERR TEMPFAIL PROTOCOL NOPERM CONFIG CHDIR NICE FDS EXEC MEMORY LIMITS OOM_ADJUST SIGNAL_MASK STDIN STDOUT CHROOT IOPRIO TIMERSLACK SECUREBITS SETSCHEDULER CPUAFFINITY GROUP USER CAPABILITIES CGROUP SETSID CONFIRM STDERR PAM NETWORK NAMESPACE NO_NEW_PRIVILEGES SECCOMP SELINUX_CONTEXT PERSONALITY APPARMOR ADDRESS_FAMILIES RUNTIME_DIRECTORY CHOWN SMACK_PROCESS_LABEL KEYRING STATE_DIRECTORY CACHE_DIRECTORY LOGS_DIRECTORY CONFIGURATION_DIRECTORY NUMA_POLICY CREDENTIALS BPF KSM MEMORY_THP EXCEPTION
-syn region sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,@sdList
+syn region  sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,@sdList
 
 " see capabilities(7), cap_text_formats(7)
 "   - generated with `systemd-analyze capabilities`
@@ -314,7 +315,7 @@ syn region  sdSyscallList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " see errno(3)
 "   - generated with `errno --list`
 syn case ignore
-syn keyword sdErrno contained EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC EBADF ECHILD EAGAIN ENOMEM EACCES EFAULT ENOTBLK EBUSY EEXIST EXDEV ENODEV ENOTDIR EISDIR EINVAL ENFILE EMFILE ENOTTY ETXTBSY EFBIG ENOSPC ESPIPE EROFS EMLINK EPIPE EDOM ERANGE EDEADLK ENAMETOOLONG ENOLCK ENOSYS ENOTEMPTY ELOOP EWOULDBLOCK ENOMSG EIDRM ECHRNG EL2NSYNC EL3HLT EL3RST ELNRNG EUNATCH ENOCSI EL2HLT EBADE EBADR EXFULL ENOANO EBADRQC EBADSLT EDEADLOCK EBFONT ENOSTR ENODATA ETIME ENOSR ENONET ENOPKG EREMOTE ENOLINK EADV ESRMNT ECOMM EPROTO EMULTIHOP EDOTDOT EBADMSG EOVERFLOW ENOTUNIQ EBADFD EREMCHG ELIBACC ELIBBAD ELIBSCN ELIBMAX ELIBEXEC EILSEQ ERESTART ESTRPIPE EUSERS ENOTSOCK EDESTADDRREQ EMSGSIZE EPROTOTYPE ENOPROTOOPT EPROTONOSUPPORT ESOCKTNOSUPPORT EOPNOTSUPP EPFNOSUPPORT EAFNOSUPPORT EADDRINUSE EADDRNOTAVAIL ENETDOWN ENETUNREACH ENETRESET ECONNABORTED ECONNRESET ENOBUFS EISCONN ENOTCONN ESHUTDOWN ETOOMANYREFS ETIMEDOUT ECONNREFUSED EHOSTDOWN EHOSTUNREACH EALREADY EINPROGRESS ESTALE EUCLEAN ENOTNAM ENAVAIL EISNAM EREMOTEIO EDQUOT ENOMEDIUM EMEDIUMTYPE ECANCELED ENOKEY EKEYEXPIRED EKEYREVOKED EKEYREJECTED EOWNERDEAD ENOTRECOVERABLE ERFKILL EHWPOISON ENOTSUP
+syn keyword sdErrno        contained EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC EBADF ECHILD EAGAIN ENOMEM EACCES EFAULT ENOTBLK EBUSY EEXIST EXDEV ENODEV ENOTDIR EISDIR EINVAL ENFILE EMFILE ENOTTY ETXTBSY EFBIG ENOSPC ESPIPE EROFS EMLINK EPIPE EDOM ERANGE EDEADLK ENAMETOOLONG ENOLCK ENOSYS ENOTEMPTY ELOOP EWOULDBLOCK ENOMSG EIDRM ECHRNG EL2NSYNC EL3HLT EL3RST ELNRNG EUNATCH ENOCSI EL2HLT EBADE EBADR EXFULL ENOANO EBADRQC EBADSLT EDEADLOCK EBFONT ENOSTR ENODATA ETIME ENOSR ENONET ENOPKG EREMOTE ENOLINK EADV ESRMNT ECOMM EPROTO EMULTIHOP EDOTDOT EBADMSG EOVERFLOW ENOTUNIQ EBADFD EREMCHG ELIBACC ELIBBAD ELIBSCN ELIBMAX ELIBEXEC EILSEQ ERESTART ESTRPIPE EUSERS ENOTSOCK EDESTADDRREQ EMSGSIZE EPROTOTYPE ENOPROTOOPT EPROTONOSUPPORT ESOCKTNOSUPPORT EOPNOTSUPP EPFNOSUPPORT EAFNOSUPPORT EADDRINUSE EADDRNOTAVAIL ENETDOWN ENETUNREACH ENETRESET ECONNABORTED ECONNRESET ENOBUFS EISCONN ENOTCONN ESHUTDOWN ETOOMANYREFS ETIMEDOUT ECONNREFUSED EHOSTDOWN EHOSTUNREACH EALREADY EINPROGRESS ESTALE EUCLEAN ENOTNAM ENAVAIL EISNAM EREMOTEIO EDQUOT ENOMEDIUM EMEDIUMTYPE ECANCELED ENOKEY EKEYEXPIRED EKEYREVOKED EKEYREJECTED EOWNERDEAD ENOTRECOVERABLE ERFKILL EHWPOISON ENOTSUP
 
 syn case match
 " see systemd.unit(5), ConditionVirtualization=
@@ -340,7 +341,7 @@ syn region  sdSyscallArchList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 
 " Source: src/basic/cgroup-util.c — cgroup_controller_table[]
 syn keyword sdControllerName contained cpu cpuacct cpuset io blkio memory devices pids bpf-firewall bpf-devices bpf-foreign bpf-socket-bind bpf-restrict-network-interfaces bpf-bind-network-interface
-syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,@sdList
+syn region  sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdControllerName,@sdList
 
 " --- Conditions: see systemd.unit(5) ---
 " Source: src/shared/compare-operator.c — parse_compare_operator()
@@ -574,7 +575,7 @@ let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:
 exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdDotDotErr'
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
 
-syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
+syn region  sdExecPathList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
 
 " compound values: colon-separated absolute paths and options
 let s:abspart = s:abs .. '\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
@@ -634,7 +635,7 @@ syn region  sdStdinData     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 " Source: src/basic/syslog-util.c — log_facility_unshifted_table[], log_level_table[]
 syn keyword sdSyslogFacil  contained kern user mail daemon auth syslog lpr news uucp cron authpriv ftp local0 local1 local2 local3 local4 local5 local6 local7
 syn match   sdSyslogFacil  contained /+\=0*\%(12[0-7]\|1[01]\d\|\d\{1,2}\)\S\@!/
-syn keyword sdSyslogLevel   contained emerg alert crit err warning notice info debug
+syn keyword sdSyslogLevel  contained emerg alert crit err warning notice info debug
 syn match   sdSyslogLevel  contained /+\=0*[0-7]\S\@!/
 
 " Source: src/shared/ioprio-util.c — ioprio_class_table[]
