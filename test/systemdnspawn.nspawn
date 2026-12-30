@@ -6,3 +6,9 @@ PrivateUsers=pick
 LinkJournal=try-guest
 # error
 LinkJournal=foo
+
+[Files]
+Bind=/foo:/bar
+PrivateUsersOwnership=map
+# error
+PrivateUsersOwnership=foo

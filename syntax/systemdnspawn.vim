@@ -71,10 +71,47 @@ syn match   sdSetCredentialID  contained /[^:/]\+:/ contains=sdColon nextgroup=s
 syn region  sdCredentialText   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdEscapeErr,sdEscape,@sdCont
 syn match   sdLoadCredentialID contained /[^:/]\+:/ contains=sdColon nextgroup=sdFilepath,sdCredentialName
 
+" === 2. [Files] ===
+
+syn region sdNspawnFilesBlock matchgroup=sdHeader start=/^\s*\[Files\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNspawnFilesKey,@sdLine
+syn match sdNspawnFilesKey contained /^\s*ReadOnly\s*=\s*/ nextgroup=sdBool
+syn match sdNspawnFilesKey contained /^\s*Volatile\s*=\s*/ nextgroup=sdBool,sdVolatile
+syn match sdNspawnFilesKey contained /^\s*\%(Bind\|BindReadOnly\)\s*=\s*/ nextgroup=sdNspawnBind
+syn match sdNspawnFilesKey contained /^\s*TemporaryFileSystem\s*=\s*/ nextgroup=sdNspawnTmpfs
+syn match sdNspawnFilesKey contained /^\s*Inaccessible\s*=\s*/ nextgroup=sdFilepath
+syn match sdNspawnFilesKey contained /^\s*\%(Overlay\|OverlayReadOnly\)\s*=\s*/ nextgroup=sdNspawnOverlay
+syn match sdNspawnFilesKey contained /^\s*PrivateUsersOwnership\s*=\s*/ nextgroup=sdBool,sdUsersOwnership
+syn match sdNspawnFilesKey contained /^\s*BindUser\s*=\s*/ nextgroup=sdBindUserList
+syn match sdNspawnFilesKey contained /^\s*BindUserShell\s*=\s*/ nextgroup=sdBool,sdFilepath
+" Legacy (deprecated, accepted for compat)
+syn match sdNspawnFilesKey contained /^\s*PrivateUsersChown\s*=\s*/ nextgroup=sdBool
+
+" Source: src/basic/user-util.c — valid_user_group_name()
+syn match   sdBindUser         contained /[A-Za-z_][A-Za-z0-9_-]\{,30}\S\@!/
+syn region  sdBindUserList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdBindUser,@sdList
+" Source: src/shared/volatile-util.c — volatile_mode_table[]
+syn keyword sdVolatile         contained state overlay
+" Source: src/nspawn/nspawn-settings.c — user_namespace_ownership_table[]
+syn keyword sdUsersOwnership   contained chown map foreign auto
+" The source may be relative, or relative to the root directory of the container with the '+' prefix.
+" [+]SOURCE[:DESTINATION[:OPTIONS]]
+" Source: src/nspawn/nspawn-mount.c — bind_mount_parse(), parse_mount_bind_options()
+syn match   sdNspawnBind       contained /\%(+\=\/\%([^:\\]\|\\.\)*\|\%(\%([^:+\\]\|\\.\)\%([^:\\]\|\\.\)*\)\=:\@=\)\%(:\/\%([^:\\]\|\\.\)*\%(:\%(\%(\%(no\)\=rbind\|\%(no\|root\|owner\)\=idmap\)\%(,\S\@=\|\S\@!\)\)*\)\=\)\=$/ contains=sdNspawnFlag,sdColon,sdNspawnBindOpt
+syn match   sdNspawnFlag       contained /^+\|[=:[:space:]]\@1<=+\//me=s+1
+syn match   sdNspawnBindOpt    contained /[:,]\@1<=\%(\%(no\)\=rbind\|\%(no\|root\|owner\)\=idmap\)\%(,\|\S\@!\)\@=/
+" PATH[:OPTIONS]
+" Source: src/nspawn/nspawn-mount.c — tmpfs_mount_parse()
+syn match   sdNspawnTmpfs      contained /\/\%([^:\\]\|\\.\)*\%(:.*\)\=$/ contains=sdColon
+" LOWER[:LOWER...]:UPPER[:DESTINATION]
+" Source: src/nspawn/nspawn-mount.c — overlay_mount_parse()
+syn match   sdNspawnOverlay    contained /\%([^:\\]\|\\.\)\+:\%([^:\\]\|\\.\)\+$/ contains=sdNspawnFlag,sdColon
+syn match   sdNspawnOverlay    contained /\%(\%([^:\\]\|\\.\)\+:\)\+\%([^:\\]\|\\.\)*:\/\%([^:\\]\|\\.\)*$/ contains=sdNspawnFlag,sdColon
+
 " === 4. Highlight definitions ===
 
 " --- Key links ---
 hi def link sdNspawnExecKey    sdKey
+hi def link sdNspawnFilesKey   sdKey
 
 " --- Value links ---
 hi def link sdNspawnCapAll   sdValue
@@ -83,6 +120,13 @@ hi def link sdUIDRange       sdValue
 hi def link sdResolvConf     sdValue
 hi def link sdTimezoneMode   sdValue
 hi def link sdLinkJournal    sdValue
+hi def link sdBindUser       sdValue
+hi def link sdVolatile       sdValue
+hi def link sdUsersOwnership sdValue
+hi def link sdNspawnBindOpt  sdValue
+
+" --- Symbol links ---
+hi def link sdNspawnFlag sdSymbol
 
 let b:current_syntax = "systemdnspawn"
 
