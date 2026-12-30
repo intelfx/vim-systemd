@@ -18,3 +18,9 @@ Gateway=_dhcp4
 LinkLocalAddressing=fallback
 # error
 Adress=192.168.0.15/24
+
+[Address]
+Address=10.0.0.1/24
+Broadcast=yes
+# error
+Broadcast=::1

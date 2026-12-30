@@ -126,6 +126,45 @@ syn keyword sdIGMPVersion       contained no v1 v2 v3
 " Source: src/network/networkd-radv.c — radv_prefix_delegation_table[]
 syn keyword sdIPv6PD            contained static dhcpv6
 
+" === 3. Addresses, neighbors, and routes ===
+
+syn region sdNetworkAddressBlock matchgroup=sdHeader start=/^\s*\[Address\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkAddressKey,@sdLine
+syn match sdNetworkAddressKey contained /^\s*\%(Address\|Peer\)\s*=\s*/ nextgroup=@sdIPAddress,@sdIPPrefix
+syn match sdNetworkAddressKey contained /^\s*Broadcast\s*=\s*/ nextgroup=sdBoolWord,sdIPv4Address,sdNullAddressErr
+syn match sdNetworkAddressKey contained /^\s*Label\s*=\s*/ nextgroup=sdAddressLabel
+syn match sdNetworkAddressKey contained /^\s*PreferredLifetime\s*=\s*/ nextgroup=sdLifetime
+syn match sdNetworkAddressKey contained /^\s*Scope\s*=\s*/ nextgroup=sdRouteScope
+syn match sdNetworkAddressKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkAddressKey contained /^\s*\%(HomeAddress\|ManageTemporaryAddress\|AddPrefixRoute\|AutoJoin\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkAddressKey contained /^\s*DuplicateAddressDetection\s*=\s*/ nextgroup=sdBool,sdIPFamily,sdDADFamily
+syn match sdNetworkAddressKey contained /^\s*NetLabel\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkAddressKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNetNFTSetList
+" Legacy (deprecated, accepted for compat)
+syn match sdNetworkAddressKey contained /^\s*PrefixRoute\s*=\s*/ nextgroup=sdBool
+
+" Source: src/network/networkd-address-label.c — address_label_valid()
+syn match   sdAddressLabel  contained /[ -~]\{1,15}$/
+" Source: src/network/networkd-address.c — config_parse_address_lifetime()
+syn keyword sdLifetime      contained forever infinity 0
+" Source: src/network/networkd-util.c — duplicate_address_detection_address_family_table[]
+syn keyword sdDADFamily     contained none both
+" SOURCE:FAMILY:TABLE:SET
+" Source: src/shared/firewall-util.c — config_parse_nft_set()
+syn match   sdNetNFTSet     contained /\%(address\|prefix\|ifindex\):\%(arp\|bridge\|inet\|ip\|ip6\|netdev\):\a[A-Za-z0-9/\\_.]*:\a[A-Za-z0-9/\\_.]*\S\@!/
+syn region  sdNetNFTSetList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNetNFTSet,@sdList
+
+syn region sdNetworkNeighborBlock matchgroup=sdHeader start=/^\s*\[Neighbor\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkNeighborKey,@sdLine
+syn match sdNetworkNeighborKey contained /^\s*Address\s*=\s*/ nextgroup=@sdIPAddress
+syn match sdNetworkNeighborKey contained /^\s*\%(LinkLayerAddress\|MACAddress\)\s*=\s*/ nextgroup=sdHwAddr,@sdIPAddress
+
+syn region sdNetworkAddressLabelBlock matchgroup=sdHeader start=/^\s*\[IPv6AddressLabel\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkAddressLabelKey,@sdLine
+syn match sdNetworkAddressLabelKey contained /^\s*Label\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkAddressLabelKey contained /^\s*Prefix\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
+
+" Source: src/network/networkd-route-util.c — route_scope_table[], route_protocol_table[], route_type_table[]
+syn keyword sdRouteScope       contained global site link host nowhere
+syn match   sdRouteScope       contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
+
 " === 4. DHCP clients and router advertisements ===
 
 " --- Legacy (deprecated, accepted for compat) ---
@@ -143,6 +182,9 @@ syn match   sdIPv6TokenType      contained /prefixstable\|static:/
 hi def link sdNetworkMatchKey        sdKey
 hi def link sdNetworkLinkKey         sdKey
 hi def link sdNetworkKey             sdKey
+hi def link sdNetworkAddressKey      sdKey
+hi def link sdNetworkNeighborKey     sdKey
+hi def link sdNetworkAddressLabelKey sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -163,6 +205,10 @@ hi def link sdKeepConfiguration  sdValue
 hi def link sdReversePathFilter  sdValue
 hi def link sdIGMPVersion        sdValue
 hi def link sdIPv6PD             sdValue
+hi def link sdLifetime           sdValue
+hi def link sdDADFamily          sdValue
+hi def link sdNetNFTSet          sdValue
+hi def link sdRouteScope         sdValue
 hi def link sdIPv6Token          sdValue
 
 " --- Symbol links ---
