@@ -135,6 +135,8 @@ ExecStartPre=/bin/foo
 ExecStart=/bin/foo
 
 [Mount]
+What=LABEL=foo
+What=tmpfs
 Where=/foo
 # error
 ExecStart=/bin/foo

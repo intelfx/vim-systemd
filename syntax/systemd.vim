@@ -1022,17 +1022,16 @@ syn match sdAutomountKey contained /^\s*TimeoutIdleSec\s*=\s*/ nextgroup=sdDurat
 " --- [Mount] ---
 syn region sdMountBlock matchgroup=sdHeader start=/^\s*\[Mount\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdMountKey,sdAutomountKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
 syn match sdMountKey contained /^\s*\%(SloppyOptions\|LazyUnmount\|ForceUnmount\|ReadWriteOnly\)\s*=\s*/ nextgroup=sdBool
-syn match sdMountKey contained /^\s*What\s*=\s*/ nextgroup=sdFilepath
-syn match sdMountKey contained /^\s*\%(Type\|Options\)\s*=\s*/ nextgroup=sdFormatted
+" sources are not necessarily paths, e.g. 'UUID=...', 'tmpfs', or 'host:/export'
+syn match sdMountKey contained /^\s*\%(What\|Type\|Options\)\s*=\s*/ nextgroup=sdFormatted
 syn match sdMountKey contained /^\s*Where\s*=\s*/ nextgroup=sdFilepathFmt
 syn match sdMountKey contained /^\s*TimeoutSec\s*=\s*/ nextgroup=sdDuration
 syn match sdMountKey contained /^\s*DirectoryMode\s*=\s*/ nextgroup=sdOctal
 
 " --- [Swap] ---
 syn region sdSwapBlock matchgroup=sdHeader start=/^\s*\[Swap\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSwapKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
-syn match sdSwapKey contained /^\s*What\s*=\s*/ nextgroup=sdFilepath
+syn match sdSwapKey contained /^\s*\%(What\|Options\)\s*=\s*/ nextgroup=sdFormatted
 syn match sdSwapKey contained /^\s*Priority\s*=\s*/ nextgroup=sdSwapPriority
-syn match sdSwapKey contained /^\s*Options\s*=\s*/ nextgroup=sdFormatted
 syn match sdSwapKey contained /^\s*TimeoutSec\s*=\s*/ nextgroup=sdDuration
 
 " Source: src/core/load-fragment.c — config_parse_swap_priority()
