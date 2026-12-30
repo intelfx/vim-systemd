@@ -351,7 +351,7 @@ syn match sdExecKey contained /^\s*\%(MountAPIVFS\|BindLogSockets\|PrivateMounts
 syn match sdExecKey contained /^\s*ProtectSystem\s*=\s*/ nextgroup=sdProtectSystem,sdBool
 syn match sdExecKey contained /^\s*ProtectHome\s*=\s*/ nextgroup=sdProtectHome,sdBool
 syn match sdExecKey contained /^\s*ProtectControlGroups\s*=\s*/ nextgroup=sdProtectCG,sdBool
-syn match sdExecKey contained /^\s*ProtectHostname\s*=\s*/ nextgroup=sdProtectHostname,sdBool
+syn match sdExecKey contained /^\s*ProtectHostname\s*=\s*/ nextgroup=sdProtectHostname
 syn match sdExecKey contained /^\s*PrivateTmp\s*=\s*/ nextgroup=sdPrivateTmp,sdBool
 syn match sdExecKey contained /^\s*PrivateUsers\s*=\s*/ nextgroup=sdPrivateUsers,sdBool
 syn match sdExecKey contained /^\s*\%(PrivatePIDs\|PrivateBPF\)\s*=\s*/ nextgroup=sdBool
@@ -546,8 +546,12 @@ syn keyword sdKeyringMode     contained inherit private shared
 syn keyword sdPreserveMode    contained restart on-success
 " Source: src/core/namespace.c — protect_hostname_table[] (with boolean);
 "   the value may be followed by an optional ':HOSTNAME' suffix
+syn case ignore
+syn keyword sdProtectHostname contained nextgroup=sdHostnameSuffix 1 yes y true t on
+syn keyword sdProtectHostname contained 0 no n false f off
+syn case match
 syn keyword sdProtectHostname contained nextgroup=sdHostnameSuffix private
-syn match   sdHostnameSuffix  contained /:\S\+/ contains=@sdFormat
+syn match   sdHostnameSuffix  contained /:\S\+/ contains=sdColon,@sdFormat
 " Source: src/core/namespace.h — ProtectControlGroups
 syn keyword sdProtectCG       contained private strict
 " Source: src/core/namespace.h — PrivateTmp
@@ -966,7 +970,6 @@ hi def link sdProcSubset        sdValue
 hi def link sdKeyringMode       sdValue
 hi def link sdPreserveMode      sdValue
 hi def link sdProtectHostname   sdValue
-hi def link sdHostnameSuffix    sdValue
 hi def link sdProtectCG         sdValue
 hi def link sdPrivateTmp        sdValue
 hi def link sdPrivateUsers      sdValue
