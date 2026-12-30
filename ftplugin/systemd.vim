@@ -59,6 +59,7 @@ if !exists("*s:KeywordLookup")
 	\ 'kernelinstallconf': 'kernel-install',
 	\ 'ukifyconf': 'ukify',
 	\ 'udevconf': 'udev.conf',
+	\ 'udevhwdb': 'hwdb',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',

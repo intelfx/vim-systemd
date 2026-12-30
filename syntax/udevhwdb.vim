@@ -78,11 +78,27 @@ syn keyword udevhwdbLocation   contained display base
 syn keyword udevhwdbFormFactor contained internal webcam speaker headphone headset handset microphone controller
 syn keyword udevhwdbTPM2Template contained rsa-2048-legacy ecc-nist-p256-legacy rsa-2048 ecc-nist-p256 ecc-nist-p384 rsa-3072 nextgroup=udevhwdbTPM2Template skipwhite
 
+" KEYBOARD_KEY_<scan code>=[!][<key code>]
+" Source: src/udev/udev-builtin-keyboard.c — builtin_keyboard(), map_keycode()
+syn match   udevhwdbKey        contained /^ \+KEYBOARD_KEY_[^=#]*=/ nextgroup=udevhwdbKeycode contains=udevhwdbScancodeErr
+syn match   udevhwdbScancodeErr contained /KEYBOARD_KEY_\zs\%(\x\{1,8}=\)\@![^=]*/
+syn match   udevhwdbKeycode    contained /\%(!\=[A-Za-z0-9_]\+\|!\)\s*\ze\%(#.*\)\=$/ contains=udevhwdbRelease
+syn match   udevhwdbRelease    contained /!/
+
+" EVDEV_ABS_<axis>=<min>:<max>:<resolution>:<fuzz>:<flat>
+" Source: src/udev/udev-builtin-keyboard.c — override_abs()
+syn match   udevhwdbKey        contained /^ \+EVDEV_ABS_[^=#]*=/ nextgroup=udevhwdbAbsInfo contains=udevhwdbAxisErr
+syn match   udevhwdbAxisErr    contained /EVDEV_ABS_\zs\%(\x\{1,8}=\)\@![^=]*/
+syn match   udevhwdbAbsInfo    contained /-\=\d*\%(:-\=\d*\)\{,4}\s*\ze\%(#.*\)\=$/ contains=udevhwdbColon
+syn match   udevhwdbColon      contained /:/
+
 " === 4. Highlight definitions ===
 
 hi def link udevhwdbErr          Error
 hi def link udevhwdbMatchErr     Error
 hi def link udevhwdbKeyErr       Error
+hi def link udevhwdbScancodeErr  Error
+hi def link udevhwdbAxisErr      Error
 hi def link udevhwdbTodo         Todo
 hi def link udevhwdbComment      Comment
 hi def link udevhwdbEscape       SpecialChar
@@ -97,12 +113,16 @@ hi def link udevhwdbNumber       Number
 hi def link udevhwdbByte         Number
 hi def link udevhwdbDPI          Number
 hi def link udevhwdbMatrix       Number
+hi def link udevhwdbAbsInfo      Number
 hi def link udevhwdbMax          Constant
 hi def link udevhwdbIntegration  Constant
 hi def link udevhwdbDirection    Constant
 hi def link udevhwdbLocation     Constant
 hi def link udevhwdbFormFactor   Constant
 hi def link udevhwdbTPM2Template Constant
+hi def link udevhwdbKeycode      Constant
+hi def link udevhwdbRelease      Special
+hi def link udevhwdbColon        Delimiter
 
 let b:current_syntax = "udevhwdb"
 

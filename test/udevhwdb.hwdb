@@ -15,9 +15,17 @@ evdev:name:foo*:*
  KEYBOARD_KEY_3b=!f1
  KEYBOARD_KEY_3c=!
  KEYBOARD_KEY_3d=183
+# error
+ KEYBOARD_KEY_xy=f1
+# error
+ KEYBOARD_KEY_3e=left ctrl
  EVDEV_ABS_00=1266:5676:45
  EVDEV_ABS_01=::27
  EVDEV_ABS_35=:4096:31:8
+# error
+ EVDEV_ABS_zz=1:2
+# error
+ EVDEV_ABS_00=1,2
 
 mouse:usb:v046dpc05a:*
  MOUSE_DPI=400@125 *800@125 1600
