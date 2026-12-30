@@ -248,6 +248,9 @@ syn region   sdControllerList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 " be added to nextgroup= of the directives which expand specifiers.
 syn region  sdSpecifiers     contained start=/\ze\S\=.*%\a/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont
 
+" zero is not valid where a positive value is required, this overrides the types above
+syn match   sdZeroErr       contained /+\=0\+[KMGTPEB]\=\S\@!/
+
 " === 5. Exec context keys and value types ===
 " (for [Service|Socket|Mount|Swap])
 " see systemd.exec(5)
@@ -448,7 +451,7 @@ syn match sdResCtlKey contained /^\s*CPUQuotaPeriodSec\s*=\s*/ nextgroup=sdDurat
 syn match sdResCtlKey contained /^\s*\%(AllowedCPUs\|StartupAllowedCPUs\|AllowedMemoryNodes\|StartupAllowedMemoryNodes\)\s*=\s*/ nextgroup=sdFormatted
 " --- Memory ---
 syn match sdResCtlKey contained /^\s*\%(MemoryMin\|\%(Startup\)\=Memory\%(Low\|SwapMax\|ZSwapMax\)\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
-syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity
+syn match sdResCtlKey contained /^\s*\%(Startup\)\=Memory\%(High\|Max\)\s*=\s*/ nextgroup=sdDatasize,sdPermyriad,sdInfinity,sdZeroErr
 syn match sdResCtlKey contained /^\s*MemoryZSwapWriteback\s*=\s*/ nextgroup=sdBool
 " --- IO ---
 syn match sdResCtlKey contained /^\s*\%(IOWeight\|StartupIOWeight\)\s*=\s*/ nextgroup=sdUInt
@@ -456,7 +459,7 @@ syn match sdResCtlKey contained /^\s*IODeviceWeight\s*=\s*/ nextgroup=sdDeviceWe
 syn match sdResCtlKey contained /^\s*\%(IOReadBandwidthMax\|IOWriteBandwidthMax\|IOReadIOPSMax\|IOWriteIOPSMax\)\s*=\s*/ nextgroup=sdIOLimit
 syn match sdResCtlKey contained /^\s*IODeviceLatencyTargetSec\s*=\s*/ nextgroup=sdDeviceLatency
 " --- Tasks ---
-syn match sdResCtlKey contained /^\s*TasksMax\s*=\s*/ nextgroup=sdUInt,sdPermyriad,sdInfinity
+syn match sdResCtlKey contained /^\s*TasksMax\s*=\s*/ nextgroup=sdUInt,sdPermyriad,sdInfinity,sdZeroErr
 " --- Device ---
 syn match sdResCtlKey contained /^\s*DeviceAllow\s*=\s*/ nextgroup=sdDevAllow
 syn match sdResCtlKey contained /^\s*DevicePolicy\s*=\s*/ nextgroup=sdDevPolicy
@@ -472,7 +475,9 @@ syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\
 " --- Managed OOM ---
 syn match sdResCtlKey contained /^\s*\%(ManagedOOMSwap\|ManagedOOMMemoryPressure\)\s*=\s*/ nextgroup=sdManagedOOMMode
 syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureLimit\s*=\s*/ nextgroup=sdPermyriad
-syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureDurationSec\s*=\s*/ nextgroup=sdDuration
+syn match sdResCtlKey contained /^\s*ManagedOOMMemoryPressureDurationSec\s*=\s*/ nextgroup=sdDuration,sdOOMDurationErr
+" at least 1s, only the most obvious errors are detected
+syn match sdOOMDurationErr contained /\%(0\+\|infinity\)\S\@!/
 syn match sdResCtlKey contained /^\s*ManagedOOMPreference\s*=\s*/ nextgroup=sdManagedOOMPref
 " --- Memory pressure ---
 syn match sdResCtlKey contained /^\s*MemoryPressureWatch\s*=\s*/ nextgroup=sdPressureWatch,sdBool
@@ -703,7 +708,9 @@ hi def link sdComment       Comment
 hi def link sdContComment     Comment
 hi def link sdTodo          Todo
 hi def link sdHeader        Type
+hi def link sdZeroErr         Error
 hi def link sdEnvArg        PreProc
+hi def link sdOOMDurationErr    Error
 hi def link sdFormatStr     Special
 hi def link sdFormatErr       Error
 hi def link sdErr           Error

@@ -70,6 +70,8 @@ RootImagePolicy=root=verity:usr=absent
 RestrictNetworkInterfaces=~eth0
 BPFDelegateCommands=BPFMapCreate
 ManagedOOMMemoryPressureDurationSec=2s
+# error
+ManagedOOMMemoryPressureDurationSec=0
 
 [Socket]
 ListenStream=/run/foo.sock
