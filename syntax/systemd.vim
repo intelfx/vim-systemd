@@ -33,9 +33,6 @@ syn keyword sdTodo contained TODO XXX FIXME NOTE
 
 syn match   sdComment /^\s*[;#].*/ contains=sdTodo,@Spell
 
-" format strings and environment args
-syn match sdEnvArg    contained /\$\i\+\|\${\i\+}/
-
 " Continuation lines: a trailing backslash joins the line with the next one.
 " Comments are skipped, even if they do not end with a backslash. The comment
 " match includes the line break, so that the enclosing item is not ended by it.
@@ -295,6 +292,9 @@ syn match   sdZeroErr       contained /+\=0\+[KMGTPEB]\=\S\@!/
 " --- Exec commands ---
 syn match sdServiceKey contained /^\s*Exec\%(Condition\|Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Post\)\=\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
 syn match sdSocketKey contained /^\s*Exec\%(Start\|Stop\)\%(Pre\|Post\)\s*=\s*[-@:|+!]*/ contains=sdExecFlag nextgroup=sdExecFile
+" '|' passes the command line to the shell, hence there is no command
+syn match sdServiceKey contained /^\s*Exec\%(Condition\|Start\%(Pre\|Post\)\=\|Reload\%(Post\)\=\|Stop\%(Post\)\=\)\s*=\s*[-@:+!]*|[-@:|+!]*\s\+/ contains=sdExecFlag nextgroup=sdExecArgs
+syn match sdSocketKey contained /^\s*Exec\%(Start\|Stop\)\%(Pre\|Post\)\s*=\s*[-@:+!]*|[-@:|+!]*\s\+/ contains=sdExecFlag nextgroup=sdExecArgs
 " --- Paths ---
 syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFlag nextgroup=sdFilepathFmt,sdHomeDir
 syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepathFmt
@@ -407,8 +407,22 @@ syn match sdExecKey contained /^\s*UMask\s*=\s*/ nextgroup=sdOctal
 syn match sdExecKey contained /^\s*\%(TimeoutSec\|TimeoutCleanSec\)\s*=\s*/ nextgroup=sdDuration
 
 " --- Exec context value types ---
-syn match   sdExecFile      contained /\S\+/ nextgroup=sdExecArgs skipwhite contains=@sdFormat
-syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvArg,@sdCont
+" Source: src/core/load-fragment.c — config_parse_exec()
+"   The command is either an absolute path, or a name to be looked up in the
+"   search path. Several commands can be separated with a ';' as a separate word.
+let s:abs = '\%(\/\|%[cCdDEfhIJLPrRsStTVyY]\)'
+let s:end = '\%(\S\@!\|\\\n\)\@='
+exe 'syn match sdExecFile   contained /\%("' .. s:abs .. '\=[^"/]\%([^"\\]\|\\.\)*"\|' .. "'" .. s:abs .. "\\=[^'/]\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. s:abs .. '\S*\|[^;"' .. "'" .. '/[:space:]\\][^/[:space:]]*\|\\[^;[:space:]]\S*\)' .. s:end .. '/ contains=@sdFormat,sdEscape,sdEscapeErr nextgroup=sdExecArgs skipwhite'
+syn region  sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ keepend contains=sdExecQuoted,sdExecSep,sdExecSepEsc,sdEnvArg,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdExecQuoted    contained start=/\%(\s\|=\)\@1<="/ skip=/\\\\\|\\"/ end=/"/ contains=sdEnvArg,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn region  sdExecQuoted    contained start=/\%(\s\|=\)\@1<='/ skip=/\\\\\|\\'/ end=/'/ contains=sdEnvArg,@sdFormat,sdEscape,sdEscapeErr,@sdCont
+syn match   sdExecSep       contained /\s\@1<=;\%(\S\@!\|\\\n\)\@=/ nextgroup=sdExecSepFlag,sdExecFile skipwhite
+syn match   sdExecSepEsc    contained /\s\@1<=\\;\%(\S\@!\|\\\n\)\@=/
+syn match   sdExecSepFlag   contained /[-@:|+!]\+/ contains=sdExecFlag nextgroup=sdExecFile
+" Source: src/basic/env-util.c — replace_env_argv()
+syn match   sdEnvArg        contained /\$\$/
+syn match   sdEnvArg        contained /\${\h\w*\%(:[-+][^}]*\)\=}/
+syn match   sdEnvArg        contained /\%(\s\)\@1<=\$\h\w*\S\@!/
 
 syn match   sdHomeDir       contained /\~\S\@!/
 
@@ -437,6 +451,7 @@ syn region  sdExecConfDirList contained start=/\ze\S/ skip=/\\$/ end=/$/ contain
 let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. '-\=+\=' .. s:abs .. '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\)*\)'
 exe 'syn match sdExecPath    contained /' .. s:abspath .. s:end .. '/ contains=@sdFormat,sdPathFlag,sdDotDotErr'
 syn match   sdPathFlag       contained /\%(^\|[[:space:]="']\)\@1<=[-+]\+/
+
 syn region   sdExecPathList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecPath,@sdList
 " ExecSearchPath=: colon-separated list of absolute paths
 syn match   sdColonPathErr   contained /[^:[:space:]\\]\+/
@@ -935,6 +950,8 @@ hi def link sdFilesystemGroup   sdValue
 
 " --- Symbol/flag links ---
 hi def link sdExecFlag          sdSymbol
+hi def link sdExecSep           sdSymbol
+hi def link sdExecSepEsc        sdSymbol
 hi def link sdPathFlag          sdSymbol
 hi def link sdConditionFlag     sdSymbol
 hi def link sdCalSym            sdSymbol
