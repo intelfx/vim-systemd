@@ -26,6 +26,8 @@ syn match   sdKeyErr        /^\s*\zs[^[:space:]#;[][^=]*=\=/ nextgroup=sdString 
 " directives and sections with the 'X-' prefix are reserved for extensions and ignored
 syn match   sdKeyExt        contained /^\s*X-[^=]*=\s*/ nextgroup=sdString
 
+" unknown sections
+syn region  sdUnknownBlock  matchgroup=sdHeaderErr start=/^\s*\[.*$/ end=/^\s*\[/me=s-1 fold contains=sdComment
 syn region  sdExtBlock      matchgroup=sdHeader start=/^\s*\[X-[^]]*\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdComment
 
 " comments
@@ -1095,6 +1097,7 @@ hi def link sdComment       Comment
 hi def link sdContComment     Comment
 hi def link sdTodo          Todo
 hi def link sdHeader        Type
+hi def link sdHeaderErr       Error
 hi def link sdZeroErr         Error
 hi def link sdEnvArg        PreProc
 hi def link sdSliceName         sdUnitName

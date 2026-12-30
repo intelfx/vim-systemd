@@ -33,6 +33,8 @@ AssertMachineTag=!foo
 [X-Foo]
 foo bar
 
+# error
+[Foo]
 
 [Service]
 Type=notify
