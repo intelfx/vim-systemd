@@ -482,6 +482,145 @@ ff
 |yes
 |!foo
 '''
+# udev rules: KEY{ATTRIBUTE}, the operators and the values are combined with each other
+RULE_KEYS = r'''
+ACTION ACTION{a} DEVPATH DEVPATH{a} KERNEL KERNEL{a} KERNELS KERNELS{a} NAME NAME{a} SYMLINK SYMLINK{a}
+SUBSYSTEM SUBSYSTEM{a} SUBSYSTEMS SUBSYSTEMS{a} DRIVER DRIVER{a} DRIVERS DRIVERS{a} TAG TAG{a} TAGS TAGS{a}
+RESULT RESULT{a} PROGRAM PROGRAM{a} OWNER OWNER{a} GROUP GROUP{a} MODE MODE{a} LABEL LABEL{a} OPTIONS OPTIONS{a}
+ATTR ATTR{a} ATTR{a/b} ATTR{%k} ATTR{%x} ATTR{$x} ATTR{$$} ATTR{[a/b]c} ATTR{} ATTR{a.b:c} ATTR{../a} ATTR{$env{a}}
+ATTRS ATTRS{a} ATTRS{../a} ATTRS{device/a} ATTRS{%k} ATTRS{%x} ATTRS{}
+SYSCTL SYSCTL{a} SYSCTL{net/ipv4/%k} SYSCTL{%x}
+ENV ENV{a} ENV{A.b_1} ENV{.a} ENV{a-b} ENV{a?b} ENV{} ENV{ACTION} ENV{DEVNAME} ENV{SYNTH_ARG_X} ENV{SYNTH_ARG} ENV{TAGS}
+CONST CONST{arch} CONST{virt} CONST{cvm} CONST{a} CONST{}
+TEST TEST{a} TEST{0644} TEST{} TEST{8} TEST{00000644} TEST{10000}
+SECLABEL SECLABEL{selinux} SECLABEL{}
+RUN RUN{program} RUN{builtin} RUN{a} RUN{}
+IMPORT IMPORT{program} IMPORT{builtin} IMPORT{file} IMPORT{db} IMPORT{cmdline} IMPORT{parent} IMPORT{a} IMPORT{}
+GOTO GOTO{a} FOO Action
+'''.split()
+RULE_OPERATORS = ('==', '!=', '=', '+=', '-=', ':=')
+RULE_VALUES = r'''
+""
+"?*"
+"*"
+"|"
+"a"
+"a|b"
+"|a"
+"add"
+"add|change"
+"add|foo"
+i"ADD"
+"ADD"
+"a*"
+"[ab]c"
+"/a"
+"/a/b|/c"
+"/a|b"
+"/a/../b"
+"/a//b"
+"a//b"
+"a/./b"
+"a/b"
+"."
+".."
+"a..b"
+".a"
+"a b"
+"eth0"
+"123"
+"abcdefghijklmnop"
+"abcdefghijklmno"
+"a:b"
+"bus"
+"subsystem"
+"class"
+"%k"
+"%k-a"
+"%%"
+"%"
+"%x"
+"a%"
+"$kernel"
+"$kernelfoo"
+"$foo"
+"$$"
+"$"
+"$env"
+"$env{a}"
+"$env{a"
+"$env{}"
+"%E{a}"
+"%E"
+"%s{a/b}"
+"$attr{a}"
+"$sysfs{a}"
+"$sys/a"
+"%c{1}"
+"%c{1+}"
+"%c{a}"
+"$result{2}"
+"%k{a}"
+"$number"
+"$devnode"
+"$tempnode"
+"$links"
+"0644"
+"644"
+"10644"
+"0"
+"00000644"
+"0888"
+"root"
+"a.b"
+"a?b"
+"-a"
+"a-b"
+"kmod load a"
+"kmod"
+" kmod"
+"kmod\tload"
+"kmods"
+"kmod load \"a\""
+"usb_id"
+"net_setup_link"
+"uaccess"
+"watch"
+"nowatch"
+"watches"
+"db_persist"
+"dump"
+"dump-json"
+"string_escape=none"
+"string_escape=foo"
+"static_node=a"
+"static_node="
+"link_priority=10"
+"link_priority=-10"
+"link_priority=a"
+"log_level=debug"
+"log_level=7"
+"log_level=8"
+"log_level=reset"
+"last_rule"
+"a\"b"
+"a\\"
+"a\b"
+e"a\x20b"
+e"a\q"
+e"a\\"
+e"\x4"
+e"\101"
+e"\u1234"
+i"a"
+ei"a"
+ie"a"
+ee"a"
+E"a"
+'a'
+a
+'''.strip('\n').split('\n')
+
 EXTRA = {
     'repart': POOL_REPART,
     'transfer': POOL_SYSUPDATE,
@@ -491,6 +630,8 @@ EXTRA = {
 
 def pool(name):
     """Return the values to test for a format"""
+    if name == 'rules':
+        return RULE_VALUES
     seen = {}
     for line in (POOL + EXTRA.get(name, '')).split('\n'):
         if line:
@@ -598,6 +739,15 @@ def oracle_lines(cmd, pattern):
 FILE = r'(?m)^[^\s:]*/case[^:/]*:(\d+): (.*)$'
 FUZZ = r'(?m)(?:^|\.\.\. )/(?:tmp/fuzz-[^:]*|dev/null):(\d+): (.*)$'
 
+def verify_rules(tree, path):
+    out, _ = run([str(tree / 'build/udevadm'), 'verify', '--resolve-names=late', '--no-style', '--no-summary', str(path)])
+    verdicts = {}
+    for m in re.finditer(r'(?m)^[^\s:]*/case[^:/]*:(\d+) (.*)$', out):
+        # there can be several messages, notes must not replace errors
+        if int(m.group(1)) not in verdicts or not BENIGN.search(m.group(2)):
+            verdicts[int(m.group(1))] = m.group(2)
+    return verdicts
+
 
 FORMATS = {
     'unit': (
@@ -633,6 +783,7 @@ FORMATS = {
         'systemdsysupdate', '.feature', 'src/sysupdate/sysupdate-feature.c',
         oracle_lines(['systemd-sysupdate', '--offline', '--definitions={dir}', 'list'], FILE),
     ),
+    'rules': ('udevrules', '.rules', None, verify_rules),
 }
 
 # Formats for which there is no tool to parse a single file, only the directives can be compared
@@ -672,7 +823,9 @@ BENIGN = re.compile(
     r'has been renamed|is not supported on this|not supported, ignoring|support for .* (was|has been) removed|'
     r'Special user .* configured|setting is deprecated|only supported on|is not available|has no effect|'
     r'Support for .* removed|Support for option .* has been (removed|disabled)|not compiled in|'
-    r'compiled out|[Rr]ounded')
+    r'compiled out|[Rr]ounded|'
+    # udevadm verify
+    r'^style: |Found builtin command|has no matching label|name resolution is disabled|Resolving .* name is disabled')
 
 # Obsolete directives are ignored, and conditions are only validated when they are checked
 SKIP = (
@@ -685,6 +838,8 @@ SKIP = (
 
 # Known differences: (directive or parser, values, reason)
 KNOWN_STRICT = [
+    (r'rules: (OWNER|GROUP):?=', r'e?"(.*[^\w.$%{}+-].*|[.-].*)"', 'names are only validated when the rule is applied'),
+    (r'rules: MODE:?=', r'.*', 'accepted, but fails when the rule is applied unless there are substitutions'),
     (r'.*', r'.*(0b[01]+|0[xX][0-9a-fA-F]+).*', 'hexadecimal and binary numbers are only accepted for values without an upper bound'),
     (r'.*', r'%i', 'expands to an empty string in the test'),
     (r'transfer: Transfer.(Requisite)?Features', r'\\x41', 'escape sequences are not useful here'),
@@ -720,6 +875,8 @@ KNOWN_STRICT = [
 ]
 KNOWN_LAX = [
     (r'config_parse_radv_search_domains', r'-.*', 'depends on the IDNA library'),
+    (r'rules: .*', r'[ei]*".*\\.*"', 'escape sequences are not evaluated'),
+    (r'rules: (OWNER|GROUP):?=', r'"\d+"', 'depends on the users which exist on the host'),
     (r'Exec\.(Boot|ProcessTwo)', r'no|False|off|0', 'conflicts with the other directive'),
     (r'config_parse_expose_port', r'.*', 'duplicates are not detected'),
     (r'(network|netdev|link): .*', r'([\d.]+[KMGT]B? ?)+|\d{5,}|([\d.]+ ?([mun]?s|µs|min|h|y|month|weeks) ?)+|infinity',
@@ -780,6 +937,10 @@ def cached(cache, oracle, tree, path):
     return verdicts
 
 
+def directive(name, section, key):
+    return f'{section}{key}' if name == 'rules' else f'{section}.{key}'
+
+
 def known(table, names, value):
     return any(re.fullmatch(k, name) and re.fullmatch(v, value) for k, v, _ in table for name in names)
 
@@ -827,7 +988,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('tree', type=pathlib.Path)
     ap.add_argument('format', nargs='+')
-    ap.add_argument('-k', '--key', action='append', help='only test directives matching this regex (Section.Key)')
+    ap.add_argument('-k', '--key', action='append', help='only test directives matching this regex (Section.Key, or KEY{ATTRIBUTE}OPERATOR for udev rules)')
     ap.add_argument('-p', '--by-parser', action='store_true', help='only test one directive for each parser function')
     ap.add_argument('-d', '--directives', action='store_true', help='only compare the lists of directives')
     ap.add_argument('-s', '--strict', action='store_true', help='only show "strict" mismatches')
@@ -848,15 +1009,18 @@ def main():
 
     for name in formats:
         filetype, ext, table, oracle = FORMATS[name]
-        keys = table_keys(args.tree / table)
+        if name == 'rules':
+            keys = [(k, op, '', '') for k in RULE_KEYS for op in RULE_OPERATORS]
+        else:
+            keys = table_keys(args.tree / table)
         if args.key:
-            keys = [k for k in keys if any(re.fullmatch(r, f'{k[0]}.{k[1]}') for r in args.key)]
+            keys = [k for k in keys if any(re.fullmatch(r, directive(name, k[0], k[1])) for r in args.key)]
         if name == 'unit':
             # [Install] is not handled by this parser, and shared contexts need to be tested only once
             keys = [k for k in keys if k[0] != 'Install']
             service = {k[1:] for k in keys if k[0] == 'Service'}
             keys = [k for k in keys if k[0] == 'Service' or k[1:] not in service]
-        if args.by_parser:
+        if args.by_parser and name != 'rules':
             seen = {}
             for k in keys:
                 seen.setdefault(k[2:], k)
@@ -878,7 +1042,11 @@ def main():
                 # Lists are reset before each value, because the number of items can be limited
                 reset = '' if name in NO_RESET else f'\n{key}='
                 head = f'[NetDev]\nName=foo\nKind={KIND[section]}\n' if name == 'netdev' and section in KIND else ''
-                p.write_text(head + ''.join(f'[{section}]{reset}\n{key}={v}\n' for v in values))
+                if name == 'rules':
+                    # A rule is ignored if it consists only of matches
+                    p.write_text(''.join(f'{section}{key}{v}, ENV{{X}}="1"\n' for v in values))
+                else:
+                    p.write_text(head + ''.join(f'[{section}]{reset}\n{key}={v}\n' for v in values))
                 files[p] = (section, key, func)
 
             with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
@@ -895,10 +1063,13 @@ def main():
                 strict, lax = [], []
                 offset = 3 if name == 'netdev' and section in KIND else 0
                 for n, v in enumerate(values):
-                    line = 2 * n + 2 if name in NO_RESET else offset + 3 * n + 3
+                    if name == 'rules':
+                        line = n + 1
+                    else:
+                        line = 2 * n + 2 if name in NO_RESET else offset + 3 * n + 3
                     msg = verdicts[p].get(line)
                     bad = msg is not None and not BENIGN.search(msg)
-                    label = f'{section}.{key}'
+                    label = directive(name, section, key)
                     names = f'{name}: {label}', label, func
                     if bad and line not in vim[p] and not known(KNOWN_LAX, names, v):
                         lax.append((v, msg))
@@ -909,7 +1080,7 @@ def main():
                 total['lax'] += len(lax)
                 for kind, items, hide in (('strict', strict, args.lax), ('lax', lax, args.strict)):
                     if items and not hide:
-                        where = f'{name}: {section}.{key} ({func})'
+                        where = f'{name}: {directive(name, section, key)}' + (f' ({func})' if func else '')
                         print(f'{where}: {kind}: ' + ' | '.join(v for v, _ in items))
                         if args.messages:
                             for v, msg in items:
