@@ -486,9 +486,14 @@ syn keyword sdSyslogFacil  contained kern user mail daemon auth syslog lpr news 
 syn match   sdSyslogFacil  contained /+\=0*\%(12[0-7]\|1[01]\d\|\d\{1,2}\)\S\@!/
 syn keyword sdSyslogLevel   contained emerg alert crit err warning notice info debug
 syn match   sdSyslogLevel  contained /+\=0*[0-7]\S\@!/
-syn keyword sdIOSchedClass  contained 0 1 2 3 none realtime best-effort idle
-syn keyword sdIOSchedPrio   contained 0 1 2 3 4 5 6 7
-syn keyword sdCPUSchedPol   contained other batch idle fifo rr
+
+" Source: src/shared/ioprio-util.c — ioprio_class_table[]
+syn keyword sdIOSchedClass  contained none realtime best-effort idle
+syn match   sdIOSchedClass  contained /+\=0*[0-7]\S\@!/
+syn match   sdIOSchedPrio   contained /+\=0*[0-7]\S\@!/
+" Source: src/basic/process-util.c — sched_policy_table[]
+syn keyword sdCPUSchedPol   contained other batch idle fifo ext rr
+syn match   sdCPUSchedPol   contained /+\=0*[0-7]\S\@!/
 syn match   sdCPUSchedPrio  contained /+\=0*\%([1-9]\=\d\)\S\@!/
 syn match   sdNice          contained /+\=0*1\=\d\S\@!/
 syn match   sdNice          contained /-0*\%(1\=\d\|20\)\S\@!/
@@ -503,9 +508,9 @@ syn region  sdSecureBitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 syn keyword sdUtmpMode      contained init login user
 syn keyword sdCPUAffinityNUMA contained numa
 syn keyword sdQuotaOff      contained off
-" Source: src/shared/numa-util.c — mpol_table[]
-syn keyword sdNUMAPolicy    contained default preferred bind interleave local
 
+" Source: src/shared/numa-util.c — mpol_table[]
+syn keyword sdNUMAPolicy    contained default preferred bind interleave local preferred-many weighted-interleave
 syn keyword sdNUMAMaskAll   contained all
 
 " see address_families(7)
