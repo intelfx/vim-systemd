@@ -3,3 +3,13 @@ Name=foo
 Kind=vlan
 # error
 Kind=foo
+
+[VLAN]
+Id=100
+# error
+Id=foo
+
+[Bond]
+Mode=802.3ad
+# error
+Mode=802.3

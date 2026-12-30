@@ -68,16 +68,24 @@ exe 'syn match sdVLANId      contained /' .. s:vlan .. '\S\@!/'
 syn region  sdIfnameList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfname,@sdList
 syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfnameAlt,@sdList
 
+" names of routing tables are defined by RouteTable= in networkd.conf(5)
+" Source: src/network/networkd-route-util.c — manager_get_route_table_from_string()
+syn match   sdRouteTable     contained /\S\+/
+syn match   sdRouteTableErr  contained /0\+\S\@!/
+
 " === 4. Highlight definitions ===
 
 hi def link sdNetConditionKey sdKey
 hi def link sdNetMatchKey     sdKey
 hi def link sdNetSRIOVKey     sdKey
 
+hi def link sdRouteTableErr   Error
+
 hi def link sdHwAddr         sdValue
 hi def link sdVLANId         sdValue
 hi def link sdSRIOVProtocol  sdValue
 hi def link sdSRIOVLinkState sdValue
+hi def link sdRouteTable     sdValue
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

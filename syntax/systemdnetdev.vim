@@ -30,14 +30,121 @@ syn match sdNetdevKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr,sd
 syn keyword sdNetdevKind        contained bareudp batadv bond bridge dummy erspan fou geneve gre gretap hsr ifb ip6gre ip6gretap ip6tnl ipip ipoib ipvlan ipvtap l2tp macsec macvlan macvtap nlmon sit tap tun vcan veth vlan vrf vti6 vti vxcan vxlan wireguard wlan xfrm
 syn keyword sdNone              contained none
 
+" === 2. Bridges, bonds, and VLANs ===
+
+syn region sdNetdevBridgeBlock matchgroup=sdHeader start=/^\s*\[Bridge\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevBridgeKey,@sdLine
+syn match sdNetdevBridgeKey contained /^\s*\%(HelloTimeSec\|MaxAgeSec\|ForwardDelaySec\|AgeingTimeSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetdevBridgeKey contained /^\s*\%(Priority\|GroupForwardMask\)\s*=\s*/ nextgroup=sdUInt16
+syn match sdNetdevBridgeKey contained /^\s*DefaultPVID\s*=\s*/ nextgroup=sdVLANId,sdNone
+syn match sdNetdevBridgeKey contained /^\s*\%(MulticastQuerier\|MulticastSnooping\|VLANFiltering\|STP\|LinkLocalLearning\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevBridgeKey contained /^\s*VLANProtocol\s*=\s*/ nextgroup=sdVLANProtocol
+syn match sdNetdevBridgeKey contained /^\s*MulticastIGMPVersion\s*=\s*/ nextgroup=sdIGMPVersion
+syn match sdNetdevBridgeKey contained /^\s*FDBMaxLearned\s*=\s*/ nextgroup=sdUInt
+" Source: src/shared/vlan-util.c — config_parse_vlanprotocol()
+syn match   sdVLANProtocol      contained /802\.1\%([Qq]\|ad\|AD\)\S\@!/
+syn match   sdIGMPVersion       contained /+\=0*[23]\S\@!/
+
+syn region sdNetdevVLANBlock matchgroup=sdHeader start=/^\s*\[VLAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevVLANKey,@sdLine
+syn match sdNetdevVLANKey contained /^\s*Id\s*=\s*/ nextgroup=sdVLANId
+syn match sdNetdevVLANKey contained /^\s*Protocol\s*=\s*/ nextgroup=sdVLANProtocol
+syn match sdNetdevVLANKey contained /^\s*\%(GVRP\|MVRP\|LooseBinding\|ReorderHeader\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevVLANKey contained /^\s*\%(EgressQOSMaps\|IngressQOSMaps\)\s*=\s*/ nextgroup=sdQOSMapList
+" FROM-TO
+syn match   sdQOSMap            contained /+\=\d\+\%(-+\=\d\+\)\=\S\@!/
+syn region  sdQOSMapList        contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdQOSMap,@sdList
+
+syn region sdNetdevBondBlock matchgroup=sdHeader start=/^\s*\[Bond\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevBondKey,@sdLine
+syn match sdNetdevBondKey contained /^\s*Mode\s*=\s*/ nextgroup=sdBondMode
+syn match sdNetdevBondKey contained /^\s*TransmitHashPolicy\s*=\s*/ nextgroup=sdBondHashPolicy
+syn match sdNetdevBondKey contained /^\s*LACPTransmitRate\s*=\s*/ nextgroup=sdBondLACPRate
+syn match sdNetdevBondKey contained /^\s*\%(MIIMonitorSec\|PeerNotifyDelaySec\|UpDelaySec\|DownDelaySec\|LearnPacketIntervalSec\|ARPIntervalSec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdNetdevBondKey contained /^\s*AdSelect\s*=\s*/ nextgroup=sdBondAdSelect
+syn match sdNetdevBondKey contained /^\s*AdActorSystemPriority\s*=\s*/ nextgroup=sdUInt16,sdZeroErr
+syn match sdNetdevBondKey contained /^\s*AdUserPortKey\s*=\s*/ nextgroup=sdBondPortKey
+syn match sdNetdevBondKey contained /^\s*AdActorSystem\s*=\s*/ nextgroup=sdEtherAddr,sdBondActorErr
+syn match sdNetdevBondKey contained /^\s*FailOverMACPolicy\s*=\s*/ nextgroup=sdBondFailOverMAC
+syn match sdNetdevBondKey contained /^\s*ARPValidate\s*=\s*/ nextgroup=sdBondARPValidate
+syn match sdNetdevBondKey contained /^\s*ARPIPTargets\s*=\s*/ nextgroup=sdIPv4AddressList
+syn match sdNetdevBondKey contained /^\s*ARPAllTargets\s*=\s*/ nextgroup=sdBondARPTargets
+syn match sdNetdevBondKey contained /^\s*PrimaryReselectPolicy\s*=\s*/ nextgroup=sdBondReselect
+syn match sdNetdevBondKey contained /^\s*\%(ResendIGMP\|PacketsPerSlave\|GratuitousARP\|MinLinks\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetdevBondKey contained /^\s*ARPMissedMax\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetdevBondKey contained /^\s*\%(AllSlavesActive\|DynamicTransmitLoadBalancing\|LACPActive\)\s*=\s*/ nextgroup=sdBool
+" Source: src/shared/bond-util.c — bond_mode_table[], bond_xmit_hash_policy_table[], bond_lacp_rate_table[],
+"         bond_ad_select_table[], bond_fail_over_mac_table[], bond_arp_validate_table[],
+"         bond_arp_all_targets_table[], bond_primary_reselect_table[]
+syn match   sdBondMode          contained /\%(balance-rr\|active-backup\|balance-xor\|broadcast\|802\.3ad\|balance-tlb\|balance-alb\)\S\@!/
+syn match   sdBondHashPolicy    contained /\%(layer2\|layer3+4\|layer2+3\|encap2+3\|encap3+4\|vlan+srcmac\)\S\@!/
+syn keyword sdBondLACPRate      contained slow fast
+syn keyword sdBondAdSelect      contained stable bandwidth count
+syn keyword sdBondFailOverMAC   contained none active follow
+syn keyword sdBondARPValidate   contained none active backup all
+syn keyword sdBondARPTargets    contained any all
+syn keyword sdBondReselect      contained always better failure
+" Source: src/network/netdev/bond.c — config_parse_ad_user_port_key(), config_parse_ad_actor_system()
+syn match   sdBondPortKey       contained /+\=0*\%(102[0-3]\|10[01]\d\|\d\{1,3}\)\S\@!/
+"   neither multicast nor null addresses
+syn match   sdBondActorErr      contained /\x[13579BbDdFf][:-]\S\+/
+syn match   sdBondActorErr      contained /0\{1,2}\%([:-]0\{1,2}\)\{5}\S\@!/
+syn region  sdIPv4AddressList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIPv4Address,@sdList
+
+syn region sdNetdevVRFBlock matchgroup=sdHeader start=/^\s*\[VRF\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevVRFKey,@sdLine
+syn match sdNetdevVRFKey contained /^\s*Table\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevVRFKey contained /^\s*TableId\s*=\s*/ nextgroup=sdUInt
+
+syn region sdNetdevHSRBlock matchgroup=sdHeader start=/^\s*\[HSR\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevHSRKey,@sdLine
+syn match sdNetdevHSRKey contained /^\s*Ports\s*=\s*/ nextgroup=sdIfnameAltList
+syn match sdNetdevHSRKey contained /^\s*Protocol\s*=\s*/ nextgroup=sdHSRProtocol
+syn match sdNetdevHSRKey contained /^\s*Supervision\s*=\s*/ nextgroup=sdByteVal
+" Source: src/network/netdev/hsr.c — hsr_protocol_table[]
+syn keyword sdHSRProtocol       contained hsr prp
+
+syn region sdNetdevBatadvBlock matchgroup=sdHeader start=/^\s*\[BatmanAdvanced\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetdevBatadvKey,@sdLine
+syn match sdNetdevBatadvKey contained /^\s*GatewayMode\s*=\s*/ nextgroup=sdBatadvGateway
+syn match sdNetdevBatadvKey contained /^\s*\%(Aggregation\|BridgeLoopAvoidance\|DistributedArpTable\|Fragmentation\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetdevBatadvKey contained /^\s*HopPenalty\s*=\s*/ nextgroup=sdByteVal
+syn match sdNetdevBatadvKey contained /^\s*OriginatorIntervalSec\s*=\s*/ nextgroup=sdDuration
+syn match sdNetdevBatadvKey contained /^\s*\%(GatewayBandwidthDown\|GatewayBandwidthUp\)\s*=\s*/ nextgroup=sdDatasize
+syn match sdNetdevBatadvKey contained /^\s*RoutingAlgorithm\s*=\s*/ nextgroup=sdBatadvAlgorithm
+" Legacy (deprecated, accepted for compat)
+syn match sdNetdevBatadvKey contained /^\s*\%(GatewayBandwithDown\|GatewayBandwithUp\)\s*=\s*/ nextgroup=sdDatasize
+" Source: src/network/netdev/batadv.c — batadv_gateway_mode_table[], batadv_routing_algorithm_table[]
+syn keyword sdBatadvGateway     contained off client server
+syn keyword sdBatadvAlgorithm   contained batman-v batman-iv
+
 " === 6. Highlight definitions ===
 
 " --- Key links ---
 hi def link sdNetdevKey              sdKey
+hi def link sdNetdevBridgeKey        sdKey
+hi def link sdNetdevVLANKey          sdKey
+hi def link sdNetdevBondKey          sdKey
+hi def link sdNetdevVRFKey           sdKey
+hi def link sdNetdevHSRKey           sdKey
+hi def link sdNetdevBatadvKey        sdKey
 
 " --- Value links ---
 hi def link sdNetdevKind        sdValue
 hi def link sdNone              sdValue
+hi def link sdVLANProtocol      sdValue
+hi def link sdIGMPVersion       sdValue
+hi def link sdQOSMap            sdValue
+hi def link sdBondMode          sdValue
+hi def link sdBondHashPolicy    sdValue
+hi def link sdBondLACPRate      sdValue
+hi def link sdBondAdSelect      sdValue
+hi def link sdBondFailOverMAC   sdValue
+hi def link sdBondARPValidate   sdValue
+hi def link sdBondARPTargets    sdValue
+hi def link sdBondReselect      sdValue
+hi def link sdBondPortKey       sdValue
+hi def link sdHSRProtocol       sdValue
+hi def link sdBatadvGateway     sdValue
+hi def link sdBatadvAlgorithm   sdValue
+
+" --- Other links ---
+hi def link sdBondActorErr Error
 
 let b:current_syntax = "systemdnetdev"
 

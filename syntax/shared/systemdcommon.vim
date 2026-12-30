@@ -106,7 +106,9 @@ syn keyword sdInfinity      contained infinity
 let s:uint = '\%(0[xX]\x\+\|0[bB][01]\+\|0[oO]\o\+\|\d\+\)'
 exe 'syn match sdUInt       contained /+\=' .. s:uint .. '\S\@!/'
 exe 'syn match sdInt        contained /[-+]\=' .. s:uint .. '\S\@!/'
-" safe_atou8()
+" safe_atou8(), safe_atou16()
+syn match   sdUInt16        contained /+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|\d\{1,4}\)\S\@!/
+syn match   sdUInt16        contained /+\=0[xX]0*\x\{1,4}\S\@!/
 syn match   sdByteVal       contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
 syn match   sdByteVal       contained /+\=0[xX]0*\x\{1,2}\S\@!/
 " parse_mode()
@@ -532,6 +534,7 @@ hi def link sdInfinity        sdValue
 hi def link sdUInt            sdValue
 hi def link sdInt             sdValue
 hi def link sdByteVal         sdValue
+hi def link sdUInt16          sdValue
 hi def link sdOctal           sdValue
 hi def link sdPermyriad       sdValue
 hi def link sdPermyriadAny    sdValue
