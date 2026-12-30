@@ -1081,6 +1081,13 @@ syn region sdScopeBlock matchgroup=sdHeader start=/^\s*\[Scope\]\s*$/ end=/^\s*\
 syn match sdScopeKey contained /^\s*\%(RuntimeMaxSec\|RuntimeRandomizedExtraSec\|TimeoutStopSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdScopeKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
 
+" --- Podman Quadlet ---
+" These files are translated to units by a generator, see podman-systemd.unit(5).
+" They have the usual unit sections and one of the following; the directives of
+" the latter are not validated.
+syn region sdQuadletBlock matchgroup=sdHeader start=/^\s*\[\%(Artifact\|Build\|Container\|Image\|Kube\|Network\|Pod\|Quadlet\|Volume\)\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdQuadletKey,@sdLine
+syn match sdQuadletKey contained /^\s*\a\w*\s*=\s*/ nextgroup=sdFormatted
+
 " === 9. Highlight definitions ===
 
 " --- Base highlights ---
@@ -1130,6 +1137,7 @@ hi def link sdSwapKey           sdKey
 hi def link sdPathKey           sdKey
 hi def link sdSliceKey          sdKey
 hi def link sdScopeKey          sdKey
+hi def link sdQuadletKey        sdKey
 hi def link sdHomeDir           sdValue
 hi def link sdExecDirFlag       sdValue
 hi def link sdBindFlag          sdValue
