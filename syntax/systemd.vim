@@ -25,7 +25,7 @@ syn match sdErrItem contained /\S\+/ contains=sdErr
 " comments
 syn keyword sdTodo contained TODO XXX FIXME NOTE
 
-syn match   sdComment /^\s*[;#].*/ contains=sdTodo
+syn match   sdComment /^\s*[;#].*/ contains=sdTodo,@Spell
 
 " format strings and environment args
 syn match sdEnvArg    contained /\$\i\+\|\${\i\+}/
@@ -484,7 +484,7 @@ syn match   sdIOLimit         contained /\/\S\+\s\+/ nextgroup=sdDatasize,sdInfi
 " --- [Unit] ---
 " see systemd.unit(5)
 syn region sdUnitBlock matchgroup=sdHeader start=/^\s*\[Unit\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdUnitKey,@sdLine
-syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdFormatted
+syn match sdUnitKey contained /^\s*Description\s*=\s*/ nextgroup=sdDescription
 syn match sdUnitKey contained /^\s*Documentation\s*=\s*/ nextgroup=sdDocUri
 syn match sdUnitKey contained /^\s*SourcePath\s*=\s*/ nextgroup=sdFilepath,sdErr
 syn match sdUnitKey contained /^\s*\%(Requires\|RequiresOverridable\|Requisite\|RequisiteOverridable\|Wants\|Binds\=To\|PartOf\|Upholds\|Conflicts\|Before\|After\|OnSuccess\|OnFailure\|Propagates\=ReloadTo\|ReloadPropagatedFrom\|PropagateReloadFrom\|PropagatesStopTo\|StopPropagatedFrom\|JoinsNamespaceOf\)\s*=\s*/ nextgroup=sdUnitList
@@ -516,6 +516,8 @@ syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(ACPower\|FirstBoot\)
 syn match sdUnitKey contained /^\s*\%(Condition\|Assert\)\%(KernelCommandLine\|KernelVersion\|Version\|Host\|Firmware\|Credential\|Memory\|CPUFeature\|CPUs\|Environment\|OSRelease\|MemoryPressure\|CPUPressure\|IOPressure\|KernelModuleLoaded\)\s*=\s*|\=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdFormatted
 
 " --- [Unit] value types ---
+syn region  sdDescription     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,@sdCont,@Spell
+
 " Source: src/shared/condition.c — condition_test_control_group_controller()
 syn keyword sdCgroupVer       contained nextgroup=sdErr v1 v2
 syn match sdCondUpdateDir     contained nextgroup=sdErr /\/\%(etc\|var\)\/\=/
