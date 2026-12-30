@@ -604,6 +604,10 @@ FORMATS = {
         'systemd', '.service', 'src/core/load-fragment-gperf.gperf.in',
         oracle_lines(['systemd-analyze', 'verify', '--man=no', '--generators=no', '{path}'], FILE),
     ),
+    'netdev': (
+        'systemdnetdev', '.netdev', 'src/network/netdev/netdev-gperf.gperf',
+        oracle_lines(['fuzz-netdev-parser', '{path}'], FUZZ),
+    ),
     'link': (
         'systemdlink', '.link', 'src/udev/net/link-config-gperf.gperf',
         oracle_lines(['fuzz-link-parser', '{path}'], FUZZ),
@@ -689,6 +693,8 @@ KNOWN_STRICT = [
     (r'config_parse_exec_(input|output)', r'file|append|truncate', 'accepted, but useless without a path'),
     (r'config_parse_exec_root_hash_sig', r'base64:', 'degenerate values'),
     (r'config_parse_in_addr_prefixes', r'localhost\..*', 'unusual names for localhost'),
+    (r'config_parse_wireguard_endpoint', r'.*:.*', 'degenerate values'),
+    (r'config_parse_macsec_key_id', r'.* .*', 'whitespace is not useful in keys'),
     (r'.*', r'010', 'octal numbers'),
     (r'config_parse_bind', r'.*', 'mount options are only validated when the container is started'),
     (r'Scope\..*', r'.*', 'scope units cannot be loaded from files'),
@@ -704,7 +710,10 @@ KNOWN_LAX = [
     (r'config_parse_expose_port', r'.*', 'duplicates are not detected'),
     (r'(network|netdev|link): .*', r'([\d.]+[KMGT]B? ?)+|\d{5,}|([\d.]+ ?([mun]?s|µs|min|h|y|month|weeks) ?)+|infinity',
      'most ranges are not validated'),
+    (r'.*\.(Table|RouteTable)', r'.*', 'custom names can be defined in networkd.conf'),
     (r'.*\.Timezone', r'.*', 'the list of timezones depends on the host'),
+    (r'config_parse_wireguard_.*', r'@.*', 'the credential does not exist'),
+    (r'config_parse_wireguard_allowed_ips', r'.*/.*', 'networkd recommends to clear the host bits'),
     (r'.*', r'.*%[int].*', 'the value depends on the specifier'),
     (r'.*', r'3-1|90-80', 'the order of a range is not validated'),
     (r'.*', r'/dev/sda.*', 'the file name is valid, but not useful'),
@@ -718,6 +727,16 @@ KNOWN_LAX = [
     (r'config_parse_tpm2_pcrs', r'.*:sha256', 'all PCRs need to use the same hash algorithm'),
     (r'config_parse_(encrypted_volume|mountpoint|strv)', r'.*"\w+', 'unbalanced quotes are not detected'),
 ]
+
+# In .netdev files, the kind-specific sections are only parsed for the matching kind
+KIND = {
+    'BareUDP': 'bareudp', 'BatmanAdvanced': 'batadv', 'Bond': 'bond', 'Bridge': 'bridge', 'FooOverUDP': 'fou',
+    'GENEVE': 'geneve', 'HSR': 'hsr', 'IPVLAN': 'ipvlan', 'IPVTAP': 'ipvtap', 'IPoIB': 'ipoib', 'L2TP': 'l2tp',
+    'L2TPSession': 'l2tp', 'MACVLAN': 'macvlan', 'MACVTAP': 'macvtap', 'MACsec': 'macsec',
+    'MACsecReceiveAssociation': 'macsec', 'MACsecReceiveChannel': 'macsec', 'MACsecTransmitAssociation': 'macsec',
+    'Peer': 'veth', 'Tap': 'tap', 'Tun': 'tun', 'Tunnel': 'ip6tnl', 'VLAN': 'vlan', 'VRF': 'vrf', 'VXCAN': 'vxcan',
+    'VXLAN': 'vxlan', 'WLAN': 'wlan', 'WireGuard': 'wireguard', 'WireGuardPeer': 'wireguard', 'Xfrm': 'xfrm',
+}
 
 # Formats which do not limit the number of items in a list, or which do not accept empty values
 NO_RESET = ('unit', 'repart')
@@ -839,7 +858,8 @@ def main():
                 p = d / f'case{i}{suffix}'
                 # Lists are reset before each value, because the number of items can be limited
                 reset = '' if name in NO_RESET else f'\n{key}='
-                p.write_text(''.join(f'[{section}]{reset}\n{key}={v}\n' for v in values))
+                head = f'[NetDev]\nName=foo\nKind={KIND[section]}\n' if name == 'netdev' and section in KIND else ''
+                p.write_text(head + ''.join(f'[{section}]{reset}\n{key}={v}\n' for v in values))
                 files[p] = (section, key, func)
 
             with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
@@ -854,8 +874,9 @@ def main():
 
             for p, (section, key, func) in files.items():
                 strict, lax = [], []
+                offset = 3 if name == 'netdev' and section in KIND else 0
                 for n, v in enumerate(values):
-                    line = 2 * n + 2 if name in NO_RESET else 3 * n + 3
+                    line = 2 * n + 2 if name in NO_RESET else offset + 3 * n + 3
                     msg = verdicts[p].get(line)
                     bad = msg is not None and not BENIGN.search(msg)
                     label = f'{section}.{key}'
