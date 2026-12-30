@@ -33,6 +33,7 @@ if !exists("*s:KeywordLookup")
   let s:pages = {
 	\ 'systemd': 'systemd.unit',
 	\ 'systemdsystemconf': 'systemd-system.conf',
+	\ 'systemdcoredumpconf': 'coredump.conf',
 	\ 'sdUnitKey': 'systemd.unit',
 	\ 'sdInstallKey': 'systemd.unit',
 	\ 'sdExecKey': 'systemd.exec',
