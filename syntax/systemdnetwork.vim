@@ -296,15 +296,78 @@ syn keyword sdSubnetPolicy       contained none blackhole unreachable prohibit t
 " Source: src/shared/in-addr-prefix-util.c — config_parse_in_addr_prefixes()
 syn keyword sdPrefixName         contained any localhost link-local multicast
 syn region  sdDHCPv4PrefixList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdPrefixName,sdIPv4Address,sdIPv4Prefix,@sdList
+syn region  sdIPv6PrefixList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdPrefixName,sdIPv6Address,sdIPv6Prefix,@sdList
 
+syn region sdNetworkDHCPv6Block matchgroup=sdHeader start=/^\s*\[DHCPv6\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPv6Key,@sdLine
+" --- Requests ---
+syn match sdNetworkDHCPv6Key contained /^\s*\%(SendHostname\|SendHostnameUpdates\|SendRelease\|RapidCommit\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPv6Key contained /^\s*Hostname\s*=\s*/ nextgroup=sdHostname
+syn match sdNetworkDHCPv6Key contained /^\s*MUDURL\s*=\s*/ nextgroup=sdURL
+syn match sdNetworkDHCPv6Key contained /^\s*IAID\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkDHCPv6Key contained /^\s*DUIDType\s*=\s*/ nextgroup=sdDUIDType
+syn match sdNetworkDHCPv6Key contained /^\s*DUIDRawData\s*=\s*/ nextgroup=sdDUIDRawData
+syn match sdNetworkDHCPv6Key contained /^\s*RequestOptions\s*=\s*/ nextgroup=sdDHCPOptionCodeList
+syn match sdNetworkDHCPv6Key contained /^\s*\%(UserClass\|VendorClass\)\s*=\s*/ nextgroup=sdQuotedWordList
+syn match sdNetworkDHCPv6Key contained /^\s*SendOption\s*=\s*/ nextgroup=sdDHCPv6Option
+syn match sdNetworkDHCPv6Key contained /^\s*SendVendorOption\s*=\s*/ nextgroup=sdDHCPv6VendorOption
+syn match sdNetworkDHCPv6Key contained /^\s*PrefixDelegationHint\s*=\s*/ nextgroup=sdIPv6Address,sdIPv6Prefix
+syn match sdNetworkDHCPv6Key contained /^\s*WithoutRA\s*=\s*/ nextgroup=sdWithoutRA
+" --- Leases ---
+syn match sdNetworkDHCPv6Key contained /^\s*\%(UseAddress\|UseCaptivePortal\|UseDelegatedPrefix\|UseDNS\|UseDNR\|UseNTP\|UseHostname\|UseSIP\|UseTimezone\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPv6Key contained /^\s*UseDomains\s*=\s*/ nextgroup=sdBool,sdUseDomains
+syn match sdNetworkDHCPv6Key contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkDHCPv6Key contained /^\s*UnassignedSubnetPolicy\s*=\s*/ nextgroup=sdSubnetPolicy
+syn match sdNetworkDHCPv6Key contained /^\s*NetLabel\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkDHCPv6Key contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNetNFTSetList
 " --- Legacy (deprecated, accepted for compat) ---
+syn match sdNetworkDHCPv6Key contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdRAMetric
+syn match sdNetworkDHCPv6Key contained /^\s*ForceDHCPv6PDOtherInformation\s*=\s*/ nextgroup=sdString
 
+" Source: src/network/networkd-dhcp6.c — dhcp6_client_start_mode_table[]
+syn keyword sdWithoutRA          contained no solicit information-request
+" Source: src/network/networkd-dhcp-common.c — config_parse_dhcp6_send_option()
+let s:uint16 = '+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
+exe 'syn match sdDHCPv6Option   contained /' .. s:uint16 .. ':/ nextgroup=sdDHCPOptionType'
+exe 'syn match sdDHCPv6VendorOption contained /' .. s:uint .. ':/ nextgroup=sdDHCPv6Option'
+
+" [DHCPv6PrefixDelegation] is the previous name of this section
+syn region sdNetworkDHCPPDUplinkBlock matchgroup=sdHeader start=/^\s*\[DHCPPrefixDelegation\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPPDUplinkKey,sdNetworkDHCPPDKey,@sdLine
+syn match sdNetworkDHCPPDUplinkKey contained /^\s*UplinkInterface\s*=\s*/ nextgroup=sdIfnameAlt,sdIfindex,sdUplinkSelf
+syn match sdNetworkDHCPPDUplinkKey contained /^\s*NetLabel\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkDHCPPDUplinkKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNetNFTSetList
+syn region sdNetworkDHCPPDBlock matchgroup=sdHeader start=/^\s*\[DHCPv6PrefixDelegation\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkDHCPPDKey,@sdLine
+syn match sdNetworkDHCPPDKey contained /^\s*SubnetId\s*=\s*/ nextgroup=sdSubnetId
+syn match sdNetworkDHCPPDKey contained /^\s*\%(Announce\|Assign\|ManageTemporaryAddress\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkDHCPPDKey contained /^\s*Token\s*=\s*/ nextgroup=sdIPv6Token
+syn match sdNetworkDHCPPDKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+syn match   sdIfindex            contained /+\=0*[1-9]\d*\S\@!/
+syn match   sdUplinkSelf         contained /:\%(auto\|self\)\S\@!/
+syn match   sdSubnetId           contained /\%(auto\|+\=\%(0[xX]\)\=\x\{1,16}\)\S\@!/
 " static:ADDRESS | eui64 | prefixstable[:ADDRESS][,SECRET]
 " Source: src/network/networkd-address-generation.c — config_parse_address_generation_type()
 syn match   sdIPv6Token          contained /eui64\S\@!/
 syn match   sdIPv6Token          contained /\%(static:\)\=\x*:[0-9A-Fa-f:.]*:[0-9A-Fa-f:.]*\S\@!/ contains=sdIPv6TokenType
 syn match   sdIPv6Token          contained /prefixstable\%(:[0-9A-Fa-f:.]\+\)\=\%(,\%(\x\{32}\|\x\{8}-\x\{4}-\x\{4}-\x\{4}-\x\{12}\)\)\=\S\@!/ contains=sdIPv6TokenType
 syn match   sdIPv6TokenType      contained /prefixstable\|static:/
+
+syn region sdNetworkRABlock matchgroup=sdHeader start=/^\s*\[IPv6AcceptRA\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkRAKey,@sdLine
+syn match sdNetworkRAKey contained /^\s*Token\s*=\s*/ nextgroup=sdIPv6Token
+syn match sdNetworkRAKey contained /^\s*\%(UseDNS\|UseDNR\|UseRedirect\|UseGateway\|UseRoutePrefix\|UseCaptivePortal\|UsePREF64\|UseAutonomousPrefix\|UseOnLinkPrefix\|UseMTU\|UseHopLimit\|UseReachableTime\|UseRetransmissionTime\|QuickAck\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkRAKey contained /^\s*UseDomains\s*=\s*/ nextgroup=sdBool,sdUseDomains
+syn match sdNetworkRAKey contained /^\s*RouteTable\s*=\s*/ nextgroup=sdRouteTable,sdRouteTableErr
+syn match sdNetworkRAKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdRAMetric
+syn match sdNetworkRAKey contained /^\s*DHCPv6Client\s*=\s*/ nextgroup=sdBool,sdRADHCPv6
+syn match sdNetworkRAKey contained /^\s*\%(RouterAllowList\|RouterDenyList\|PrefixAllowList\|PrefixDenyList\|RouteAllowList\|RouteDenyList\)\s*=\s*/ nextgroup=sdIPv6PrefixList
+syn match sdNetworkRAKey contained /^\s*NetLabel\s*=\s*/ nextgroup=sdSafeString
+syn match sdNetworkRAKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNetNFTSetList
+" Legacy (deprecated, accepted for compat)
+syn match sdNetworkRAKey contained /^\s*\%(BlackList\|DenyList\)\s*=\s*/ nextgroup=sdIPv6PrefixList
+syn match sdNetworkRAKey contained /^\s*UseICMP6RateLimit\s*=\s*/ nextgroup=sdString
+" METRIC | HIGH:MEDIUM:LOW
+" Source: src/network/networkd-ndisc.c — config_parse_ndisc_route_metric()
+exe 'syn match sdRAMetric       contained /' .. s:uint .. '\%(:' .. s:uint .. ':' .. s:uint .. '\)\=\S\@!/'
+" Source: src/network/networkd-ndisc.c — ndisc_start_dhcp6_client_table[]
+syn keyword sdRADHCPv6           contained always
 
 " === 10. Highlight definitions ===
 
@@ -319,6 +382,10 @@ hi def link sdNetworkRuleKey         sdKey
 hi def link sdNetworkNextHopKey      sdKey
 hi def link sdNetworkRouteKey        sdKey
 hi def link sdNetworkDHCPv4Key       sdKey
+hi def link sdNetworkDHCPv6Key       sdKey
+hi def link sdNetworkDHCPPDUplinkKey sdKey
+hi def link sdNetworkDHCPPDKey       sdKey
+hi def link sdNetworkRAKey           sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -363,7 +430,15 @@ hi def link sdSocketPriority     sdValue
 hi def link sdForever            sdValue
 hi def link sdSubnetPolicy       sdValue
 hi def link sdPrefixName         sdValue
+hi def link sdWithoutRA          sdValue
+hi def link sdDHCPv6Option       sdValue
+hi def link sdDHCPv6VendorOption sdValue
+hi def link sdIfindex            sdValue
+hi def link sdUplinkSelf         sdValue
+hi def link sdSubnetId           sdValue
 hi def link sdIPv6Token          sdValue
+hi def link sdRAMetric           sdValue
+hi def link sdRADHCPv6           sdValue
 
 " --- Symbol links ---
 hi def link sdIPv6TokenType sdSymbol
