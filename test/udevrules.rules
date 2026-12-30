@@ -1,6 +1,11 @@
 # vim: ft=udevrules
 # comment
 ACTION!="add|change", GOTO="end"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTRS{idVendor}=="1d6b", ATTR{[dmi/id]sys_vendor}==i"foo*", \
+  # comment
+  MODE="0664", GROUP="uucp", TAG+="uaccess", SYMLINK+="foo/$env{ID_SERIAL}-%k", RUN{builtin}+="kmod load foo"
+KERNEL=="sd[a-z]|nvme?", IMPORT{builtin}="blkid", IMPORT{program}="/bin/foo --x %N \"a\"", PROGRAM=="/bin/bar $devnode", RESULT=="?*", OPTIONS+="link_priority=-100"
+ENV{A}=e"foo\x20\"b", TEST{0644}=="/sys$devpath/foo", OPTIONS="log_level=debug"
 LABEL="end"
 # error
 =
@@ -159,9 +164,45 @@ TEST{0}=="%", NAME="b"
 # error
 TEST{0644}="b"
 # error
+PROGRAM{a}=="b"
+# error
+PROGRAM-="b"
+# error
+PROGRAM=="%", NAME="b"
+# error
+PROGRAM==i"b"
+# error
+IMPORT="b"
+# error
+IMPORT{a}="b"
+# error
+IMPORT{a}-="b"
+# error
+IMPORT{file}=="%", NAME="b"
+# error
+IMPORT{file}==i"a", NAME="b"
+# error
+IMPORT{builtin}!="foo"
+# error
+IMPORT{db}=="a?b"
+# error
+IMPORT{cmdline}=="a?b"
+# error
 RESULT{a}=="b"
 # error
 RESULT:="b"
+# error
+OPTIONS{a}="b"
+# error
+OPTIONS-="b"
+# error
+OPTIONS!="b"
+# error
+OPTIONS+="link_priority=a"
+# error
+OPTIONS:="log_level=a"
+# error
+OPTIONS="a", NAME="b"
 # error
 OWNER{a}="b"
 # error
@@ -203,6 +244,14 @@ SECLABEL{a}-="b"
 # error
 SECLABEL{a}:="b"
 # error
+RUN=="b"
+# error
+RUN-="b"
+# error
+RUN="%"
+# error
+RUN{builtin}+="foo"
+# error
 GOTO{a}="b"
 # error
 GOTO=="b"
@@ -213,8 +262,15 @@ LABEL=="b"
 # error
 a="b"
 # these can only be continued after the operator
+KERNEL== \
+	# comment
+	"sd*", RUN+="/bin/foo \
+	# comment
+	--bar"
 # error
 KERNEL=="sd*" # comment
+# error
+RUN+="/bin/foo
 # error
 KERNEL==ee"foo"
 KERNEL==ei"foo"
