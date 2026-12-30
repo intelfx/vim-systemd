@@ -245,6 +245,8 @@ exe 'syn match sdCPUSet     contained /' .. s:cpus .. '\%([,[:space:]]\+' .. s:c
 
 " --- Hashes and identifiers ---
 syn match   sdBase64        contained /[A-Za-z0-9+/_-]\+=\{,2}\S\@!/
+" Source: src/libsystemd/sd-id128/id128-util.c — id128_from_string_nonzero()
+syn match   sdUUID          contained /\%(\x\{32}\|\x\{8}-\x\{4}-\x\{4}-\x\{4}-\x\{12}\)\S\@!/
 
 " --- Documentation URIs ---
 " Source: src/basic/web-util.c — documentation_url_is_valid()
@@ -528,6 +530,7 @@ hi def link sdRlimitTime      sdValue
 hi def link sdRlimitNice      sdValue
 hi def link sdCPUSet          sdValue
 hi def link sdBase64          sdValue
+hi def link sdUUID            sdValue
 hi def link sdDocUri          sdValue
 hi def link sdSignalName      sdValue
 hi def link sdCapName         sdValue
