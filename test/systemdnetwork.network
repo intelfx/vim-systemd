@@ -1,0 +1,5 @@
+[Match]
+Name=en* !enp0s1
+MACAddress=00:11:22:33:44:55
+# error
+MACAddress=00:11:22
