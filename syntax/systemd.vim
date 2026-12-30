@@ -469,9 +469,13 @@ syn match   sdStdin         contained /\%(fd\|file\):\S\+/
 syn match   sdStdout        contained /\%(syslog\|kmsg\|journal\)\%(+console\)\=/
 syn match   sdStdout        contained /\%(fd\|file\|append\|truncate\):\S\+/
 syn keyword sdStdout        contained inherit null tty socket
-syn keyword sdSyslogFacil   contained kern user mail daemon auth syslog lpr news uucp cron authpriv ftp
-syn match   sdSyslogFacil   contained /\<local[0-7]\>/
+
+" see syslog(3)
+" Source: src/basic/syslog-util.c — log_facility_unshifted_table[], log_level_table[]
+syn keyword sdSyslogFacil  contained kern user mail daemon auth syslog lpr news uucp cron authpriv ftp local0 local1 local2 local3 local4 local5 local6 local7
+syn match   sdSyslogFacil  contained /+\=0*\%(12[0-7]\|1[01]\d\|\d\{1,2}\)\S\@!/
 syn keyword sdSyslogLevel   contained emerg alert crit err warning notice info debug
+syn match   sdSyslogLevel  contained /+\=0*[0-7]\S\@!/
 syn keyword sdIOSchedClass  contained 0 1 2 3 none realtime best-effort idle
 syn keyword sdIOSchedPrio   contained 0 1 2 3 4 5 6 7
 syn keyword sdCPUSchedPol   contained other batch idle fifo rr
