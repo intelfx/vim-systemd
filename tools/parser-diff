@@ -494,6 +494,36 @@ SKIP = (
     'config_parse_warn_compat',
 )
 
+# Known differences: (directive or parser, values, reason)
+KNOWN_STRICT = [
+    (r'.*', r'.*(0b[01]+|0[xX][0-9a-fA-F]+).*', 'hexadecimal and binary numbers are only accepted for values without an upper bound'),
+    (r'.*', r'%i', 'expands to an empty string in the test'),
+    (r'.*', r'.*/\.\./.*', 'paths which are not normalized are always highlighted'),
+    (r'config_parse_user_group(_strv)?_compat', r'.*[ %].*', 'whitespace is only allowed for compatibility'),
+    (r'config_parse_(capability_set|exec_secure_bits|bpf_delegate_\w+|image_policy|disable_controllers|(restrict_)?address_families|'
+     r'restrict_filesystems|syscall_filter)', r'.*', 'unknown names are ignored silently'),
+    (r'config_parse_io_\w+', r'[^/].*', 'relative paths are accepted'),
+    (r'config_parse_(pass|unset)_environ|config_parse_tags|config_parse_luo_sessions|config_parse_udev_property_name|config_parse_bind_user', r'.*\\.*',
+     'escape sequences are not useful here'),
+    (r'config_parse_(extension_images|mount_images|exec_directories|import_credential|managed_oom_rules|root_image_options)',
+     r""".*(::|:.*:.*:|"|'|:.*%).*""", 'degenerate values'),
+    (r'Socket.SELinuxContextFromNet', r'.*', 'compiled out'),
+    (r'Socket.TCPCongestion', r'.*', 'not validated by the parser'),
+    (r'config_parse_exec_(input|output)', r'file|append|truncate', 'accepted, but useless without a path'),
+    (r'config_parse_exec_root_hash_sig', r'base64:', 'degenerate values'),
+    (r'config_parse_in_addr_prefixes', r'localhost\..*', 'unusual names for localhost'),
+    (r'.*', r'010', 'octal numbers'),
+    (r'Scope\..*', r'.*', 'scope units cannot be loaded from files'),
+]
+KNOWN_LAX = [
+    (r'.*', r'.*%[int].*', 'the value depends on the specifier'),
+    (r'.*', r'3-1|90-80', 'the order of a range is not validated'),
+    (r'.*', r'/dev/sda.*', 'the file name is valid, but not useful'),
+    (r'config_parse_exec_input_data|config_parse_set_credential', r'.*', 'the length of Base64 data is not validated'),
+    (r'config_parse_(luo_sessions|syscall_filter|syscall_log)', r'.*', 'rejected for reasons unrelated to the syntax'),
+    (r'config_parse_ip_filter_bpf_progs', r'.*', 'not supported by the host'),
+]
+
 # Formats which do not limit the number of items in a list
 NO_RESET = ('unit',)
 
@@ -502,6 +532,10 @@ SUFFIX = {
     'Socket': '.socket', 'Mount': '.mount', 'Swap': '.swap', 'Automount': '.automount', 'Timer': '.timer',
     'Path': '.path', 'Slice': '.slice', 'Scope': '.scope',
 }
+
+
+def known(table, names, value):
+    return any(re.fullmatch(k, name) and re.fullmatch(v, value) for k, v, _ in table for name in names)
 
 
 def main():
@@ -567,9 +601,11 @@ def main():
                     line = 2 * n + 2 if name in NO_RESET else 3 * n + 3
                     msg = verdicts[p].get(line)
                     bad = msg is not None and not BENIGN.search(msg)
-                    if bad and line not in vim[p]:
+                    label = f'{section}.{key}'
+                    names = f'{name}: {label}', label, func
+                    if bad and line not in vim[p] and not known(KNOWN_LAX, names, v):
                         lax.append((v, msg))
-                    elif not bad and line in vim[p]:
+                    elif not bad and line in vim[p] and not known(KNOWN_STRICT, names, v):
                         strict.append((v, msg))
                 total['tested'] += len(values)
                 total['strict'] += len(strict)
