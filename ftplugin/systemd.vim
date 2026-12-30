@@ -3,8 +3,6 @@
 " Previous Maintainer:  Will Woods <wwoods@redhat.com>
 " Latest Revision:      Sep 25, 2019
 
-" These are, as it turns out, exactly the same settings as ftplugin/conf.vim
-
 if exists("b:did_ftplugin")
   finish
 endif
@@ -15,7 +13,7 @@ set cpo&vim
 
 let b:undo_ftplugin = "setl com< cms< fo< isk<"
 
-setlocal comments=:# commentstring=#\ %s formatoptions-=t formatoptions+=croql
+setlocal comments=:#,:; commentstring=#\ %s formatoptions-=t formatoptions+=croql
 setlocal iskeyword+=-
 
 let &cpo = s:cpo_save
