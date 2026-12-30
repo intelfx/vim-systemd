@@ -210,6 +210,34 @@ syn match   sdBase64        contained /[A-Za-z0-9+/_-]\+=\{,2}\S\@!/
 syn match   sdDocUri        contained /\%(https\=:\/\/\|file:\/\|info:\|man:\)[^[:space:]\\]\+/
 syn region  sdDocUriList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdDocUri,@sdList
 
+" Source: src/basic/in-addr-util.c
+let s:octet = '\%(25[0-5]\|2[0-4]\d\|1\d\d\|[1-9]\=\d\)'
+let s:ipv4 = s:octet .. '\%(\.' .. s:octet .. '\)\{3}'
+let s:h = '\x\{1,4}'
+let s:ipv6 = '\%(' .. join([
+	\ '\%(' .. s:h .. ':\)\{7}' .. s:h,
+	\ '\%(' .. s:h .. ':\)\{6}' .. s:ipv4,
+	\ '\%(' .. s:h .. ':\)\{1,5}\%(:' .. s:h .. '\)\{,4}:' .. s:ipv4,
+	\ '::\%(' .. s:h .. ':\)\{,5}' .. s:ipv4,
+	\ '\%(' .. s:h .. ':\)\{1,6}:' .. s:h,
+	\ '\%(' .. s:h .. ':\)\{1,5}\%(:' .. s:h .. '\)\{1,2}',
+	\ '\%(' .. s:h .. ':\)\{1,4}\%(:' .. s:h .. '\)\{1,3}',
+	\ '\%(' .. s:h .. ':\)\{1,3}\%(:' .. s:h .. '\)\{1,4}',
+	\ '\%(' .. s:h .. ':\)\{1,2}\%(:' .. s:h .. '\)\{1,5}',
+	\ s:h .. ':\%(:' .. s:h .. '\)\{1,6}',
+	\ ':\%(:' .. s:h .. '\)\{1,7}',
+	\ '\%(' .. s:h .. ':\)\{1,7}:',
+	\ '::',
+	\ ], '\|') .. '\)'
+let s:len4 = '\%(3[0-2]\|[12]\=\d\)'
+let s:len6 = '\%(12[0-8]\|1[01]\d\|[1-9]\=\d\)'
+exe 'syn match sdIPv4Address contained /' .. s:ipv4 .. s:end .. '/'
+exe 'syn match sdIPv6Address contained /' .. s:ipv6 .. s:end .. '/'
+exe 'syn match sdIPv4Prefix  contained /' .. s:ipv4 .. '\/' .. s:len4 .. s:end .. '/'
+exe 'syn match sdIPv6Prefix  contained /' .. s:ipv6 .. '\/' .. s:len6 .. s:end .. '/'
+syn cluster sdIPAddress      contains=sdIPv4Address,sdIPv6Address
+syn cluster sdIPPrefix       contains=sdIPv4Prefix,sdIPv6Prefix
+
 " === 3. Common flag types ===
 
 syn match sdConditionFlag  contained /[!|]/
@@ -694,7 +722,7 @@ syn match sdResCtlKey contained /^\s*DisableControllers\s*=\s*/ nextgroup=sdCont
 " --- Accounting (bool) ---
 syn match sdResCtlKey contained /^\s*\%(MemoryAccounting\|IOAccounting\|TasksAccounting\|IPAccounting\|CoredumpReceive\)\s*=\s*/ nextgroup=sdBool
 " --- IP filtering ---
-syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*\%(IPAddressAllow\|IPAddressDeny\)\s*=\s*/ nextgroup=sdIPFilterList
 syn match sdResCtlKey contained /^\s*\%(IPIngressFilterPath\|IPEgressFilterPath\)\s*=\s*/ nextgroup=sdFilepathFmt
 " --- Managed OOM ---
 syn match sdResCtlKey contained /^\s*\%(ManagedOOMSwap\|ManagedOOMMemoryPressure\)\s*=\s*/ nextgroup=sdManagedOOMMode
@@ -726,6 +754,9 @@ syn keyword sdDevPolicy     contained strict closed auto
 " Source: src/shared/cgroup-setup.c — cg_weight_parse(), cg_cpu_weight_parse()
 syn match   sdWeight        contained /+\=0*\%(10000\|[1-9]\d\{,3}\)\S\@!/
 syn keyword sdCPUWeight     contained idle
+" Source: src/shared/in-addr-prefix-util.c — config_parse_in_addr_prefixes()
+syn keyword sdIPFilterName  contained any localhost link-local multicast
+syn region  sdIPFilterList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIPFilterName,@sdIPAddress,@sdIPPrefix,@sdList
 
 " --- Resource control enum types ---
 " Source: src/basic/cgroup-util.h — ManagedOOMMode
@@ -1078,6 +1109,7 @@ hi def link sdManagedOOMMode    sdValue
 hi def link sdManagedOOMPref    sdValue
 hi def link sdPressureWatch     sdValue
 hi def link sdControllerName    sdValue
+hi def link sdIPFilterName      sdValue
 hi def link sdCgroupVer         sdValue
 hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue
@@ -1092,6 +1124,10 @@ hi def link sdOOMScoreAdj     sdValue
 hi def link sdImagePolicyAll  sdValue
 hi def link sdImagePolicyPart Identifier
 hi def link sdImagePolicyFlag sdValue
+hi def link sdIPv4Address     sdValue
+hi def link sdIPv6Address     sdValue
+hi def link sdIPv4Prefix      sdValue
+hi def link sdIPv6Prefix      sdValue
 hi def link sdRefreshOnReload   sdValue
 hi def link sdSocketProtocol    sdValue
 hi def link sdSocketTimestamping sdValue
