@@ -286,7 +286,8 @@ syn match sdExecKey contained /^\s*WorkingDirectory\s*=\s*-\=/ contains=sdDashFl
 syn match sdExecKey contained /^\s*\%(RootDirectory\|RootImage\|RootVerity\|RootMStack\|TTYPath\)\s*=\s*/ nextgroup=sdFilepath
 syn match sdExecKey contained /^\s*\%(UserNamespace\|NetworkNamespace\|IPCNamespace\)Path\s*=\s*/ nextgroup=sdFilepath
 " --- Directories ---
-syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\|Configuration\)Directory\s*=\s*/ nextgroup=sdFilename
+syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\)Directory\s*=\s*/ nextgroup=sdExecDirList
+syn match sdExecKey contained /^\s*ConfigurationDirectory\s*=\s*/ nextgroup=sdExecConfDirList
 syn match sdExecKey contained /^\s*\%(Runtime\|State\|Cache\|Logs\|Configuration\)DirectoryMode\s*=\s*/ nextgroup=sdOctal
 syn match sdExecKey contained /^\s*RuntimeDirectoryPreserve\s*=\s*/ nextgroup=sdPreserveMode,sdBool
 syn match sdExecKey contained /^\s*\%(State\|Cache\|Logs\)DirectoryAccounting\s*=\s*/ nextgroup=sdBool
@@ -397,6 +398,16 @@ syn region   sdExecArgs      contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 syn region   sdEnvDefs       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=@sdFormat,sdEnvDef,@sdCont
 syn match   sdEnvDef        contained /\i\+=/he=e-1
 " --- Environment ---
+
+" SOURCE[:SYMLINK[:FLAGS]]
+let s:dir = '\%([^[:space:]:/"' .. "'" .. '\\]\|\\\S\)\%([^[:space:]:"' .. "'" .. '\\]\|\\\S\)*'
+exe 'syn match sdExecDir     contained /' .. s:dir .. '\%(:\%(' .. s:dir .. '\)\=\%(:\%(ro\)\=\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag'
+exe 'syn match sdExecConfDir contained /' .. s:dir .. '\%(::\%(ro\)\=\)\=' .. s:end .. '/ contains=@sdFormat,sdExecDirFlag'
+syn match   sdExecDir       contained /"[^":/][^":]*"\S\@!/ contains=@sdFormat
+syn match   sdExecDir       contained /'[^':/][^':]*'\S\@!/ contains=@sdFormat
+syn match   sdExecDirFlag   contained /:[^:]*:\zsro\S\@!/
+syn region  sdExecDirList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecDir,@sdList
+syn region  sdExecConfDirList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExecConfDir,@sdList
 
 " absolute paths with optional '-' and '+' prefixes
 let s:abspath = '\%("[-+]*' .. s:abs .. '\%([^"\\]\|\\.\)*"\|' .. "'[-+]*" .. s:abs .. "\\%([^'\\\\]\\|\\\\.\\)*'\\|" .. '-\=+\=' .. s:abs .. '\%([^[:space:]"' .. "'" .. '\\]\|\\\S\)*\)'
@@ -780,6 +791,7 @@ hi def link sdSwapKey           sdKey
 hi def link sdPathKey           sdKey
 hi def link sdSliceKey          sdKey
 hi def link sdScopeKey          sdKey
+hi def link sdExecDirFlag       sdValue
 
 " --- Value links ---
 hi def link sdInt               sdValue

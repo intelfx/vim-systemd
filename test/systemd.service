@@ -56,6 +56,7 @@ LimitNOFILE=1K
 LimitCPU=1h
 LimitNICE=+5
 SystemCallErrorNumber=EPERM
+StateDirectory=foo foo/bar:baz:ro
 CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
 DeviceAllow=char-tty rw
 StandardInput=fd:foo
