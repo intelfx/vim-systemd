@@ -929,11 +929,12 @@ syn match sdServiceKey contained /^\s*PIDFile\s*=\s*/ nextgroup=sdPIDFile
 syn match sdServiceKey contained /^\s*BusName\s*=\s*/ nextgroup=sdBusName,sdSpecifiers
 syn match sdServiceKey contained /^\s*NotifyAccess\s*=\s*/ nextgroup=sdNotifyType
 syn match sdServiceKey contained /^\s*Sockets\s*=\s*/ nextgroup=sdSocketUnitList
-syn match sdServiceKey contained /^\s*\%(RestartSec\|WatchdogSec\|RuntimeMaxSec\|RuntimeRandomizedExtraSec\|RestartMaxDelaySec\)\s*=\s*/ nextgroup=sdDuration
+syn match sdServiceKey contained /^\s*\%(RestartSec\|RestartMaxDelaySec\|RestartRandomizedDelaySec\|WatchdogSec\|RuntimeMaxSec\|RuntimeRandomizedExtraSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdServiceKey contained /^\s*Timeout\%(Sec\|StartSec\|StopSec\|AbortSec\)\s*=\s*/ nextgroup=sdDuration
 syn match sdServiceKey contained /^\s*\%(TimeoutStartFailureMode\|TimeoutStopFailureMode\)\s*=\s*/ nextgroup=sdTimeoutMode
 syn match sdServiceKey contained /^\s*\%(RestartSteps\|FileDescriptorStoreMax\|StartLimitBurst\)\s*=\s*/ nextgroup=sdUInt
 syn match sdServiceKey contained /^\s*FileDescriptorStorePreserve\s*=\s*/ nextgroup=sdPreserveMode,sdBool
+syn match sdServiceKey contained /^\s*LUOSession\s*=\s*/ nextgroup=sdLUOSessionList
 syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\|Success\)ExitStatus\s*=\s*/ nextgroup=sdExitStatusList
 syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
 syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdOpenFile
@@ -975,6 +976,8 @@ syn region  sdPIDFile       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=
 " Source: src/shared/open-file.c — open_file_parse()
 syn match   sdOpenFile      contained /\/[^:]*\%(:[^:]*\%(:\%(\%(read-only\|append\|truncate\|graceful\)\%(,\|\S\@!\)\)*\)\=\)\=$/ contains=sdColon,sdOpenFileFlag
 syn match   sdOpenFileFlag  contained /[:,]\@1<=\%(read-only\|append\|truncate\|graceful\)[^,]\@!/
+syn match   sdLUOSession    contained /[!#$%&(),-9;->@A-Z\]^_`a-z{|}~+]\+\S\@!/
+syn region  sdLUOSessionList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdLUOSession,@sdList
 
 " --- [Socket] ---
 syn region sdSocketBlock matchgroup=sdHeader start=/^\s*\[Socket\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSocketKey,sdExecKey,sdKillKey,sdResCtlKey,@sdLine
@@ -1000,6 +1003,7 @@ syn match sdSocketKey contained /^\s*\%(SocketUser\|SocketGroup\)\s*=\s*/ nextgr
 syn match sdSocketKey contained /^\s*Symlinks\s*=\s*/ nextgroup=sdFileList
 syn match sdSocketKey contained /^\s*FileDescriptorName\s*=\s*/ nextgroup=sdFDName
 syn match sdSocketKey contained /^\s*\%(SmackLabel\|SmackLabelIPIn\|SmackLabelIPOut\)\s*=\s*/ nextgroup=sdFormatted
+syn match sdSocketKey contained /^\s*XAttr\%(EntryPoint\|Listen\|Accept\)\s*=\s*/ nextgroup=sdXAttrName,sdSpecifiers
 
 " --- [Socket] value types ---
 " Source: src/basic/socket-util.c — netlink_family_table[]
@@ -1010,6 +1014,7 @@ exe 'syn match sdServiceUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+@\@1<!\.se
 syn match   sdServiceUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 " Source: src/basic/fd-util.c — fdname_is_valid()
 syn match   sdFDName         contained /[ -9;-~]\+$/ contains=@sdFormat
+syn match   sdXAttrName      contained /user\.[^=]\+=/he=e-1 contains=@sdFormat nextgroup=sdFormatted
 
 syn keyword sdBindIPv6   contained default both ipv6-only
 syn keyword sdIPTOS      contained low-delay throughput reliability low-cost
@@ -1069,7 +1074,7 @@ syn match sdPathKey contained /^\s*TriggerLimitBurst\s*=\s*/ nextgroup=sdUInt
 
 " --- [Slice] ---
 syn region sdSliceBlock matchgroup=sdHeader start=/^\s*\[Slice\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdSliceKey,sdResCtlKey,@sdLine
-syn match sdSliceKey contained /^\s*\%(ConcurrencySoftMax\|ConcurrencyHardMax\)\s*=\s*/ nextgroup=sdUInt,sdInfinity
+syn match sdSliceKey contained /^\s*\%(ConcurrencySoftMax\|ConcurrencyHardMax\|ActivatingConcurrencyMax\)\s*=\s*/ nextgroup=sdUInt,sdInfinity
 
 " --- [Scope] ---
 syn region sdScopeBlock matchgroup=sdHeader start=/^\s*\[Scope\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdScopeKey,sdResCtlKey,sdKillKey,@sdLine
@@ -1089,6 +1094,7 @@ hi def link sdSliceName         sdUnitName
 hi def link sdServiceUnit       sdUnitName
 hi def link sdSocketUnit        sdUnitName
 hi def link sdLogField          sdEnvDef
+hi def link sdXAttrName         sdEnvDef
 hi def link sdImagePartition    Identifier
 hi def link sdColonPathErr      Error
 hi def link sdOOMDurationErr    Error

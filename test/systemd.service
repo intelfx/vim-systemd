@@ -43,6 +43,8 @@ RemainAfterExit=maybe
 ExecStart=/bin/foo --bar
 # error
 ExecStopPre=/bin/foo
+RestartRandomizedDelaySec=5s
+LUOSession=foo
 UMask=22
 # error
 UMask=0999
@@ -138,6 +140,7 @@ MessageQueueMessageSize=8K
 SocketProtocol=mptcp-auto
 Timestamping=nsec
 BindIPv6Only=yes
+XAttrEntryPoint=user.foo=bar
 # error
 XAttrEntryPoint=foo
 ExecStartPre=/bin/foo
@@ -153,6 +156,7 @@ ExecStart=/bin/foo
 
 [Slice]
 ConcurrencyHardMax=infinity
+ActivatingConcurrencyMax=5
 
 [Timer]
 OnCalendar=Mon..Fri *-*-* 10:00 Europe/Berlin
