@@ -211,17 +211,16 @@ syn match   sdColon         contained /:/
 " === 4. Voluminous keyword lists ===
 
 " see signal(7)
-"   - generated with `command kill -L`
-"   - e.g. `command kill -L | awk '{ print "SIG" $2 }' | tr '\n' ' '`
-syn keyword sdSignalName contained SIGHUP SIGINT SIGQUIT SIGILL SIGTRAP SIGABRT SIGIOT SIGBUS SIGFPE SIGKILL SIGUSR1 SIGSEGV SIGUSR2 SIGPIPE SIGALRM SIGTERM SIGSTKFLT SIGCHLD SIGCLD SIGCONT SIGSTOP SIGTSTP SIGTTIN SIGTTOU SIGURG SIGXCPU SIGXFSZ SIGVTALRM SIGPROF SIGWINCH SIGIO SIGPOLL SIGPWR SIGSYS SIGRTMIN SIGRTMAX
-syn match sdSignal     /SIG\w\+/ contained contains=sdSignalName,sdErr
-syn region sdSignalList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSignalName,sdByteVal,@sdList
+" Source: src/basic/signal-util.c — signal_from_string()
+"   SIGRTMIN and SIGRTMAX can be followed by an offset
+syn keyword sdSignalName contained HUP INT QUIT ILL TRAP ABRT BUS FPE KILL USR1 SEGV USR2 PIPE ALRM TERM STKFLT CHLD CONT STOP TSTP TTIN TTOU URG XCPU XFSZ VTALRM PROF WINCH IO PWR SYS
+syn keyword sdSignalName contained SIGHUP SIGINT SIGQUIT SIGILL SIGTRAP SIGABRT SIGBUS SIGFPE SIGKILL SIGUSR1 SIGSEGV SIGUSR2 SIGPIPE SIGALRM SIGTERM SIGSTKFLT SIGCHLD SIGCONT SIGSTOP SIGTSTP SIGTTIN SIGTTOU SIGURG SIGXCPU SIGXFSZ SIGVTALRM SIGPROF SIGWINCH SIGIO SIGPWR SIGSYS
+syn match   sdSignalName contained /\%(SIG\)\=RT\%(MIN\%(+\d\+\)\=\|MAX\%(-\d\+\)\=\)\S\@!/
+syn match   sdSignalName contained /+\=0*\%([1-9]\|[1-5]\d\|6[0-4]\)\S\@!/
 
 " see systemd.exec(5), "PROCESS EXIT CODES"
 "   - generated with `systemd-analyze exit-status`
 syn keyword sdExitStatusName contained SUCCESS FAILURE INVALIDARGUMENT NOTIMPLEMENTED NOPERMISSION NOTINSTALLED NOTCONFIGURED NOTRUNNING USAGE DATAERR NOINPUT NOUSER NOHOST UNAVAILABLE SOFTWARE OSERR OSFILE CANTCREAT IOERR TEMPFAIL PROTOCOL NOPERM CONFIG CHDIR NICE FDS EXEC MEMORY LIMITS OOM_ADJUST SIGNAL_MASK STDIN STDOUT CHROOT IOPRIO TIMERSLACK SECUREBITS SETSCHEDULER CPUAFFINITY GROUP USER CAPABILITIES CGROUP SETSID CONFIRM STDERR PAM NETWORK NAMESPACE NO_NEW_PRIVILEGES SECCOMP SELINUX_CONTEXT PERSONALITY APPARMOR ADDRESS_FAMILIES RUNTIME_DIRECTORY CHOWN SMACK_PROCESS_LABEL KEYRING STATE_DIRECTORY CACHE_DIRECTORY LOGS_DIRECTORY CONFIGURATION_DIRECTORY NUMA_POLICY CREDENTIALS BPF KSM MEMORY_THP EXCEPTION
-syn match sdExitStatusNum  /\d\+/ contained contains=sdByteVal
-syn match sdExitStatus     /\S\+/ contained contains=sdExitStatusName,sdExitStatusNum
 syn region sdExitStatusList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdExitStatusName,sdSignalName,sdByteVal,@sdList
 
 " see capabilities(7), cap_text_formats(7)
@@ -525,7 +524,8 @@ syn keyword sdNamespace       contained cgroup ipc net mnt pid user uts time
 " (for [Service|Socket|Mount|Swap|Scope])
 " see systemd.kill(5)
 
-syn match sdKillKey  contained /^\s*\%(KillSignal\|RestartKillSignal\|FinalKillSignal\|WatchdogSignal\)\s*=\s*/ nextgroup=sdSignal
+syn match sdKillKey  contained /^\s*\%(KillSignal\|RestartKillSignal\|FinalKillSignal\|WatchdogSignal\)\s*=\s*/ nextgroup=sdSignalName
+
 syn match sdKillKey  contained /^\s*KillMode\s*=\s*/ nextgroup=sdKillMode
 syn match sdKillKey  contained /^\s*\%(SendSIGKILL\|SendSIGHUP\)\s*=\s*/ nextgroup=sdBool
 
@@ -682,11 +682,10 @@ syn match sdServiceKey contained /^\s*Timeout\%(Sec\|StartSec\|StopSec\|AbortSec
 syn match sdServiceKey contained /^\s*\%(TimeoutStartFailureMode\|TimeoutStopFailureMode\)\s*=\s*/ nextgroup=sdTimeoutMode
 syn match sdServiceKey contained /^\s*\%(RestartSteps\|FileDescriptorStoreMax\|StartLimitBurst\)\s*=\s*/ nextgroup=sdUInt
 syn match sdServiceKey contained /^\s*FileDescriptorStorePreserve\s*=\s*/ nextgroup=sdPreserveMode,sdBool
-syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\)ExitStatus\s*=\s*/ nextgroup=sdSignalList
-syn match sdServiceKey contained /^\s*SuccessExitStatus\s*=\s*/ nextgroup=sdExitStatusList
+syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\|Success\)ExitStatus\s*=\s*/ nextgroup=sdExitStatusList
 syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
 syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdString
-syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignal
+syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignalName
 syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReload,sdBool
 syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepathFmt
 " Legacy compat keys (these moved to [Unit] but are still accepted in [Service])

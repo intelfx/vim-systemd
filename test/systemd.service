@@ -47,6 +47,11 @@ RestartSec=100µs
 TimerSlackNSec=50ns
 # error
 RestartSec=5 parsecs
+KillSignal=TERM
+KillSignal=15
+KillSignal=SIGRTMIN+3
+# error
+KillSignal=SIGIOT
 KillMode=control-group
 User=foo
 User=%i-foo
