@@ -735,11 +735,11 @@ syn match sdResCtlKey contained /^\s*ManagedOOMPreference\s*=\s*/ nextgroup=sdMa
 syn match sdResCtlKey contained /^\s*MemoryPressureWatch\s*=\s*/ nextgroup=sdPressureWatch,sdBool
 syn match sdResCtlKey contained /^\s*MemoryPressureThresholdSec\s*=\s*/ nextgroup=sdDuration
 " --- BPF / network ---
-syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/ nextgroup=sdFormatted
-syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*BPFProgram\s*=\s*/ nextgroup=sdBPFAttachType
+syn match sdResCtlKey contained /^\s*\%(SocketBindAllow\|SocketBindDeny\)\s*=\s*/ nextgroup=sdSocketBind
 syn match sdResCtlKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
 syn match sdResCtlKey contained /^\s*BindNetworkInterface\s*=\s*/ nextgroup=sdFormatted
-syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdString
+syn match sdResCtlKey contained /^\s*NFTSet\s*=\s*/ nextgroup=sdNFTSetList
 " --- Legacy (deprecated, accepted for compat) ---
 syn match sdResCtlKey contained /^\s*\%(CPUAccounting\|BlockIOAccounting\|CPUShares\|StartupCPUShares\|BlockIOWeight\|StartupBlockIOWeight\|BlockIODeviceWeight\|BlockIOReadBandwidth\|BlockIOWriteBandwidth\|MemoryLimit\|NetClass\|DefaultMemoryMin\|DefaultMemoryLow\|DefaultStartupMemoryLow\)\s*=\s*/ nextgroup=sdUInt
 
@@ -757,6 +757,16 @@ syn keyword sdCPUWeight     contained idle
 " Source: src/shared/in-addr-prefix-util.c — config_parse_in_addr_prefixes()
 syn keyword sdIPFilterName  contained any localhost link-local multicast
 syn region  sdIPFilterList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIPFilterName,@sdIPAddress,@sdIPPrefix,@sdList
+" Source: src/shared/bpf-program.c — bpf_cgroup_attach_type_table[]
+syn match   sdBPFAttachType contained /\%(ingress\|egress\|sock_create\|sock_ops\|device\|bind[46]\|connect[46]\|post_bind[46]\|sendmsg[46]\|recvmsg[46]\|sysctl\|[gs]etsockopt\):/ contains=sdColon nextgroup=sdFilepathFmt
+let s:port = '+\=0*\%(6553[0-5]\|655[0-2]\d\|65[0-4]\d\d\|6[0-4]\d\{3}\|[1-5]\d\{4}\|[1-9]\d\{,3}\)'
+" [ipv4:|ipv6:][tcp:|udp:](PORT[-PORT]|any)
+" Source: src/shared/parse-helpers.c — parse_socket_bind_item()
+exe 'syn match sdSocketBind contained /\%(ipv[46]\S\@!\|\%(ipv[46]:\)\=\%(tcp\|udp\)\S\@!\|\%(ipv[46]:\)\=\%(\%(tcp\|udp\):\)\=\%(' .. s:port .. '\%(-' .. s:port .. '\)\=\|0\%(-' .. s:port .. '\)\=\|any\)\S\@!\)/ contains=sdColon'
+" SOURCE:FAMILY:TABLE:SET
+" Source: src/shared/firewall-util.c — config_parse_nft_set()
+syn match   sdNFTSet        contained /\%(cgroup\|user\|group\):\%(arp\|bridge\|inet\|ip\|ip6\|netdev\):\a[A-Za-z0-9/\\_.]*:\a[A-Za-z0-9/\\_.]*\S\@!/ contains=sdColon
+syn region  sdNFTSetList    contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNFTSet,@sdList
 
 " --- Resource control enum types ---
 " Source: src/basic/cgroup-util.h — ManagedOOMMode
@@ -1110,6 +1120,9 @@ hi def link sdManagedOOMPref    sdValue
 hi def link sdPressureWatch     sdValue
 hi def link sdControllerName    sdValue
 hi def link sdIPFilterName      sdValue
+hi def link sdBPFAttachType     sdValue
+hi def link sdSocketBind        sdValue
+hi def link sdNFTSet            sdValue
 hi def link sdCgroupVer         sdValue
 hi def link sdCPUWeight         sdValue
 hi def link sdUtmpMode          sdValue

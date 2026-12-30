@@ -98,6 +98,8 @@ IPAddressAllow=10.0.0.0/8 localhost ::1
 IPAddressAllow=10.0.0.0/33
 AllowedCPUs=0-3,5
 SocketBindAllow=ipv4:tcp:1000-2000
+# error
+SocketBindAllow=ipv5:tcp:1000
 NFTSet=cgroup:inet:filter:foo
 RootImagePolicy=root=verity:usr=absent
 RestrictNetworkInterfaces=~eth0
