@@ -33,6 +33,20 @@ syn match sdNetMatchKey contained /^\s*\%(MACAddress\|PermanentMACAddress\)\s*=\
 syn match sdNetMatchKey contained /^\s*\%(Driver\|Kind\|Path\|Type\)\s*=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdWordList
 syn match sdNetMatchKey contained /^\s*Property\s*=\s*!\=\s*/ contains=sdConditionFlag nextgroup=sdEnvDefs
 
+" === 2. [SR-IOV] ===
+" (for .network and .link files)
+" Source: src/shared/netif-sriov.c
+
+syn region sdNetSRIOVBlock matchgroup=sdHeader start=/^\s*\[SR-IOV\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetSRIOVKey,@sdLine
+syn match sdNetSRIOVKey contained /^\s*MACAddress\s*=\s*/ nextgroup=sdEtherAddr
+syn match sdNetSRIOVKey contained /^\s*\%(VirtualFunction\|QualityOfService\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetSRIOVKey contained /^\s*VLANId\s*=\s*/ nextgroup=sdVLANId
+syn match sdNetSRIOVKey contained /^\s*VLANProtocol\s*=\s*/ nextgroup=sdSRIOVProtocol
+syn match sdNetSRIOVKey contained /^\s*\%(MACSpoofCheck\|QueryReceiveSideScaling\|Trust\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetSRIOVKey contained /^\s*LinkState\s*=\s*/ nextgroup=sdBool,sdSRIOVLinkState
+syn match   sdSRIOVProtocol  contained /802\.1\%(Q\|ad\)\S\@!/
+syn keyword sdSRIOVLinkState contained auto
+
 " === 3. Value types ===
 
 " Source: src/basic/ether-addr-util.c — parse_hw_addr_full()
@@ -46,6 +60,10 @@ syn region  sdHwAddrList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 "   IEC size
 syn cluster sdMTU            contains=sdDatasize
 
+" Source: src/shared/vlan-util.c — parse_vlanid(), parse_vid_range()
+let s:vlan = '+\=\%(0[xX]0*\x\{1,3}\|0*\%(409[0-4]\|40[0-8]\d\|[1-3]\d\{3}\|\d\{1,3}\)\)'
+exe 'syn match sdVLANId      contained /' .. s:vlan .. '\S\@!/'
+
 " lists of interface names
 syn region  sdIfnameList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfname,@sdList
 syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdIfnameAlt,@sdList
@@ -54,8 +72,12 @@ syn region  sdIfnameAltList  contained start=/\ze\S/ skip=/\\$/ end=/$/ contains
 
 hi def link sdNetConditionKey sdKey
 hi def link sdNetMatchKey     sdKey
+hi def link sdNetSRIOVKey     sdKey
 
 hi def link sdHwAddr         sdValue
+hi def link sdVLANId         sdValue
+hi def link sdSRIOVProtocol  sdValue
+hi def link sdSRIOVLinkState sdValue
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

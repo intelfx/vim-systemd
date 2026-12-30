@@ -106,11 +106,19 @@ syn keyword sdMDI                contained mdi straight mdi-x mdix crossover aut
 syn keyword sdLinkMode           contained 10baset1brr-full 10baset1l-full 10baset1s-full 10baset1s-half 10baset1s-p2mp-half 10baset-full 10baset-half 100basefx-full 100basefx-half 100baset1-full 100baset-full 100baset-half 1000basekx-full 1000baset1-full 1000baset-full 1000baset-half 1000basex-full 2500baset-full 2500basex-full 5000baset-full 10000basecr-full 10000baseer-full 10000basekr-full 10000basekx4-full 10000baselrm-full 10000baselr-full 10000baser-fec 10000basesr-full 10000baset-full 20000basekr2-full 20000basemld2-full 25000basecr-full 25000basekr-full 25000basesr-full 40000basecr4-full 40000basekr4-full 40000baselr4-full 40000basesr4-full 50000basecr2-full 50000basecr-full 50000basedr-full 50000basekr2-full 50000basekr-full 50000baselr-er-fr-full 50000basesr2-full 50000basesr-full 56000basecr4-full 56000basekr4-full 56000baselr4-full 56000basesr4-full 100000basecr2-full 100000basecr4-full 100000basecr-full 100000basedr2-full 100000basedr-full 100000basekr2-full 100000basekr4-full 100000basekr-full 100000baselr2-er2-fr2-full 100000baselr4-er4-full 100000baselr-er-fr-full 100000basesr2-full 100000basesr4-full 100000basesr-full 200000basecr2-full 200000basecr4-full 200000basecr-full 200000basedr2-full 200000basedr4-full 200000basedr-2-full 200000basedr-full 200000basekr2-full 200000basekr4-full 200000basekr-full 200000baselr2-er2-fr2-full 200000baselr4-er4-fr4-full 200000basesr2-full 200000basesr4-full 200000basesr-full 200000basevr-full 400000basecr2-full 400000basecr4-full 400000basecr8-full 400000basedr2-2-full 400000basedr2-full 400000basedr4-full 400000basedr8-full 400000basekr2-full 400000basekr4-full 400000basekr8-full 400000baselr4-er4-fr4-full 400000baselr8-er8-fr8-full 400000basesr2-full 400000basesr4-full 400000basesr8-full 400000basevr2-full 800000basecr4-full 800000basecr8-full 800000basedr4-2-full 800000basedr4-full 800000basedr8-2-full 800000basedr8-full 800000basekr4-full 800000basekr8-full 800000basesr4-full 800000basesr8-full 800000basevr4-full 800000basevr8-full 1600000basecr8-full 1600000basedr8-2-full 1600000basedr8-full 1600000basekr8-full asym-pause aui autonegotiation backplane bnc fec-baser fec-llrs fec-none fec-rs fibre mii pause tp
 syn region  sdLinkModeList       contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdLinkMode,@sdList
 
+" === 3. [EnergyEfficientEthernet] ===
+
+syn region sdLinkEEEBlock matchgroup=sdHeader start=/^\s*\[EnergyEfficientEthernet\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdLinkEEEKey,@sdLine
+syn match sdLinkEEEKey contained /^\s*\%(Enable\|TxLowPowerIdle\)\s*=\s*/ nextgroup=sdBool
+syn match sdLinkEEEKey contained /^\s*TxLowPowerIdleSec\s*=\s*/ nextgroup=sdDuration
+syn match sdLinkEEEKey contained /^\s*LinkMode\s*=\s*/ nextgroup=sdLinkModeList
+
 " === 4. Highlight definitions ===
 
 " --- Key links ---
 hi def link sdLinkMatchKey sdKey
 hi def link sdLinkKey      sdKey
+hi def link sdLinkEEEKey   sdKey
 
 " --- Value links ---
 hi def link sdMACAddressPolicy  sdValue

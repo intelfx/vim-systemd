@@ -2,7 +2,7 @@
 "
 " Notes:
 "   - drop-ins are always named *.conf, their type is determined by the directory
-"   - 'systemctl edit' uses temporary files named .#NAME<random>
+"   - 'systemctl edit' and 'networkctl edit' use temporary files named .#NAME<random>
 "   - 'set filetype' is used in place of 'setfiletype' to override the detection
 "     in $VIMRUNTIME/filetype.vim, which uses 'systemd' for all of these files
 
@@ -15,6 +15,11 @@ au BufNewFile,BufRead */systemd/{system,user}{,.control,.attached}/{,*.d/}.#* se
 
 " services which are activated via D-Bus use the same extension
 au BufNewFile,BufRead *.service if match(getline(1, 50), '^\[D-BUS Service\]') >= 0 | set filetype=dosini | endif
+
+" === Network configuration ===
+" see systemd.link(5)
+
+au BufNewFile,BufRead *.link,*.link.d/*.conf,*/systemd/network/{.#*.link*,*.link.d/.#*} set filetype=systemdlink
 
 " === Other components ===
 
