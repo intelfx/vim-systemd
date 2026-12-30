@@ -473,6 +473,36 @@ syn region sdNetworkBridgeVLANBlock matchgroup=sdHeader start=/^\s*\[BridgeVLAN\
 syn match sdNetworkBridgeVLANKey contained /^\s*PVID\s*=\s*/ nextgroup=sdVLANId,sdBoolNo
 syn match sdNetworkBridgeVLANKey contained /^\s*\%(VLAN\|EgressUntagged\)\s*=\s*/ nextgroup=sdVLANRange
 
+" === 7. Specific kinds of interfaces ===
+
+syn region sdNetworkCANBlock matchgroup=sdHeader start=/^\s*\[CAN\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkCANKey,@sdLine
+syn match sdNetworkCANKey contained /^\s*\%(BitRate\|DataBitRate\)\s*=\s*/ nextgroup=sdDatasize,sdZeroErr
+syn match sdNetworkCANKey contained /^\s*\%(SamplePoint\|DataSamplePoint\)\s*=\s*/ nextgroup=sdPermille
+syn match sdNetworkCANKey contained /^\s*\%(TimeQuantaNSec\|DataTimeQuantaNSec\)\s*=\s*/ nextgroup=sdDurationNSec
+syn match sdNetworkCANKey contained /^\s*\%(PropagationSegment\|PhaseBufferSegment1\|PhaseBufferSegment2\|SyncJumpWidth\|DataPropagationSegment\|DataPhaseBufferSegment1\|DataPhaseBufferSegment2\|DataSyncJumpWidth\)\s*=\s*/ nextgroup=sdUInt
+syn match sdNetworkCANKey contained /^\s*RestartSec\s*=\s*/ nextgroup=sdDuration
+syn match sdNetworkCANKey contained /^\s*Termination\s*=\s*/ nextgroup=sdBoolWord,sdUInt16
+syn match sdNetworkCANKey contained /^\s*\%(Loopback\|ListenOnly\|TripleSampling\|OneShot\|BusErrorReporting\|FDMode\|PresumeACK\|FDNonISO\|ClassicDataLengthCode\)\s*=\s*/ nextgroup=sdBool
+
+" Source: src/basic/percent-util.c — parse_permille()
+syn match   sdPermille           contained /\%(100\%(\.0\)\=\|\d\{1,2}\%(\.\d\)\=\)%\S\@!/
+syn match   sdPermille           contained /\%(1000\|\d\{1,3}\)‰\S\@!/
+
+syn region sdNetworkIPoIBBlock matchgroup=sdHeader start=/^\s*\[IPoIB\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkIPoIBKey,@sdLine
+syn match sdNetworkIPoIBKey contained /^\s*Mode\s*=\s*/ nextgroup=sdIPoIBMode
+syn match sdNetworkIPoIBKey contained /^\s*IgnoreUserspaceMulticastGroups\s*=\s*/ nextgroup=sdBool
+
+syn region sdNetworkMobileBlock matchgroup=sdHeader start=/^\s*\[MobileNetwork\]\s*$/ end=/^\s*\[/me=s-1 fold contains=sdNetworkMobileKey,@sdLine
+syn match sdNetworkMobileKey contained /^\s*\%(APN\|OperatorId\|User\|Password\|PIN\)\s*=\s*/ nextgroup=sdAsciiString
+syn match sdNetworkMobileKey contained /^\s*AllowedAuthenticationMechanisms\s*=\s*/ nextgroup=sdMobileAuthList
+syn match sdNetworkMobileKey contained /^\s*\%(AllowRoaming\|UseGateway\)\s*=\s*/ nextgroup=sdBool
+syn match sdNetworkMobileKey contained /^\s*IPFamily\s*=\s*/ nextgroup=sdMobileFamily
+syn match sdNetworkMobileKey contained /^\s*RouteMetric\s*=\s*/ nextgroup=sdUInt
+" Source: src/network/networkd-wwan.c — config_parse_mm_allowed_auth(), config_parse_mm_ip_family()
+syn keyword sdMobileAuth         contained none pap chap mschap mschapv2 eap
+syn region  sdMobileAuthList     contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdMobileAuth,@sdList
+syn keyword sdMobileFamily       contained ipv4 ipv6 both any
+
 " === 10. Highlight definitions ===
 
 " --- Key links ---
@@ -502,6 +532,9 @@ hi def link sdNetworkBridgeKey       sdKey
 hi def link sdNetworkFDBKey          sdKey
 hi def link sdNetworkMDBKey          sdKey
 hi def link sdNetworkBridgeVLANKey   sdKey
+hi def link sdNetworkCANKey          sdKey
+hi def link sdNetworkIPoIBKey        sdKey
+hi def link sdNetworkMobileKey       sdKey
 
 " --- Value links ---
 hi def link sdRouteDomainErr Error
@@ -565,6 +598,9 @@ hi def link sdMulticastRouter    sdValue
 hi def link sdPortPriority       sdValue
 hi def link sdVNI                sdValue
 hi def link sdFDBFlags           sdValue
+hi def link sdPermille           sdValue
+hi def link sdMobileAuth         sdValue
+hi def link sdMobileFamily       sdValue
 
 " --- Symbol links ---
 hi def link sdIPv6TokenType sdSymbol
