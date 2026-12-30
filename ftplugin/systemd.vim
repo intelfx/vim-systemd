@@ -45,6 +45,7 @@ if !exists("*s:KeywordLookup")
 	\ 'systemdjournaluploadconf': 'journal-upload.conf',
 	\ 'systemdjournaldconf': 'journald.conf',
 	\ 'systemdlogindconf': 'logind.conf',
+	\ 'systemdnetworkdconf': 'networkd.conf',
 	\ 'systemdoomdconf': 'oomd.conf',
 	\ 'systemdpstoreconf': 'pstore.conf',
 	\ 'systemdreportgeoipconf': 'report-geoip.conf',
