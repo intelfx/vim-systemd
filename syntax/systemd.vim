@@ -4,14 +4,15 @@
 " Maintainer:   Will Woods <wwoods@redhat.com>
 " Last Change:  Sep 15, 2011
 
-" === Preamble ===
-
-if exists("b:current_syntax") && !exists ("g:syntax_debug")
+if exists("b:current_syntax") && !exists("g:syntax_debug")
   finish
 endif
 
+let s:cpo_save = &cpo
+set cpo&vim
+
 syn case match
-syntax sync fromstart
+syn sync fromstart
 syn iskeyword @,48-57,_,192-255,-,@-@
 
 " === 1. Common syntactical elements ===
@@ -826,6 +827,7 @@ hi def link sdCapOps            sdSymbol
 hi def link sdDevAllowErr       Error
 hi def link sdCapFlags          Identifier
 
-" === Footer ===
 let b:current_syntax = "systemd"
-" vim: fdm=marker
+
+let &cpo = s:cpo_save
+unlet s:cpo_save
