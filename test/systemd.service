@@ -27,8 +27,10 @@ RemainAfterExit=n
 # error
 RemainAfterExit=maybe
 ExecStart=/bin/foo --bar
+UMask=22
 # error
 UMask=0999
+OOMScoreAdjust=+100
 MemoryMax=infinity
 # error
 MemoryMax=1X
@@ -50,6 +52,7 @@ StandardInput=fd:foo
 StandardOutput=tty-graceful
 StandardOutput=append:/var/log/foo
 RuntimeDirectoryPreserve=restart
+CoredumpFilter=0x33
 RootHash=/foo/bar.roothash
 IPAddressAllow=10.0.0.0/8 localhost ::1
 AllowedCPUs=0-3,5

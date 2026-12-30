@@ -72,13 +72,19 @@ syn keyword sdBool          contained 1 yes y true t on 0 no n false f off
 
 syn keyword sdInfinity contained infinity
 
+" safe_atou(), safe_atoi()
+let s:uint = '\%(0[xX]\x\+\|0[bB][01]\+\|0[oO]\o\+\|\d\+\)'
+exe 'syn match sdUInt       contained /+\=' .. s:uint .. '\S\@!/'
+exe 'syn match sdInt        contained /[-+]\=' .. s:uint .. '\S\@!/'
+" safe_atou8()
+syn match   sdByteVal       contained /+\=0*\%(25[0-5]\|2[0-4]\d\|1\=\d\{1,2}\)\S\@!/
+syn match   sdByteVal       contained /+\=0[xX]0*\x\{1,2}\S\@!/
+" parse_mode()
+syn match   sdOctal         contained /0*\o\{1,4}\S\@!/
+
 syn case match
-syn match sdUInt     contained /\d\+/
-syn match sdInt      contained /-\=\d\+/
-syn match sdOctal    contained /0\=\o\{3,4}/
 syn match sdPercent  contained /\d\+%/
 syn match sdDatasize contained /\d\+[KMGT]/
-syn match sdByteVal  contained /\<\%(\d\|\d\d\|1\d\d\|2[0-4]\d\|25[0-5]\)\>/
 
 " --- sdDuration, sdCalendar: see systemd.time(7) ---
 syn match sdDuration contained /\d\+/
