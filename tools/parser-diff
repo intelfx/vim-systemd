@@ -444,8 +444,48 @@ platform-code+7:sha256=000000000000000000000000000000000000000000000000000000000
 7:md4
 /var:subvol=foo
 '''
+POOL_SYSUPDATE = r'''
+foo_@v.raw
+foo_@v_@u.raw
+foo_@v@u.raw
+foo_@v.raw foo_@v.raw.xz
+foo_@v_@x.raw
+foo_@v/bar_@l
+**/foo_@v.raw
+**/foo.raw
+foo.raw
+foo@@v.raw
+%A_@v.raw
+https://example.com/
+http://
+file:/foo
+provider:[/run/foo]/bar
+provider:[foo]/bar
+1.2.3~rc1
+1_2+3
+1:2
+%A
+url-file
+regular-file
+partition
+root
+esp
+xbootldr
+explicit
+mtree
+sha256sums
+uapi16
+root-x86-64
+0x1
+ff
+0xfoo
+|yes
+|!foo
+'''
 EXTRA = {
     'repart': POOL_REPART,
+    'transfer': POOL_SYSUPDATE,
+    'feature': POOL_SYSUPDATE,
 }
 
 
@@ -573,6 +613,14 @@ FORMATS = {
         oracle_lines(['systemd-repart', '--dry-run=yes', '--offline=yes', '--empty=create', '--size=1G',
                       '--definitions={dir}', '{dir}/image'], FILE),
     ),
+    'transfer': (
+        'systemdsysupdate', '.transfer', 'src/sysupdate/sysupdate-transfer.c',
+        oracle_lines(['systemd-sysupdate', '--offline', '--definitions={dir}', 'list'], FILE),
+    ),
+    'feature': (
+        'systemdsysupdate', '.feature', 'src/sysupdate/sysupdate-feature.c',
+        oracle_lines(['systemd-sysupdate', '--offline', '--definitions={dir}', 'list'], FILE),
+    ),
 }
 
 # Formats for which there is no tool to parse a single file, only the directives can be compared
@@ -620,6 +668,7 @@ SKIP = (
 KNOWN_STRICT = [
     (r'.*', r'.*(0b[01]+|0[xX][0-9a-fA-F]+).*', 'hexadecimal and binary numbers are only accepted for values without an upper bound'),
     (r'.*', r'%i', 'expands to an empty string in the test'),
+    (r'transfer: Transfer.(Requisite)?Features', r'\\x41', 'escape sequences are not useful here'),
     (r'.*', r'.*/\.\./.*', 'paths which are not normalized are always highlighted'),
     (r'config_parse_user_group(_strv)?_compat', r'.*[ %].*', 'whitespace is only allowed for compatibility'),
     (r'config_parse_(capability_set|exec_secure_bits|bpf_delegate_\w+|image_policy|disable_controllers|(restrict_)?address_families|'
@@ -642,6 +691,7 @@ KNOWN_STRICT = [
     (r'config_parse_mountpoint', r'.*:.*:', 'degenerate values'),
     (r'config_parse_tpm2_pcrs', r'::1?', 'degenerate values'),
     (r'config_parse_(block|fs_sector)_size', r'[\d.]+[KT]?', 'unusual spellings of a power of two'),
+    (r'(transfer: .*\.(Type|Path)|config_parse_resource_manifest_\w+)', r'.*', 'only validated after the file was parsed'),
 ]
 KNOWN_LAX = [
     (r'Exec\.(Boot|ProcessTwo)', r'no|False|off|0', 'conflicts with the other directive'),
@@ -653,8 +703,8 @@ KNOWN_LAX = [
     (r'config_parse_exec_input_data|config_parse_set_credential', r'.*', 'the length of Base64 data is not validated'),
     (r'config_parse_(luo_sessions|syscall_filter|syscall_log)', r'.*', 'rejected for reasons unrelated to the syntax'),
     (r'config_parse_ip_filter_bpf_progs', r'.*', 'not supported by the host'),
-    (r'repart: .*', r'\d{20,}', 'the range is not validated'),
-    (r'repart: .*', r'.*%A.*', 'the value depends on the specifier'),
+    (r'(repart|transfer): .*', r'\d{20,}', 'the range is not validated'),
+    (r'(repart|transfer): .*', r'.*%A.*', 'the value depends on the specifier'),
     (r'config_parse_volume_label', r'.{48,}', 'the length is not validated'),
     (r'config_parse_key_file', r'/.*', 'the file does not exist'),
     (r'config_parse_tpm2_pcrs', r'.*:sha256', 'all PCRs need to use the same hash algorithm'),
