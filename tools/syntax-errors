@@ -1,0 +1,120 @@
+#!/bin/sh
+# syntax-errors — list everything that this repository's syntax definitions
+# highlight as an error.
+#
+# For every offending span it prints
+#     FILE:LINE: GROUP[TEXT]
+# where GROUP is the name of the syntax item that claimed the text. The exit
+# status is 1 if anything was printed, like grep -v. This is meant for running
+# over a large corpus of known-good files, where every line of output is
+# either a problem in the file or a bug in the syntax definition.
+#
+# Usage:
+#     tools/syntax-errors [-f FILETYPE] FILE...
+#     ... | tools/syntax-errors [-f FILETYPE] -
+#
+# `-` reads the list of files from stdin, one per line. Without -f, the file
+# type is detected from the file name, and files whose type is not provided by
+# this repository are skipped.
+
+set -eu
+
+ft=
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-f) ft=$2; shift 2 ;;
+		-f*) ft=${1#-f}; shift ;;
+		-h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		--) shift; break ;;
+		-) break ;;
+		-*) echo "syntax-errors: unknown option: $1" >&2; exit 2 ;;
+		*) break ;;
+	esac
+done
+
+if [ $# -eq 0 ]; then
+	echo "syntax-errors: no input files" >&2
+	exit 2
+fi
+
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT INT TERM
+
+if [ "$1" = - ]; then
+	cat >"$dir/files"
+else
+	printf '%s\n' "$@" >"$dir/files"
+fi
+
+cat >"$dir/scan.vim" <<'VIM'
+vim9script
+
+def Scan(file: string, out: list<string>)
+	for lnum in range(1, line('$'))
+		var text = getline(lnum)
+		var start = -1
+		var group = ''
+		for col in range(1, len(text) + 1)
+			var name = ''
+			if col <= len(text)
+				var id = synID(lnum, col, 1)
+				if synIDattr(synIDtrans(id), 'name') ==# 'Error'
+					name = synIDattr(id, 'name')
+				endif
+			endif
+			if name !=# group
+				if group !=# ''
+					add(out, file .. ':' .. lnum .. ': ' .. group .. '[' .. strpart(text, start - 1, col - start) .. ']')
+				endif
+				group = name
+				start = col
+			endif
+		endfor
+	endfor
+enddef
+
+def Main()
+	var out: list<string> = []
+	v:errmsg = ''
+	for file in readfile($SYNTAX_ERRORS_DIR .. '/files')
+		if $SYNTAX_ERRORS_FT !=# ''
+			execute 'noautocmd silent edit ' .. fnameescape(file)
+			execute 'setfiletype ' .. $SYNTAX_ERRORS_FT
+		else
+			execute 'silent edit ' .. fnameescape(file)
+		endif
+		var known = &filetype !=# '' && filereadable($SYNTAX_ERRORS_REPO .. '/syntax/' .. &filetype .. '.vim')
+		if known
+			syntax sync fromstart
+			Scan(file, out)
+			if v:errmsg !=# ''
+				writefile([file .. ': ' .. v:errmsg], $SYNTAX_ERRORS_DIR .. '/log')
+				cquit 2
+			endif
+		endif
+		bwipeout!
+	endfor
+	writefile(out, $SYNTAX_ERRORS_DIR .. '/out')
+enddef
+
+try
+	Main()
+catch
+	writefile([bufname() .. ': ' .. v:exception], $SYNTAX_ERRORS_DIR .. '/log')
+	cquit 2
+endtry
+VIM
+
+SYNTAX_ERRORS_DIR=$dir SYNTAX_ERRORS_FT=$ft SYNTAX_ERRORS_REPO=$repo \
+vim -Nu NONE -es -i NONE \
+	--cmd 'set noswapfile nomodeline hidden' \
+	--cmd "set runtimepath^=$repo" \
+	-c 'filetype plugin on' \
+	-c 'syntax on' \
+	-c "source $dir/scan.vim" \
+	-c 'qa!' </dev/null >/dev/null 2>&1 || { cat "$dir/log" >&2 || :; exit 2; }
+
+cat "$dir/out"
+[ ! -s "$dir/out" ]
