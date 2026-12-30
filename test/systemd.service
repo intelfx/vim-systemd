@@ -70,7 +70,10 @@ SystemCallErrorNumber=eperm
 SystemCallErrorNumber=1
 SystemCallErrorNumber=kill
 StateDirectory=foo foo/bar:baz:ro
+RestrictNamespaces=user mnt
+SecureBits=noroot noroot-locked
 CapabilityBoundingSet=CAP_SYS_ADMIN CAP_SYS_PTRACE
+RefreshOnReload=~extensions credentials
 DeviceAllow=char-tty rw
 StandardInput=fd:foo
 # error

@@ -366,7 +366,10 @@ syn match sdExecKey contained /^\s*\%(SystemCallFilter\|SystemCallLog\)\s*=\s*\~
 syn match sdExecKey contained /^\s*SystemCallArchitectures\s*=\s*/ nextgroup=sdSyscallArchList
 syn match sdExecKey contained /^\s*SystemCallErrorNumber\s*=\s*/ nextgroup=sdErrno,sdSyscallErrnoNum,sdSyscallKill,sdZeroErr
 syn match sdExecKey contained /^\s*RestrictAddressFamilies\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdAddressFamilyNone,sdAddressFamilyList
-syn match sdExecKey contained /^\s*\%(RestrictNamespaces\|DelegateNamespaces\)\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdNamespace,sdBool
+syn match sdExecKey contained /^\s*RestrictNamespaces\s*=\s*/ nextgroup=sdNamespaceList,sdBool
+syn match sdExecKey contained /^\s*RestrictNamespaces\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdNamespaceList
+syn match sdExecKey contained /^\s*DelegateNamespaces\s*=\s*/ nextgroup=sdDelegateNamespaceList,sdBool
+syn match sdExecKey contained /^\s*DelegateNamespaces\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdDelegateNamespaceList
 syn match sdExecKey contained /^\s*RestrictFileSystems\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdFilesystemList
 syn match sdExecKey contained /^\s*RestrictNetworkInterfaces\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdString
 " --- Sandboxing: dash-flag keys (free-form string value) ---
@@ -483,8 +486,11 @@ syn match   sdCPUSchedPrio  contained /+\=0*\%([1-9]\=\d\)\S\@!/
 syn match   sdNice          contained /+\=0*1\=\d\S\@!/
 syn match   sdNice          contained /-0*\%(1\=\d\|20\)\S\@!/
 syn keyword sdMountFlags    contained shared slave private
-syn keyword sdSecureBits    contained keep-caps keep-caps-locked noroot noroot-locked no-setuid-fixup no-setuid-fixup-locked
+
+" Source: src/shared/securebits-util.c — secure_bits_from_string()
+syn keyword sdSecureBits    contained keep-caps keep-caps-locked noroot noroot-locked no-setuid-fixup no-setuid-fixup-locked no-cap-ambient-raise no-cap-ambient-raise-locked exec-restrict-file exec-restrict-file-locked exec-deny-interactive exec-deny-interactive-locked
 syn match   sdUtmpIdentifier contained /\S\{1,4}/ contains=@sdFormat
+syn region  sdSecureBitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSecureBits,@sdList
 
 " Source: src/core/execute.h — ExecUtmpMode
 syn keyword sdUtmpMode      contained init login user
@@ -531,8 +537,11 @@ syn keyword sdPrivateTmp      contained connected disconnected
 syn keyword sdPrivateUsers    contained self identity full managed
 " Source: src/core/execute.h — MemoryTHP
 syn keyword sdMemoryTHP       contained inherit disable madvise system
-" Source: src/core/namespace.h — namespace flags
-syn keyword sdNamespace       contained cgroup ipc net mnt pid user uts time
+" Source: src/basic/namespace-util.c — namespace_info[]
+syn keyword sdNamespace       contained cgroup ipc net mnt pid uts time
+syn keyword sdUserNamespace   contained user
+syn region  sdNamespaceList   contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNamespace,sdUserNamespace,@sdList
+syn region  sdDelegateNamespaceList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdNamespace,@sdList
 
 " === 6. Kill context keys and value types ===
 " (for [Service|Socket|Mount|Swap|Scope])
@@ -700,7 +709,8 @@ syn match sdServiceKey contained /^\s*\%(RestartPrevent\|RestartForce\|Success\)
 syn match sdServiceKey contained /^\s*OOMPolicy\s*=\s*/ nextgroup=sdOOMPolicy
 syn match sdServiceKey contained /^\s*OpenFile\s*=\s*/ nextgroup=sdString
 syn match sdServiceKey contained /^\s*ReloadSignal\s*=\s*/ nextgroup=sdSignalName
-syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\=\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReload,sdBool
+syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*/ nextgroup=sdRefreshOnReloadList,sdBool
+syn match sdServiceKey contained /^\s*RefreshOnReload\s*=\s*\~\s*/ contains=sdInvertFlag nextgroup=sdRefreshOnReloadList
 syn match sdServiceKey contained /^\s*\%(USBFunctionDescriptors\|USBFunctionStrings\)\s*=\s*/ nextgroup=sdFilepathFmt
 " Legacy compat keys (these moved to [Unit] but are still accepted in [Service])
 syn match sdServiceKey contained /^\s*StartLimitInterval\s*=\s*/ nextgroup=sdDuration
@@ -724,6 +734,7 @@ syn keyword sdTimeoutMode  contained terminate abort kill
 syn keyword sdOOMPolicy    contained continue stop kill
 " Source: src/core/service.c — service_refresh_on_reload_table[]
 syn keyword sdRefreshOnReload contained extensions credentials
+syn region  sdRefreshOnReloadList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdRefreshOnReload,@sdList
 exe 'syn match sdSocketUnit contained /\%([A-Za-z0-9:_.\\@-]\|%\a\)\+\.socket' .. s:end .. '/ contains=@sdFormat'
 syn match   sdSocketUnit    contained /\S*%[a-zA-Z]\S*/ contains=@sdFormat
 syn region  sdSocketUnitList contained start=/\ze\S/ skip=/\\$/ end=/$/ contains=sdSocketUnit,@sdList
@@ -937,6 +948,7 @@ hi def link sdPrivateTmp        sdValue
 hi def link sdPrivateUsers      sdValue
 hi def link sdMemoryTHP         sdValue
 hi def link sdNamespace         sdValue
+hi def link sdUserNamespace     sdValue
 hi def link sdManagedOOMMode    sdValue
 hi def link sdManagedOOMPref    sdValue
 hi def link sdPressureWatch     sdValue
